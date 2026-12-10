@@ -19,7 +19,7 @@ from app.config import (
     UserRole,
     settings,
 )
-from app.models import Base, Booking, DisruptionLog, RouteSegment, User
+from app.models import Base, Booking, DisruptionLog, RouteSegment, User, UserCredential, UserSession
 
 # ==============================================================================
 # Engine and Session Configuration
@@ -103,6 +103,8 @@ def _execute_seed(session: Session, force: bool = False) -> None:
         session.query(DisruptionLog).delete()
         session.query(Booking).delete()
         session.query(RouteSegment).delete()
+        session.query(UserSession).delete()
+        session.query(UserCredential).delete()
         session.query(User).delete()
         session.flush()
 

@@ -3,12 +3,13 @@
 Features:
 - Fleet and schedule monitoring across Bus, Train, and Taxi legs.
 - Operator delay reporting triggering Dynamic Disruption Recovery.
-- Capacity, fare, and platform management.
+- Fare management.
 """
 
 import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import User, RouteSegment
@@ -35,7 +36,7 @@ def render_operator_ui(db: Session, current_user: User) -> None:
 
         query = db.query(RouteSegment)
         if mode_filter:
-            query = query.filter(RouteSegment.transport_type.in_(mode_filter))
+            query = query.filter(func.lower(RouteSegment.transport_type).in_(mode_filter))
         segments = query.order_by(RouteSegment.departure_time.asc()).all()
 
         if segments:
@@ -66,7 +67,7 @@ def render_operator_ui(db: Session, current_user: User) -> None:
         # Filter segments that can have delays (train and bus primarily)
         reportable_segs = (
             db.query(RouteSegment)
-            .filter(RouteSegment.transport_type.in_(["train", "bus"]))
+            .filter(func.lower(RouteSegment.transport_type).in_(["train", "bus"]))
             .order_by(RouteSegment.departure_time.asc())
             .all()
         )
@@ -121,26 +122,17 @@ def render_operator_ui(db: Session, current_user: User) -> None:
 
     # ---------------- TAB 3: Schedule & Fare Management ----------------
     with tabs[2]:
-        st.markdown("#### ⚙️ Quick Segment Capacity & Fare Adjuster")
-        all_segs = db.query(RouteSegment).order_by(RouteSegment.segment_code.asc()).all()
+        st.markdown("#### ⚙️ Segment Fare Adjuster")
+        all_segs = db.query(RouteSegment).order_by(RouteSegment.id.asc()).all()
         seg_edit_opts = {f"{s.segment_code} ({s.transport_type.upper()}: {s.origin} ➔ {s.destination})": s.id for s in all_segs}
 
         edit_choice = st.selectbox("Select Segment to Update", list(seg_edit_opts.keys()), key="op_edit_seg")
         target_seg = db.query(RouteSegment).filter(RouteSegment.id == seg_edit_opts[edit_choice]).first()
 
         if target_seg:
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                new_price = st.number_input("Ticket Fare ($)", min_value=0.50, max_value=200.0, value=float(target_seg.price), step=0.50)
-            with c2:
-                new_cap = st.number_input("Passenger Capacity", min_value=1, max_value=500, value=int(target_seg.capacity), step=5)
-            with c3:
-                new_platform = st.text_input("Platform / Bay / Vehicle", value=target_seg.platform_or_vehicle or "")
-
-            if st.button("💾 Save Segment Updates"):
+            new_price = st.number_input("Ticket Fare ($)", min_value=0.0, value=float(target_seg.price), step=0.50)
+            if st.button("Save fare"):
                 target_seg.price = new_price
-                target_seg.capacity = new_cap
-                target_seg.platform_or_vehicle = new_platform
                 db.commit()
                 st.success(f"Updated {target_seg.segment_code} details.")
                 st.rerun()

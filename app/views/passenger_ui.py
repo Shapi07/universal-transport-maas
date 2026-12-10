@@ -145,7 +145,7 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
             seg_map = {s.id: s for s in segments}
             ordered_segs = [seg_map[sid] for sid in seg_ids if sid in seg_map]
 
-            is_rescheduled = booking.status == "rescheduled"
+            is_rescheduled = booking.status.lower() == "rescheduled"
             status_color = "#f59e0b" if is_rescheduled else "#10b981"
             border_color = "#f59e0b" if is_rescheduled else "#2563eb"
 
@@ -156,7 +156,7 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
                     <div style="background-color: #fffbeb; border-left: 6px solid #f59e0b; padding: 14px; border-radius: 6px; margin-bottom: 12px;">
                         <h4 style="color: #b45309; margin: 0;">⚡ Dynamic Disruption Recovery Active</h4>
                         <p style="margin: 6px 0 0 0; color: #92400e; font-size: 0.95em;">
-                            {booking.rescheduled_reason or 'Your connecting schedule was adjusted automatically with $0 penalty fee.'}
+                            Your connecting schedule was adjusted automatically with $0 penalty fee.
                         </p>
                     </div>
                     """,

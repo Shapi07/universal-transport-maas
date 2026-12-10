@@ -9,6 +9,7 @@ import json
 from typing import Any, Dict, List, Optional
 from sqlalchemy import (
     Column,
+    Boolean,
     DateTime,
     Float,
     ForeignKey,
@@ -54,6 +55,22 @@ class User(Base):
 
     def __repr__(self) -> str:
         return f"<User id={self.id} name='{self.name}' role='{self.role}'>"
+
+
+class UserCredential(Base):
+    __tablename__ = "user_credentials"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    password_hash = Column(Text, nullable=False)
+    suspended = Column(Boolean, nullable=False, default=False)
+
+
+class UserSession(Base):
+    __tablename__ = "user_sessions"
+
+    token_digest = Column(String(64), primary_key=True)
+    user_id = Column(Integer, ForeignKey("user_credentials.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    expires_at = Column(Integer, nullable=False)
 
 
 class RouteSegment(Base):

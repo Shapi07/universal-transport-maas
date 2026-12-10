@@ -67,6 +67,25 @@ universal-transport-maas/
 
 ## 🚀 Getting Started
 
+### Web portal accounts
+
+From the repository root, install the Python dependencies and create the
+initial administrator with a new email address:
+
+```sh
+python -m pip install -r requirements.txt
+python -m app.create_admin
+python -m streamlit run app/main.py
+```
+
+Open http://localhost:8501. Public registration creates passenger accounts.
+In the administrator dashboard, open **User Management** to assign the
+operator role or suspend an account. Role or suspension changes end the
+account's current sessions. The bundled demo users have no login credentials.
+Authentication adds credential and session tables to the existing database.
+Set `DATABASE_URL` before running both commands to use a separate SQLite file.
+
+
 ### Prerequisites
 * **Python**: 3.11 or higher
 * **Node.js**: 18.x or higher (for Mobile Expo frontend)

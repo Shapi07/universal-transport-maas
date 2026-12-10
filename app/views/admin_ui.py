@@ -5,20 +5,22 @@ Features:
   side-by-side comparison (Traditional Missed Connection vs. Dynamic MaaS Auto-Recovery).
 - Audit Disruption Logs.
 - Booking & Passenger Support Monitor.
-- Demo Database Quick Reset.
 """
 
 import streamlit as st
 import pandas as pd
+from sqlalchemy import func
 from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.models import User, RouteSegment, Booking, DisruptionLog
 from app.services.disruption_engine import handle_segment_delay, get_active_disruptions
-from app.database import reset_db
+from app.models import UserCredential
+from app.config import UserRole
+from app.services.auth import MANAGED_ROLES, update_account
 
 
-def render_admin_ui(db: Session, current_user: User) -> None:
+def render_admin_ui(db: Session, current_user: User, token: str) -> None:
     """Renders the admin control center and Live Disruption Simulator."""
     st.markdown(f"### 🛠️ Admin Control Center & System Oversight")
     st.caption("Real-time network monitoring, Live Disruption Simulation, and cross-operator passenger care.")
@@ -28,7 +30,6 @@ def render_admin_ui(db: Session, current_user: User) -> None:
         "📜 Disruption Audit Logs",
         "👥 User Management",
         "📑 All Passenger Bookings",
-        "🔄 System Maintenance",
     ])
 
     # ---------------- TAB 1: Live Disruption Simulator ----------------
@@ -44,7 +45,7 @@ def render_admin_ui(db: Session, current_user: User) -> None:
         # Candidate segments for simulation
         train_bus_segments = (
             db.query(RouteSegment)
-            .filter(RouteSegment.transport_type.in_(["train", "bus"]))
+            .filter(func.lower(RouteSegment.transport_type).in_(["train", "bus"]))
             .order_by(RouteSegment.departure_time.asc())
             .all()
         )
@@ -57,7 +58,7 @@ def render_admin_ui(db: Session, current_user: User) -> None:
         with sim_col1:
             st.markdown("##### 1️⃣ Configure Simulated Delay")
             selected_label = st.selectbox("Select Active Route Segment", list(seg_labels.keys()), key="sim_seg_choice")
-            target_segment_id = seg_labels[selected_label]
+            target_segment_id = seg_labels.get(selected_label)
             target_seg = db.query(RouteSegment).filter(RouteSegment.id == target_segment_id).first()
 
             delay_slider = st.slider("Simulate Delay (Minutes)", min_value=5, max_value=60, value=25, step=5, key="sim_delay_val")
@@ -72,7 +73,7 @@ def render_admin_ui(db: Session, current_user: User) -> None:
                 key="sim_reason_choice",
             )
 
-            simulate_btn = st.button("🚀 Trigger Live Disruption Simulation", type="primary", use_container_width=True)
+            simulate_btn = st.button("🚀 Trigger Live Disruption Simulation", type="primary", use_container_width=True, disabled=target_segment_id is None)
 
         with sim_col2:
             st.markdown("##### 2️⃣ Live Network State")
@@ -171,18 +172,32 @@ def render_admin_ui(db: Session, current_user: User) -> None:
     # ---------------- TAB 3: User Management ----------------
     with tabs[2]:
         st.markdown("#### 👥 Registered System Users")
-        users = db.query(User).all()
-        user_rows = []
-        for u in users:
-            user_rows.append({
-                "ID": u.id,
-                "Name": u.name,
-                "Email": u.email,
-                "Role": u.role.upper(),
-                "Phone": u.phone or "-",
-                "Created At": u.created_at.strftime("%Y-%m-%d %H:%M"),
-            })
-        st.dataframe(pd.DataFrame(user_rows), use_container_width=True)
+        accounts = (
+            db.query(User, UserCredential).join(UserCredential, UserCredential.user_id == User.id)
+            .order_by(User.email).all()
+        )
+        st.dataframe(pd.DataFrame([
+            {"Name": user.name, "Email": user.email, "Role": user.role,
+             "Suspended": credential.suspended}
+            for user, credential in accounts
+        ]))
+        editable = {user.id: (user, credential) for user, credential in accounts
+                    if user.role.upper() != UserRole.ADMIN.value}
+        if editable:
+            labels = {key: user.email for key, (user, _) in editable.items()}
+            target_id = st.selectbox("Account", list(editable), format_func=labels.__getitem__)
+            target, credential = editable[target_id]
+            with st.form(f"account_settings_{target_id}"):
+                role = st.selectbox("Role", MANAGED_ROLES, index=MANAGED_ROLES.index(UserRole(target.role.upper())),
+                                    format_func=lambda value: value.value.title())
+                suspended = st.checkbox("Suspended", value=credential.suspended)
+                if st.form_submit_button("Save account changes"):
+                    try:
+                        update_account(db, token, target_id, role, suspended)
+                    except (ValueError, PermissionError) as error:
+                        st.error(str(error))
+                    else:
+                        st.rerun()
 
     # ---------------- TAB 4: All Bookings ----------------
     with tabs[3]:
@@ -196,18 +211,6 @@ def render_admin_ui(db: Session, current_user: User) -> None:
                 "Passenger": u.name if u else f"User #{b.user_id}",
                 "Status": b.status.upper(),
                 "Total Fare": f"${b.total_price:.2f}",
-                "Payment": b.payment_status.upper(),
-                "Reason / Notes": b.rescheduled_reason or "-",
                 "Date": b.created_at.strftime("%Y-%m-%d %H:%M"),
             })
         st.dataframe(pd.DataFrame(b_rows), use_container_width=True)
-
-    # ---------------- TAB 5: System Maintenance ----------------
-    with tabs[4]:
-        st.markdown("#### 🔄 Prototype Environment Reset")
-        st.write("Reset database to initial pristine seed data (resets all delays, bookings, and timestamps).")
-        if st.button("⚠️ Reset Entire Database to Fresh Seed Data", type="secondary"):
-            reset_db()
-            st.session_state.clear()
-            st.success("✅ Database successfully wiped and re-seeded with pristine multimodal timetable!")
-            st.rerun()

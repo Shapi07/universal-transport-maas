@@ -1,0 +1,118 @@
+"""Account registration, password verification, and revocable sessions."""
+
+import hashlib
+import re
+import secrets
+import time
+
+from pwdlib import PasswordHash
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.config import UserRole
+from app.models import User, UserCredential, UserSession
+
+PASSWORDS = PasswordHash.recommended()
+DUMMY_HASH = PASSWORDS.hash(secrets.token_urlsafe(32))
+SESSION_TTL = 8 * 60 * 60
+MANAGED_ROLES = (UserRole.PASSENGER, UserRole.OPERATOR)
+
+
+def _digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _valid_password(password: str) -> bool:
+    return 12 <= len(password) <= 128
+
+
+def _create_account(db: Session, name: str, email: str, password: str, role: UserRole) -> User:
+    name, email = name.strip(), email.strip().lower()
+    if not 1 <= len(name) <= 100:
+        raise ValueError("Enter a name of up to 100 characters.")
+    if len(email) > 120 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise ValueError("Enter a valid email address.")
+    if not _valid_password(password):
+        raise ValueError("Use a password from 12 to 128 characters.")
+    if db.scalar(select(User.id).where(func.lower(User.email) == email)) is not None:
+        raise ValueError("An account with this email already exists.")
+    user = User(name=name, email=email, role=role.value)
+    try:
+        db.add(user)
+        db.flush()
+        db.add(UserCredential(user_id=user.id, password_hash=PASSWORDS.hash(password)))
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise ValueError("An account with this email already exists.") from exc
+    return user
+
+
+def register_passenger(db: Session, name: str, email: str, password: str) -> User:
+    return _create_account(db, name, email, password, UserRole.PASSENGER)
+
+
+def create_administrator(db: Session, name: str, email: str, password: str) -> User:
+    return _create_account(db, name, email, password, UserRole.ADMIN)
+
+
+def sign_in(db: Session, email: str, password: str) -> str | None:
+    if not _valid_password(password) or len(email) > 120:
+        return None
+    account = db.execute(
+        select(User, UserCredential)
+        .join(UserCredential, UserCredential.user_id == User.id)
+        .where(User.email == email.strip().lower())
+    ).one_or_none()
+    if account is None:
+        PASSWORDS.verify(password, DUMMY_HASH)
+        return None
+    user, credential = account
+    if not PASSWORDS.verify(password, credential.password_hash) or credential.suspended:
+        return None
+
+    token = secrets.token_urlsafe(32)
+    now = int(time.time())
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.expires_at <= now))
+    db.add(UserSession(token_digest=_digest(token), user_id=user.id, expires_at=now + SESSION_TTL))
+    db.commit()
+    return token
+
+
+def session_user(db: Session, token: str | None) -> User | None:
+    if not token:
+        return None
+    return db.scalar(
+        select(User)
+        .join(UserCredential, UserCredential.user_id == User.id)
+        .join(UserSession, UserSession.user_id == User.id)
+        .where(
+            UserSession.token_digest == _digest(token),
+            UserSession.expires_at > int(time.time()),
+            UserCredential.suspended.is_(False),
+        )
+    )
+
+
+def sign_out(db: Session, token: str) -> None:
+    db.execute(delete(UserSession).where(UserSession.token_digest == _digest(token)))
+    db.commit()
+
+
+def update_account(db: Session, token: str, user_id: int, role: UserRole, suspended: bool) -> None:
+    actor = session_user(db, token)
+    if actor is None or actor.role != UserRole.ADMIN.value:
+        raise PermissionError("Administrator access is required.")
+    user = db.get(User, user_id)
+    credential = db.get(UserCredential, user_id)
+    if user is None or credential is None:
+        raise ValueError("Registered account not found.")
+    if user.role.upper() == UserRole.ADMIN.value or role not in MANAGED_ROLES:
+        raise ValueError("Manage administrator accounts from the command line.")
+    if (user.role, credential.suspended) == (role.value, suspended):
+        return
+    user.role = role.value
+    credential.suspended = suspended
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    db.commit()
