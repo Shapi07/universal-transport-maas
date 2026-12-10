@@ -83,3 +83,55 @@ def test_registration_sign_in_role_change_suspension_and_sign_out(account_db):
     click(admin, "Sign out")
     with database.get_db_context() as db:
         assert session_user(db, admin_token) is None
+
+
+def test_passenger_confirms_payment_then_cancels_from_my_passes(account_db):
+    from app.models import Booking, BookingSettlement
+    from app.services.auth import register_passenger
+
+    with database.get_db_context() as db:
+        user_id = register_passenger(db, "Trip Tester", "trip@example.com", PASSWORD).id
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    login(app, "trip@example.com")
+
+    book_label = next(button.label for button in app.button if button.label.startswith("Book trip"))
+    click(app, book_label)
+    with database.get_db_context() as db:
+        assert db.query(Booking).filter_by(user_id=user_id).count() == 0
+    click(app, "Confirm simulated payment")
+    assert app.success
+    with database.get_db_context() as db:
+        booking = db.query(Booking).filter_by(user_id=user_id).one()
+        assert len(booking.segment_ids) == 3
+        assert booking.qr_code_payload.startswith("LEZDEZHET:")
+        assert db.get(BookingSettlement, booking.id).paid_cents == 85000
+    click(app, "Confirm cancellation")
+    assert any("Booking cancelled" in message.value for message in app.success)
+    with database.get_db_context() as db:
+        booking = db.query(Booking).filter_by(user_id=user_id).one()
+        assert booking.status == "cancelled"
+        assert db.get(BookingSettlement, booking.id).refund_cents is not None
+
+
+def test_passenger_language_switch_localizes_route_and_survives_sign_out(account_db):
+    from app.services.auth import register_passenger
+
+    with database.get_db_context() as db:
+        register_passenger(db, "Language Tester", "locale@example.test", PASSWORD)
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    login(app, "locale@example.test")
+
+    app.selectbox(key="language").select("kk").run()
+    assert not app.exception
+    assert app.selectbox(key="p_origin").label == "Қайдан"
+    assert "Орталық базар" in app.selectbox(key="p_origin").options
+    assert any(button.label.startswith("Сапарды брондау") and "850,00 ₸" in button.label
+               for button in app.button)
+
+    app.selectbox(key="language").select("ru").run()
+    assert not app.exception
+    assert app.selectbox(key="p_destination").label == "Куда"
+    assert "11-й микрорайон" in app.selectbox(key="p_destination").options
+    click(app, "Выйти")
+    assert app.selectbox(key="language").value == "ru"
+    assert any(button.label == "Войти" for button in app.button)

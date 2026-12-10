@@ -231,6 +231,31 @@ class Booking(Base):
         return f"<Booking id={self.id} user_id={self.user_id} total=${self.total_price:.2f} status='{self.status}'>"
 
 
+class BookingSettlement(Base):
+    """Simulated payment receipt associated with a confirmed booking."""
+
+    __tablename__ = "booking_settlements"
+
+    booking_id = Column(Integer, ForeignKey("bookings.id", ondelete="CASCADE"), primary_key=True)
+    checkout_id = Column(String(36), unique=True, nullable=False)
+    paid_cents = Column(Integer, nullable=False)
+    refund_cents = Column(Integer, nullable=True)
+
+
+class SegmentCapacity(Base):
+    __tablename__ = "segment_capacities"
+
+    segment_id = Column(Integer, ForeignKey("route_segments.id", ondelete="CASCADE"), primary_key=True)
+    seats = Column(Integer, nullable=False)
+
+
+class OperatorSegmentGrant(Base):
+    __tablename__ = "operator_segment_grants"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    segment_id = Column(Integer, ForeignKey("route_segments.id", ondelete="CASCADE"), primary_key=True)
+
+
 class DisruptionLog(Base):
     """Audit record capturing transit delay events and affected multimodal bookings."""
 

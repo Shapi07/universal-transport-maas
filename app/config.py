@@ -97,7 +97,7 @@ class Settings:
 
     # Database URI
     database_url: str = field(
-        default_factory=lambda: os.getenv("DATABASE_URL", "sqlite:///./data/maas_booking.db")
+        default_factory=lambda: os.getenv("DATABASE_URL", "sqlite:///./data/lezdezhet_aktobe.db")
     )
 
     # Multimodal Routing & Transfer Rules
@@ -108,7 +108,7 @@ class Settings:
 
     # General System Constants
     app_name: str = "Universal Public Transport Booking System (MaaS)"
-    currency_symbol: str = "$"
+    currency_symbol: str = "KZT"
 
     def __post_init__(self) -> None:
         """Initializes and ensures runtime directories exist."""

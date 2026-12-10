@@ -7,7 +7,7 @@ services:
     ports:
       - "8501:8501"
     environment:
-      - DATABASE_URL=sqlite:///./data/transport_maas.db
+      - DATABASE_URL=sqlite:///./data/lezdezhet_aktobe.db
       - PYTHONUNBUFFERED=1
     volumes:
       - ./data:/app/data

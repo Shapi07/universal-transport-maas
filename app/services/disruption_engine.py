@@ -138,7 +138,7 @@ def handle_segment_delay(
             "notification_message": (
                 f"Notice for {passenger_name}: Your {delayed_segment.transport_type} "
                 f"({delayed_segment.segment_code}) is running {delay_minutes} mins late. "
-                f"Your connecting taxi pickup has been automatically adjusted with $0 penalty fee."
+                f"Your connecting taxi pickup has been automatically adjusted without a rebooking fee."
             ),
         })
 

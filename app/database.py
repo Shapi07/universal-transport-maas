@@ -19,7 +19,10 @@ from app.config import (
     UserRole,
     settings,
 )
-from app.models import Base, Booking, DisruptionLog, RouteSegment, User, UserCredential, UserSession
+from app.models import (
+    Base, Booking, BookingSettlement, DisruptionLog, OperatorSegmentGrant, RouteSegment,
+    SegmentCapacity, User, UserCredential, UserSession,
+)
 
 # ==============================================================================
 # Engine and Session Configuration
@@ -101,6 +104,9 @@ def _execute_seed(session: Session, force: bool = False) -> None:
     # Clear existing data if forced re-seed
     if force:
         session.query(DisruptionLog).delete()
+        session.query(BookingSettlement).delete()
+        session.query(OperatorSegmentGrant).delete()
+        session.query(SegmentCapacity).delete()
         session.query(Booking).delete()
         session.query(RouteSegment).delete()
         session.query(UserSession).delete()
@@ -133,19 +139,19 @@ def _execute_seed(session: Session, force: bool = False) -> None:
     session.add_all([alice, bob, operator, admin])
     session.flush()  # Generate user IDs
 
-    # 2. Populate Realistic Multimodal Route Segments
+    # 2. Populate the synthetic Aktobe timetable
     base_time = datetime.utcnow().replace(hour=8, minute=0, second=0, microsecond=0) + timedelta(days=1)
 
     # Feeder Bus
     bus_segment = RouteSegment(
         transport_type=TransportMode.BUS.value,
-        route_name="Feeder Bus Route 42",
-        operator_name="MetroBus Co",
-        origin="Suburbia Heights",
-        destination="Metro Central Station",
+        route_name="Demo bus to Aktobe Station",
+        operator_name="Aktobe Bus Demo",
+        origin="Central Market",
+        destination="Aktobe Station",
         departure_time=base_time,
         arrival_time=base_time + timedelta(minutes=30),
-        price=3.50,
+        price=120,
         status=SegmentStatus.ON_TIME.value,
         delay_minutes=0,
     )
@@ -153,13 +159,13 @@ def _execute_seed(session: Session, force: bool = False) -> None:
     # Mainline Train
     train_segment = RouteSegment(
         transport_type=TransportMode.TRAIN.value,
-        route_name="Rapid Express Rail 101",
-        operator_name="MetroRail Express",
-        origin="Metro Central Station",
-        destination="Grand Financial Terminal",
+        route_name="Demo suburban rail KZ-R2",
+        operator_name="Aktobe Rail Demo",
+        origin="Aktobe Station",
+        destination="Aktobe-2",
         departure_time=base_time + timedelta(minutes=40),  # 10m buffer after bus
         arrival_time=base_time + timedelta(minutes=75),
-        price=12.00,
+        price=330,
         status=SegmentStatus.ON_TIME.value,
         delay_minutes=0,
     )
@@ -167,62 +173,62 @@ def _execute_seed(session: Session, force: bool = False) -> None:
     # Connecting Taxi (Last-Mile Feeder)
     taxi_segment = RouteSegment(
         transport_type=TransportMode.TAXI.value,
-        route_name="SwiftCab On-Demand 88",
-        operator_name="SwiftCab Mobility",
-        origin="Grand Financial Terminal",
-        destination="Innovation Tech Park",
+        route_name="Demo taxi to 11th Microdistrict",
+        operator_name="Aktobe Taxi Demo",
+        origin="Aktobe-2",
+        destination="11th Microdistrict",
         departure_time=base_time + timedelta(minutes=85),  # 10m buffer after train
         arrival_time=base_time + timedelta(minutes=110),
-        price=18.50,
+        price=400,
         status=SegmentStatus.ON_TIME.value,
         delay_minutes=0,
     )
 
-    # Alternative Route: Northside Shuttle & Coastal Rail
+    # Alternative Route: Batys-2 feeder and airport connection
     bus_alt = RouteSegment(
         transport_type=TransportMode.BUS.value,
-        route_name="Northside Shuttle 15",
-        operator_name="Northside Shuttle Co",
-        origin="Northwood Commons",
-        destination="Metro Central Station",
+        route_name="Demo bus from Batys-2",
+        operator_name="Aktobe Bus Demo",
+        origin="Batys-2",
+        destination="Aktobe Station",
         departure_time=base_time + timedelta(minutes=10),
         arrival_time=base_time + timedelta(minutes=35),
-        price=2.75,
+        price=120,
         status=SegmentStatus.ON_TIME.value,
         delay_minutes=0,
     )
 
-    train_alt = RouteSegment(
-        transport_type=TransportMode.TRAIN.value,
-        route_name="Coastal InterCity Rail 204",
-        operator_name="Coastal InterCity",
-        origin="Metro Central Station",
-        destination="Airport Intermodal Hub",
+    bus_to_avenue = RouteSegment(
+        transport_type=TransportMode.BUS.value,
+        route_name="Demo bus to Abulkhair Khan Avenue",
+        operator_name="Aktobe Bus Demo",
+        origin="Aktobe Station",
+        destination="Abulkhair Khan Avenue",
         departure_time=base_time + timedelta(minutes=45),
         arrival_time=base_time + timedelta(minutes=85),
-        price=15.00,
+        price=120,
         status=SegmentStatus.ON_TIME.value,
         delay_minutes=0,
     )
 
     taxi_alt = RouteSegment(
         transport_type=TransportMode.TAXI.value,
-        route_name="Airport EcoCab 14",
-        operator_name="SwiftCab Mobility",
-        origin="Airport Intermodal Hub",
-        destination="Seaside Convention Center",
+        route_name="Demo taxi to Aktobe Airport",
+        operator_name="Aktobe Taxi Demo",
+        origin="Abulkhair Khan Avenue",
+        destination="Aktobe Airport",
         departure_time=base_time + timedelta(minutes=95),
         arrival_time=base_time + timedelta(minutes=115),
-        price=16.00,
+        price=600,
         status=SegmentStatus.ON_TIME.value,
         delay_minutes=0,
     )
 
-    session.add_all([bus_segment, train_segment, taxi_segment, bus_alt, train_alt, taxi_alt])
+    session.add_all([bus_segment, train_segment, taxi_segment, bus_alt, bus_to_avenue, taxi_alt])
     session.flush()  # Generate segment IDs
 
     # 3. Populate Sample Multimodal Bookings
-    # Alice's 3-Leg Journey: Bus 42 -> Train 101 -> Taxi 88
+    # Alice's 3-Leg Journey: Market bus -> suburban rail -> taxi
     alice_segment_ids = [bus_segment.id, train_segment.id, taxi_segment.id]
     alice_total = bus_segment.price + train_segment.price + taxi_segment.price
 
@@ -234,7 +240,7 @@ def _execute_seed(session: Session, force: bool = False) -> None:
         segments_json=json.dumps(alice_segment_ids),
     )
 
-    # Bob's 2-Leg Journey: Train 101 -> Taxi 88
+    # Bob's 2-Leg Journey: Suburban rail -> taxi
     bob_segment_ids = [train_segment.id, taxi_segment.id]
     bob_total = train_segment.price + taxi_segment.price
 

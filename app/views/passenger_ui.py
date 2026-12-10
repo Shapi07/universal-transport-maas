@@ -9,224 +9,253 @@ Features:
 
 import streamlit as st
 from datetime import datetime
+from html import escape
+from uuid import uuid4
 from sqlalchemy.orm import Session
 
-from app.models import User, Booking, RouteSegment
+from app.models import User, Booking, BookingSettlement, RouteSegment
+from app.services.booking import ACTIVE, cancel_booking, create_passenger_booking
 from app.services.routing_engine import (
     get_all_locations,
     find_multimodal_routes,
-    create_passenger_booking,
 )
 from app.services.qr_generator import generate_qr_code_image
+from app.views.i18n import booking_error, money, tr
+from app.views.speech import render_speech, route_step
+
+
+def _journey_card(journey: dict) -> tuple[str, list[str]]:
+    segments = journey["segments"]
+    modes = ' <span aria-hidden="true">&rarr;</span> '.join(
+        f'<span class="maas-mode {mode}">{escape(tr(mode.title()))}</span>'
+        for mode in (escape(value, quote=True) for value in journey["modes"])
+    )
+    timeline = []
+    spoken = []
+    for segment in segments:
+        if segment["minimum_transfer_minutes"] is not None:
+            transfer = tr(
+                "Transfer: {available} min available, {needed} min needed",
+                available=segment["transfer_buffer_minutes"], needed=segment["minimum_transfer_minutes"],
+            )
+            spoken.append(transfer + ".")
+            timeline.append(
+                f'<li class="maas-walk">{escape(transfer)}'
+                f' <span class="maas-muted">({escape(tr(segment["transfer_source"]))})</span></li>'
+            )
+        spoken.append(route_step(
+            segment["transport_type"], segment["departure_str"], segment["origin"],
+            segment["arrival_str"], segment["destination"],
+        ))
+        mode = escape(segment["transport_type"].lower(), quote=True)
+        origin = escape(tr(segment["origin"]))
+        destination = escape(tr(segment["destination"]))
+        route = escape(tr(segment["platform_or_vehicle"]))
+        operator = escape(tr(segment["operator_name"]))
+        timeline.append(
+            f'<li class="maas-leg {mode}"><strong>{segment["departure_str"]} {origin}'
+            f' &rarr; {segment["arrival_str"]} {destination}</strong>'
+            f'<p class="maas-muted">{route} &middot; {operator} &middot; {money(segment["price"])}</p></li>'
+        )
+
+    transfers = journey["transfers_count"]
+    transfer_label = tr("{count} transfer" if transfers == 1 else "{count} transfers", count=transfers)
+    duration = tr("{minutes} min", minutes=journey["total_duration_minutes"])
+    card = (
+        f'<article class="maas-card"><header><div>'
+        f'<h3 class="maas-time">{journey["departure_str"]}&ndash;{journey["arrival_str"]}</h3>'
+        f'<div class="maas-muted">{duration} &middot; {transfer_label}</div>'
+        f'<div class="maas-modes">{modes}</div></div>'
+        f'<div class="maas-price">{money(journey["total_price"])}</div></header>'
+        f'<ol class="maas-timeline">{"".join(timeline)}</ol></article>'
+    )
+    spoken.extend([
+        tr("Journey time: {minutes} minutes.", minutes=journey["total_duration_minutes"]),
+        tr("Total fare: {amount}.", amount=money(journey["total_price"])),
+    ])
+    return card, spoken
+
+
+
+def _search(db: Session) -> list[dict] | None:
+    locations = get_all_locations(db)
+    if len(locations) < 2:
+        st.info(tr("Add at least two stops to the timetable to search for trips."))
+        return None
+
+    with st.container(border=True):
+        st.subheader(tr("Find a route"))
+        from_col, to_col = st.columns(2)
+        demo_origin = "Central Market"
+        demo_destination = "11th Microdistrict"
+        origin_index = locations.index(demo_origin) if demo_origin in locations else 0
+        destination_index = locations.index(demo_destination) if demo_destination in locations else 1
+        stop_labels = {location: tr(location) for location in locations}
+        origin = from_col.selectbox(
+            tr("From"), locations, index=origin_index, key="p_origin", format_func=stop_labels.__getitem__,
+        )
+        destination = to_col.selectbox(
+            tr("To"), locations, index=destination_index, key="p_destination", format_func=stop_labels.__getitem__,
+        )
+        taxi_col, transfer_col = st.columns(2, vertical_alignment="center")
+        include_taxi = taxi_col.checkbox(tr("Include taxi"), value=True)
+        max_transfers = transfer_col.selectbox(tr("Maximum transfers"), [0, 1, 2], index=2)
+        with st.expander(tr("Walking and luggage options")):
+            heavy_luggage = st.checkbox(tr("Heavy luggage"))
+            reduced_mobility = st.checkbox(tr("Allow more walking time"))
+
+    if origin == destination:
+        st.warning(tr("Select different stops for departure and arrival."))
+        return None
+    return find_multimodal_routes(
+        db, origin, destination, earliest_departure=datetime.utcnow(),
+        allow_taxi_feeder=include_taxi, max_transfers=max_transfers,
+        heavy_luggage=heavy_luggage, reduced_mobility=reduced_mobility,
+    )
+
+
+def _select_journey(journeys: list[dict]) -> dict | None:
+    if not journeys:
+        st.info(tr("No routes match these stops and transfer options."))
+        return None
+    st.subheader(tr("Available routes"))
+    labels = {}
+    options = {}
+    for journey in journeys:
+        key = tuple(journey["segment_ids"])
+        options[key] = journey
+        mode_label = " / ".join(tr(mode.title()) for mode in journey["modes"])
+        duration = tr("{minutes} min", minutes=journey["total_duration_minutes"])
+        labels[key] = (
+            f"{journey['departure_str']}–{journey['arrival_str']}  ·  "
+            f"{duration}  ·  {money(journey['total_price'])}  ·  "
+            f"{mode_label}"
+        )
+    selected = st.radio(tr("Select a route"), list(options), format_func=labels.__getitem__)
+    return options[selected]
+
+
+def _checkout(db: Session, user_id: int, journey: dict) -> None:
+    segment_key = "_".join(map(str, journey["segment_ids"]))
+    book_label = tr("Book trip")
+    if st.button(f"{book_label} · {money(journey['total_price'])}", key=f"book_{segment_key}", type="primary"):
+        st.session_state["checkout"] = (journey["segment_ids"], str(uuid4()), journey["total_price"])
+
+    pending = st.session_state.get("checkout")
+    if not pending or pending[0] != journey["segment_ids"]:
+        return
+    with st.container(border=True):
+        st.subheader(tr("Confirm booking"))
+        st.write(tr("Total: {amount} for one passenger.", amount=money(pending[2])))
+        st.caption(tr("Simulated payment. No card details required."))
+        confirm, back = st.columns(2)
+        if confirm.button(tr("Confirm simulated payment"), type="primary", key=f"pay_{segment_key}"):
+            try:
+                booking = create_passenger_booking(
+                    db=db, user_id=user_id, segment_ids=pending[0],
+                    checkout_id=pending[1], expected_total=pending[2],
+                )
+            except ValueError as error:
+                st.error(booking_error(error))
+            else:
+                del st.session_state["checkout"]
+                st.session_state["just_booked_ref"] = booking.booking_reference
+                st.rerun()
+        if back.button(tr("Back to route"), key=f"back_{segment_key}"):
+            del st.session_state["checkout"]
+            st.rerun()
 
 
 def render_passenger_ui(db: Session, current_user: User) -> None:
-    """Renders the comprehensive passenger mobility dashboard."""
-    st.markdown(f"### 🧳 Welcome, {current_user.name}")
-    st.caption("Plan, book, and manage your multimodal journeys with guaranteed dynamic connection protection.")
-
-    tabs = st.tabs(["🔍 Search & Book Multimodal Trip", "🎟️ My Passes & Live Journey Protection", "💳 Mock Payment Portal"])
-
-    # ---------------- TAB 1: Search & Book ----------------
+    modes = '<li class="maas-connector" aria-hidden="true"></li>'.join(
+        f'<li><b aria-hidden="true">{marker}</b>{tr(mode)}</li>'
+        for marker, mode in (("B", "Bus"), ("R", "Rail"), ("T", "Taxi"))
+    )
+    st.html(
+        '<header class="maas-hero"><div>'
+        f'<div class="maas-brand">LezdeZheT &middot; {tr("Aktobe")}</div>'
+        f'<h1>{tr("Plan your journey")}</h1>'
+        f'<p>{tr("Compare routes and book one pass for the whole trip.")}</p></div>'
+        f'<ul class="maas-network" aria-label="{tr("Supported transport modes")}">{modes}</ul></header>'
+    )
+    tabs = st.tabs([tr("Trip planner"), tr("My passes")])
     with tabs[0]:
-        st.markdown("#### 🗺️ Multimodal Journey Planner")
-        locations = get_all_locations(db)
+        if reference := st.session_state.pop("just_booked_ref", None):
+            st.success(tr("Trip booked. Your QR is in My passes. Reference: {reference}.", reference=reference))
+        search_col, detail_col = st.columns([1, 1.15], gap="large")
+        with search_col:
+            journeys = _search(db)
+            journey = _select_journey(journeys) if journeys is not None else None
+        with detail_col:
+            if journey:
+                st.subheader(tr("Journey details"))
+                card, spoken = _journey_card(journey)
+                st.html(card)
+                render_speech("Read route aloud", tr("Journey details") + ".", spoken)
+                _checkout(db, current_user.id, journey)
 
-        col1, col2, col3 = st.columns([2, 2, 1])
-        with col1:
-            default_origin_idx = 0
-            for idx, loc in enumerate(locations):
-                if "suburbia" in loc.lower():
-                    default_origin_idx = idx
-                    break
-            origin = st.selectbox("Origin", locations, index=default_origin_idx, key="p_origin")
-
-        with col2:
-            default_dest_idx = min(1, len(locations) - 1)
-            for idx, loc in enumerate(locations):
-                if "tech park" in loc.lower() or "convention" in loc.lower():
-                    default_dest_idx = idx
-                    break
-            destination = st.selectbox("Destination", locations, index=default_dest_idx, key="p_destination")
-
-        with col3:
-            include_taxi = st.checkbox("Include On-Demand Taxi", value=True, help="Include last-mile taxi feeder connections")
-
-        if origin == destination:
-            st.warning("⚠️ Origin and destination cannot be identical. Please select different stations.")
-            return
-
-        journeys = find_multimodal_routes(db, origin, destination, allow_taxi_feeder=include_taxi)
-
-        st.markdown(f"**Found {len(journeys)} multimodal route options:**")
-
-        if not journeys:
-            st.info("No connected routes found between these locations. Try selecting 'Suburbia Green Heights' to 'Innovation Tech Park'.")
-            if st.button("💡 Load Recommended Commute Route"):
-                st.session_state["p_origin"] = "Suburbia Green Heights"
-                st.session_state["p_destination"] = "Innovation Tech Park"
-                st.rerun()
-
-        for idx, journey in enumerate(journeys):
-            with st.container():
-                st.markdown(
-                    f"""
-                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 16px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <h4 style="margin: 0; color: #1e3a8a;">Option {idx + 1}: {journey['modes_summary']}</h4>
-                            <span style="font-size: 1.3em; font-weight: bold; color: #047857;">${journey['total_price']:.2f}</span>
-                        </div>
-                        <p style="margin: 8px 0; color: #475569;">
-                            ⏱️ <strong>{journey['departure_str']} ➔ {journey['arrival_str']}</strong> ({journey['total_duration_minutes']} mins total) 
-                            • 🔀 Transfers: {journey['transfers_count']}
-                        </p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-                # Segment timeline breakdown
-                cols = st.columns(len(journey["segments"]))
-                for s_idx, seg in enumerate(journey["segments"]):
-                    with cols[s_idx]:
-                        badge_color = {
-                            "bus": "#3b82f6",
-                            "train": "#8b5cf6",
-                            "taxi": "#f59e0b",
-                        }.get(seg["transport_type"].lower(), "#64748b")
-
-                        st.markdown(
-                            f"""
-                            <div style="background: white; border-top: 4px solid {badge_color}; border-radius: 6px; padding: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-size: 0.85em;">
-                                <strong>{seg['transport_type'].upper()}: {seg['segment_code']}</strong><br/>
-                                <span style="color:#64748b;">{seg['operator_name']}</span><br/>
-                                📍 <b>{seg['origin']}</b> ({seg['departure_str']})<br/>
-                                ➔ <b>{seg['destination']}</b> ({seg['arrival_str']})<br/>
-                                🏷️ {seg['platform_or_vehicle']}<br/>
-                                💵 ${seg['price']:.2f}
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
-                        )
-                        if seg["transfer_buffer_minutes"] > 0:
-                            st.caption(f"⏳ {seg['transfer_buffer_minutes']}m buffer before next leg")
-
-                book_col1, book_col2 = st.columns([3, 1])
-                with book_col2:
-                    if st.button(f"⚡ One-Click Book (${journey['total_price']:.2f})", key=f"book_btn_{idx}"):
-                        new_booking = create_passenger_booking(
-                            db=db,
-                            user_id=current_user.id,
-                            segment_ids=journey["segment_ids"],
-                        )
-                        st.success(f"🎉 Trip booked successfully! Reference: **{new_booking.booking_reference}**")
-                        st.session_state["just_booked_ref"] = new_booking.booking_reference
-                        st.rerun()
-
-                st.divider()
-
-    # ---------------- TAB 2: My Passes & Live Journey Protection ----------------
     with tabs[1]:
-        st.markdown("#### 🎫 My Active Digital Passes & Protected Journeys")
-        user_bookings = (
-            db.query(Booking)
-            .filter(Booking.user_id == current_user.id)
-            .order_by(Booking.created_at.desc())
-            .all()
+        st.subheader(tr("Single Journey Passes"))
+        if refund := st.session_state.pop("refund_message", None):
+            st.success(refund)
+        bookings = (
+            db.query(Booking).filter(Booking.user_id == current_user.id)
+            .order_by(Booking.created_at.desc()).all()
         )
+        if not bookings:
+            st.info(tr("Your confirmed trips will appear here."))
 
-        if not user_bookings:
-            st.info("You don't have any bookings yet. Search and book a journey above!")
-            return
+        for booking in bookings:
+            segments = db.query(RouteSegment).filter(RouteSegment.id.in_(booking.segment_ids)).all()
+            by_id = {segment.id: segment for segment in segments}
+            ordered = [by_id[key] for key in booking.segment_ids if key in by_id]
+            receipt = db.get(BookingSettlement, booking.id)
+            status = booking.status.lower()
+            if status in ACTIVE and ordered and ordered[-1].arrival_time <= datetime.utcnow():
+                status = "completed"
 
-        for booking in user_bookings:
-            seg_ids = booking.segment_ids
-            segments = db.query(RouteSegment).filter(RouteSegment.id.in_(seg_ids)).all()
-            seg_map = {s.id: s for s in segments}
-            ordered_segs = [seg_map[sid] for sid in seg_ids if sid in seg_map]
-
-            is_rescheduled = booking.status.lower() == "rescheduled"
-            status_color = "#f59e0b" if is_rescheduled else "#10b981"
-            border_color = "#f59e0b" if is_rescheduled else "#2563eb"
-
-            # Dynamic Disruption Alert Box
-            if is_rescheduled:
-                st.markdown(
-                    f"""
-                    <div style="background-color: #fffbeb; border-left: 6px solid #f59e0b; padding: 14px; border-radius: 6px; margin-bottom: 12px;">
-                        <h4 style="color: #b45309; margin: 0;">⚡ Dynamic Disruption Recovery Active</h4>
-                        <p style="margin: 6px 0 0 0; color: #92400e; font-size: 0.95em;">
-                            Your connecting schedule was adjusted automatically with $0 penalty fee.
-                        </p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-            # Ticket Card container
-            with st.container():
-                st.markdown(
-                    f"""
-                    <div style="border: 2px solid {border_color}; border-radius: 12px; padding: 18px; background: white; margin-bottom: 20px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #cbd5e1; padding-bottom: 10px;">
-                            <div>
-                                <span style="font-size: 1.1em; font-weight: bold; color: #1e293b;">Universal Single Journey Pass</span><br/>
-                                <span style="font-family: monospace; color: #64748b;">REF: {booking.booking_reference}</span>
-                            </div>
-                            <div style="text-align: right;">
-                                <span style="background-color: {status_color}; color: white; padding: 4px 10px; border-radius: 12px; font-weight: bold; font-size: 0.85em; text-transform: uppercase;">
-                                    {booking.status}
-                                </span><br/>
-                                <small style="color: #64748b;">Paid: ${booking.total_price:.2f}</small>
-                            </div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-                ticket_left, ticket_right = st.columns([2, 1])
-
-                with ticket_left:
-                    st.markdown("##### 📍 Itinerary Timeline")
-                    for s in ordered_segs:
-                        delay_text = f" <span style='color: #dc2626; font-weight: bold;'>(+{s.delay_minutes}m delay)</span>" if s.delay_minutes > 0 else ""
-                        icon = "🚌" if s.transport_type == "bus" else "🚆" if s.transport_type == "train" else "🚕"
-                        st.markdown(
-                            f"""
-                            - **{icon} {s.transport_type.upper()}: {s.segment_code}** ({s.operator_name})
-                              - **Departure:** {s.departure_time.strftime('%H:%M')} from *{s.origin}*
-                              - **Arrival:** {s.arrival_time.strftime('%H:%M')} at *{s.destination}*{delay_text}
-                              - **Vehicle / Bay:** `{s.platform_or_vehicle}`
-                            """,
-                            unsafe_allow_html=True,
-                        )
-
-                with ticket_right:
-                    st.markdown("##### 📱 Digital QR Pass")
-                    qr_img_data = generate_qr_code_image(booking.qr_code_str or booking.booking_reference)
-                    st.markdown(
-                        f"""
-                        <div style="text-align: center;">
-                            <img src="{qr_img_data}" width="160" style="border-radius: 8px; border: 1px solid #cbd5e1; padding: 4px;"/>
-                            <div style="font-size: 0.75em; color: #64748b; margin-top: 4px;">Scan at bus/train gates & taxi pickup</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-
-                st.divider()
-
-    # ---------------- TAB 3: Mock Payment Portal ----------------
-    with tabs[2]:
-        st.markdown("#### 💳 Simulated Mock Payment Gateway")
-        st.write("Demonstration of the frictionless unified single checkout for multimodal journeys.")
-        pcol1, pcol2 = st.columns(2)
-        with pcol1:
-            st.text_input("Cardholder Name", value=current_user.name, disabled=True)
-            st.text_input("Card Number", value="•••• •••• •••• 4242", disabled=True)
-        with pcol2:
-            st.text_input("Expiry", value="12/28", disabled=True)
-            st.text_input("CVV", value="•••", disabled=True)
-
-        st.success("✅ Payment Gateway connected: Mock Instant Settlement Mode (Active)")
+            with st.container(border=True):
+                if status in ACTIVE and receipt:
+                    details, qr_column = st.columns([2, 1], gap="medium")
+                else:
+                    details = st.container()
+                    qr_column = None
+                with details:
+                    st.markdown(f"### {booking.booking_reference}\n{tr(status.title())}")
+                    if receipt:
+                        st.write(tr("Simulated payment: {amount}", amount=money(receipt.paid_cents / 100)))
+                    if receipt and receipt.refund_cents is not None:
+                        st.write(tr("Simulated refund: {amount}", amount=money(receipt.refund_cents / 100)))
+                    if status == "rescheduled":
+                        st.info(tr("Your connecting schedule was adjusted without a rebooking fee."))
+                    if ordered:
+                        steps = [
+                            route_step(segment.transport_type, f"{segment.departure_time:%H:%M}", segment.origin,
+                                       f"{segment.arrival_time:%H:%M}", segment.destination)
+                            for segment in ordered
+                        ]
+                        items = "".join(f"<li>{escape(step)}</li>" for step in steps)
+                        st.html(f'<h4>{tr("Itinerary")}</h4><ol>{items}</ol>')
+                        render_speech("Read ticket aloud", tr("Single Journey Passes") + ".", [
+                            tr("Ticket status: {status}.", status=tr(status.title())),
+                            *steps,
+                        ])
+                if qr_column is not None:
+                    with qr_column:
+                        qr = generate_qr_code_image(booking.qr_code_payload)
+                        st.html(f'<div class="maas-pass"><img src="{qr}" width="160" alt="{tr("Single Journey Pass QR code")}"></div>')
+                        with st.expander(tr("Pass code")):
+                            st.code(booking.qr_code_payload)
+                if status in ACTIVE and ordered and ordered[0].departure_time > datetime.utcnow():
+                    with st.expander(tr("Cancel booking")):
+                        st.caption(tr("Refunds are simulated. Your refund depends on time before departure."))
+                        if st.button(tr("Confirm cancellation"), key=f"cancel_{booking.id}"):
+                            try:
+                                cents = cancel_booking(db, current_user.id, booking.id)
+                            except ValueError as error:
+                                st.error(booking_error(error))
+                            else:
+                                st.session_state["refund_message"] = (
+                                    tr("Booking cancelled. Simulated refund: {amount}.", amount=money(cents / 100))
+                                )
+                                st.rerun()

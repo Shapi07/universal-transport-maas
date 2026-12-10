@@ -18,6 +18,7 @@ from app.services.disruption_engine import handle_segment_delay, get_active_disr
 from app.models import UserCredential
 from app.config import UserRole
 from app.services.auth import MANAGED_ROLES, update_account
+from app.services.booking import assigned_segments, set_operator_segments
 
 
 def render_admin_ui(db: Session, current_user: User, token: str) -> None:
@@ -116,7 +117,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                             <li>Train experiences unexpected delay.</li>
                             <li>Downstream taxi driver waits 5 mins and marks <b>No-Show</b>.</li>
                             <li>Passenger arrives at terminal to find <b>Taxi departed</b>.</li>
-                            <li>Passenger forced to pay <b>$15.00 Cancellation / Missed Fee</b>.</li>
+                            <li>Passenger forced to pay <b>cancellation or missed-connection fee</b>.</li>
                             <li>High passenger frustration and manual dispute calls.</li>
                         </ul>
                         <div style="background: white; border-radius: 6px; padding: 10px; border-left: 4px solid #ef4444; font-size: 0.85em; color: #991b1b;">
@@ -137,7 +138,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                             <li>Delay (+{latest_result['delay_minutes']}m) instantly detected by central MaaS engine.</li>
                             <li><b>{latest_result['rescheduled_taxis_count']} Connecting Taxi(s)</b> automatically shifted.</li>
                             <li>Passenger notified immediately via in-app banner.</li>
-                            <li><b>$0.00 Rebooking Fee</b> guaranteed under single multimodal pass.</li>
+                            <li><b>No rebooking fee</b> guaranteed under single multimodal pass.</li>
                             <li>Taxi awaits passenger smoothly at new estimated arrival time.</li>
                         </ul>
                         <div style="background: white; border-radius: 6px; padding: 10px; border-left: 4px solid #22c55e; font-size: 0.85em; color: #166534;">
@@ -199,6 +200,25 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                     else:
                         st.rerun()
 
+            if target.role == UserRole.OPERATOR.value:
+                available = {
+                    segment.id: f"{segment.segment_code} - {segment.origin} to {segment.destination}"
+                    for segment in db.query(RouteSegment).order_by(RouteSegment.departure_time, RouteSegment.id)
+                }
+                with st.form(f"operator_departures_{target_id}"):
+                    assigned = st.multiselect(
+                        "Assigned departures", list(available),
+                        default=[segment.id for segment in assigned_segments(db, target_id)],
+                        format_func=available.__getitem__,
+                    )
+                    if st.form_submit_button("Save assigned departures"):
+                        try:
+                            set_operator_segments(db, token, target_id, assigned)
+                        except (ValueError, PermissionError) as error:
+                            st.error(str(error))
+                        else:
+                            st.success("Departure assignments saved.")
+
     # ---------------- TAB 4: All Bookings ----------------
     with tabs[3]:
         st.markdown("#### 📑 Cross-Modal Booking Registry")
@@ -210,7 +230,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                 "Ref": b.booking_reference,
                 "Passenger": u.name if u else f"User #{b.user_id}",
                 "Status": b.status.upper(),
-                "Total Fare": f"${b.total_price:.2f}",
+                "Total Fare": f"{b.total_price:,.2f} KZT",
                 "Date": b.created_at.strftime("%Y-%m-%d %H:%M"),
             })
         st.dataframe(pd.DataFrame(b_rows), use_container_width=True)

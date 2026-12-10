@@ -1,5 +1,7 @@
 """Streamlit entry point for the authenticated OmniPass web portal."""
 
+from pathlib import Path
+
 import streamlit as st
 
 from app.config import UserRole
@@ -8,37 +10,62 @@ from app.services.auth import register_passenger, session_user, sign_in, sign_ou
 from app.views.admin_ui import render_admin_ui
 from app.views.operator_ui import render_operator_ui
 from app.views.passenger_ui import render_passenger_ui
+from app.views.i18n import LANGUAGES, tr
 
-st.set_page_config(page_title="OmniPass MaaS", layout="wide")
-st.title("OmniPass MaaS")
+st.set_page_config(page_title="LezdeZheT", layout="wide", initial_sidebar_state="collapsed")
 init_db()
+st.html((Path(__file__).parent / "views" / "passenger_theme.html").read_text(encoding="utf-8"))
+_, language_column = st.columns([3, 1])
+language_column.selectbox("Тіл / Язык / Language", ["en", "kk", "ru"],
+                          format_func=LANGUAGES.__getitem__, key="language")
 
 
-def account_access(db):
-    sign_in_tab, register_tab = st.tabs(["Sign in", "Register"])
+def clear_account_state():
+    for key in list(st.session_state):
+        if key != "language":
+            del st.session_state[key]
+
+
+def account_forms(db):
+    sign_in_tab, register_tab = st.tabs([tr("Sign in"), tr("Register")])
     with sign_in_tab, st.form("sign_in", clear_on_submit=True):
-        email = st.text_input("Email", max_chars=120)
-        password = st.text_input("Password", type="password", max_chars=128)
-        if st.form_submit_button("Sign in"):
+        email = st.text_input(tr("Email"), max_chars=120)
+        password = st.text_input(tr("Password"), type="password", max_chars=128)
+        if st.form_submit_button(tr("Sign in")):
             token = sign_in(db, email, password)
             if token:
-                st.session_state.clear()
+                clear_account_state()
                 st.session_state["auth_token"] = token
                 st.rerun()
-            st.error("Invalid email or password, or account suspended.")
+            st.error(tr("Invalid email or password, or account suspended."))
 
     with register_tab, st.form("register", clear_on_submit=True):
-        name = st.text_input("Name", max_chars=100)
-        email = st.text_input("Email", max_chars=120)
-        password = st.text_input("Password", type="password", max_chars=128)
-        st.caption("Use at least 12 characters.")
-        if st.form_submit_button("Create passenger account"):
+        name = st.text_input(tr("Name"), max_chars=100)
+        email = st.text_input(tr("Email"), max_chars=120)
+        password = st.text_input(tr("Password"), type="password", max_chars=128)
+        st.caption(tr("Use at least 12 characters."))
+        if st.form_submit_button(tr("Create passenger account")):
             try:
                 register_passenger(db, name, email, password)
             except ValueError as error:
-                st.error(str(error))
+                st.error(tr(str(error)))
             else:
-                st.success("Passenger account created. Sign in to continue.")
+                st.success(tr("Passenger account created. Sign in to continue."))
+
+
+def account_access(db):
+    intro, access = st.columns([1.05, 1], gap="large", vertical_alignment="center")
+    with intro:
+        st.html(
+            '<header class="maas-hero maas-hero-auth"><div>'
+            f'<div class="maas-brand">LezdeZheT &middot; {tr("Aktobe")}</div>'
+            f'<h1>{tr("One pass for your journey")}</h1>'
+            f'<p>{tr("Plan trips across bus, rail and taxi.")}</p></div></header>'
+        )
+    with access:
+        with st.container(border=True):
+            st.subheader(tr("Your account"))
+            account_forms(db)
 
 
 with get_db_context() as db:
@@ -46,21 +73,21 @@ with get_db_context() as db:
     user = session_user(db, token)
     if user is None:
         if token:
-            st.session_state.clear()
-            st.info("Your session ended. Sign in again to continue.")
+            clear_account_state()
+            st.info(tr("Your session ended. Sign in again to continue."))
         account_access(db)
     else:
         st.sidebar.write(user.name)
-        st.sidebar.caption(user.role)
-        if st.sidebar.button("Sign out"):
+        st.sidebar.caption(tr(user.role))
+        if st.sidebar.button(tr("Sign out")):
             sign_out(db, token)
-            st.session_state.clear()
+            clear_account_state()
             st.rerun()
 
         if user.role == UserRole.ADMIN.value:
             render_admin_ui(db, user, token)
         elif user.role == UserRole.OPERATOR.value:
-            render_operator_ui(db, user)
+            render_operator_ui(db, user, token)
         elif user.role == UserRole.PASSENGER.value:
             render_passenger_ui(db, user)
         else:

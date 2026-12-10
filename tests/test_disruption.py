@@ -160,6 +160,11 @@ def test_multimodal_routing_engine(test_db):
 def test_booking_persists_pass_for_selected_segments(test_db):
     passenger = test_db.query(User).one()
     segments = test_db.query(RouteSegment).order_by(RouteSegment.departure_time).all()
+    shift = datetime.utcnow() + timedelta(days=1) - segments[0].departure_time
+    for segment in segments:
+        segment.departure_time += shift
+        segment.arrival_time += shift
+    test_db.commit()
     segment_ids = [segment.id for segment in segments]
     created = create_passenger_booking(test_db, passenger.id, segment_ids)
     assert created.segment_ids == segment_ids
@@ -170,3 +175,74 @@ def test_booking_persists_pass_for_selected_segments(test_db):
     with pytest.raises(ValueError):
         create_passenger_booking(test_db, passenger.id, [*segment_ids, 9999])
     assert test_db.query(Booking).count() == count
+
+
+def test_search_respects_transfer_limit_buffer_and_taxi_filter(test_db):
+    taxi = test_db.query(RouteSegment).filter_by(route_name="TXI-TEST-1").one()
+    taxi.transport_type = "TAXI"
+    test_db.flush()
+    query = dict(db=test_db, origin=" station a ", destination="STATION D",
+                 earliest_departure=datetime(2026, 10, 22, 7, 0, 0))
+
+    assert len(find_multimodal_routes(**query, max_transfers=2)) == 1
+    assert find_multimodal_routes(**query, max_transfers=1) == []
+    assert find_multimodal_routes(**query, allow_taxi_feeder=False) == []
+
+    taxi.departure_time -= timedelta(minutes=1)
+    test_db.flush()
+    assert find_multimodal_routes(**query) == []
+
+    taxi.departure_time += timedelta(minutes=1)
+    taxi.status = "CANCELLED"
+    test_db.flush()
+    assert find_multimodal_routes(**query) == []
+
+
+def test_2gis_walking_time_filters_routes_and_respects_luggage(test_db, tmp_path, monkeypatch):
+    import json
+    from unittest.mock import Mock
+
+    from app.services.walking_transfers import ROUTING_URL
+
+    points = tmp_path / "transfer-points.json"
+    points.write_text(json.dumps({
+        "Station B": {"BUS-TEST-1": [50.28, 57.20], "TRN-TEST-1": [50.281, 57.20]},
+    }), encoding="utf8")
+    monkeypatch.setenv("DGIS_TRANSFER_POINTS_FILE", str(points))
+    monkeypatch.setenv("DGIS_API_KEY", "test-key")
+    response = Mock()
+    response.json.return_value = {"status": "OK", "result": [{"total_duration": 540}]}
+    post = Mock(return_value=response)
+    monkeypatch.setattr("app.services.walking_transfers.requests.post", post)
+    query = dict(db=test_db, origin="Station A", destination="Station D",
+                 earliest_departure=datetime(2026, 10, 22, 7, 0, 0))
+
+    journey, = find_multimodal_routes(**query)
+    assert journey["segments"][1]["transfer_source"] == "2GIS"
+    assert journey["segments"][1]["minimum_transfer_minutes"] == 10
+    assert journey["segments"][2]["transfer_source"] == "timetable estimate"
+    post.assert_called_once()
+    assert post.call_args.args == (ROUTING_URL,)
+    assert post.call_args.kwargs["params"] == {"key": "test-key"}
+    assert post.call_args.kwargs["json"]["transport"] == "walking"
+    assert post.call_args.kwargs["json"]["points"] == [
+        {"lat": 50.28, "lon": 57.20, "type": "walking"},
+        {"lat": 50.281, "lon": 57.20, "type": "walking"},
+    ]
+    assert find_multimodal_routes(**query, heavy_luggage=True) == []
+    assert find_multimodal_routes(**query, reduced_mobility=True) == []
+
+    response.json.return_value = {"status": "OK", "result": [{"total_duration": 601}]}
+    assert find_multimodal_routes(**query) == []
+
+    import requests
+    post.side_effect = requests.Timeout()
+    journey, = find_multimodal_routes(**query)
+    assert journey["segments"][1]["transfer_source"] == "distance estimate"
+    assert journey["segments"][1]["minimum_transfer_minutes"] == 10
+
+    monkeypatch.delenv("DGIS_API_KEY")
+    post.reset_mock()
+    journey, = find_multimodal_routes(**query)
+    assert journey["segments"][1]["transfer_source"] == "distance estimate"
+    post.assert_not_called()

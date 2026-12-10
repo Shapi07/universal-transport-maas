@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import UserRole
-from app.models import User, UserCredential, UserSession
+from app.models import OperatorSegmentGrant, User, UserCredential, UserSession
 
 PASSWORDS = PasswordHash.recommended()
 DUMMY_HASH = PASSWORDS.hash(secrets.token_urlsafe(32))
@@ -112,6 +112,8 @@ def update_account(db: Session, token: str, user_id: int, role: UserRole, suspen
         raise ValueError("Manage administrator accounts from the command line.")
     if (user.role, credential.suspended) == (role.value, suspended):
         return
+    if role != UserRole.OPERATOR:
+        db.execute(delete(OperatorSegmentGrant).where(OperatorSegmentGrant.user_id == user.id))
     user.role = role.value
     credential.suspended = suspended
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))

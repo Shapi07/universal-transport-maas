@@ -4,12 +4,16 @@ Matches and constructs seamless combined journeys across Bus, Train, and Taxi le
 Calculates connection buffer times, total fares, and interchange stations.
 """
 
+from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models import RouteSegment, Booking, User
+from app.config import settings
+from app.models import RouteSegment
+from app.services.booking import create_passenger_booking as create_passenger_booking
+from app.services.walking_transfers import WalkEstimate, WalkingTransfers
 
 
 def get_all_locations(db: Session) -> List[str]:
@@ -27,67 +31,64 @@ def find_multimodal_routes(
     earliest_departure: Optional[datetime] = None,
     allow_taxi_feeder: bool = True,
     max_transfers: int = 2,
+    *,
+    heavy_luggage: bool = False,
+    reduced_mobility: bool = False,
 ) -> List[Dict[str, Any]]:
-    """Finds direct and connected multimodal journeys from origin to destination.
-
-    Considers:
-    - Direct trips (1 leg)
-    - 2-leg trips (e.g. Train + Taxi, Bus + Train)
-    - 3-leg trips (e.g. Bus + Train + Taxi)
-    Ensures that for any transfer, connecting departure >= previous arrival + 5 minutes buffer.
-    """
-    segments = db.query(RouteSegment).filter(func.lower(RouteSegment.status) != "cancelled").all()
-    if not segments:
+    """Find journeys with at most max_transfers and the configured transfer buffer."""
+    origin_key = origin.strip().casefold()
+    destination_key = destination.strip().casefold()
+    if not origin_key or not destination_key or origin_key == destination_key:
         return []
-
-    if not earliest_departure:
+    if max_transfers < 0:
+        raise ValueError("max_transfers must be nonnegative")
+    if earliest_departure is None:
         earliest_departure = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
 
-    results: List[Dict[str, Any]] = []
-
-    # 1. Direct segments
-    for s in segments:
-        if s.origin.lower() == origin.lower() and s.destination.lower() == destination.lower():
-            if s.departure_time >= earliest_departure:
-                results.append(_build_journey([s]))
-
-    # 2. Two-leg connections
-    for s1 in segments:
-        if s1.origin.lower() == origin.lower() and s1.departure_time >= earliest_departure:
-            for s2 in segments:
-                if (
-                    s2.origin.lower() == s1.destination.lower()
-                    and s2.destination.lower() == destination.lower()
-                    and s2.departure_time >= (s1.arrival_time + timedelta(minutes=5))
-                ):
-                    results.append(_build_journey([s1, s2]))
-
-    # 3. Three-leg connections (e.g. Bus -> Train -> Taxi)
-    for s1 in segments:
-        if s1.origin.lower() == origin.lower() and s1.departure_time >= earliest_departure:
-            for s2 in segments:
-                if (
-                    s2.origin.lower() == s1.destination.lower()
-                    and s2.departure_time >= (s1.arrival_time + timedelta(minutes=5))
-                ):
-                    for s3 in segments:
-                        if (
-                            s3.origin.lower() == s2.destination.lower()
-                            and s3.destination.lower() == destination.lower()
-                            and s3.departure_time >= (s2.arrival_time + timedelta(minutes=5))
-                        ):
-                            results.append(_build_journey([s1, s2, s3]))
-
-    # Filter taxi feeder if disabled
+    query = db.query(RouteSegment).filter(
+        func.lower(RouteSegment.status) != "cancelled",
+        RouteSegment.departure_time >= earliest_departure,
+        RouteSegment.arrival_time > RouteSegment.departure_time,
+    )
     if not allow_taxi_feeder:
-        results = [j for j in results if "taxi" not in [seg["transport_type"] for seg in j["segments"]]]
+        query = query.filter(func.lower(RouteSegment.transport_type) != "taxi")
 
-    # Sort journeys by total duration then price
-    results.sort(key=lambda j: (j["total_duration_minutes"], j["total_price"]))
+    departures = defaultdict(list)
+    for segment in query.order_by(RouteSegment.departure_time, RouteSegment.id):
+        departures[segment.origin.strip().casefold()].append(segment)
+
+    transfers = WalkingTransfers(heavy_luggage=heavy_luggage, reduced_mobility=reduced_mobility)
+    floor = timedelta(minutes=settings.default_connection_buffer_minutes)
+    pending = [(origin_key, earliest_departure, [], [], {origin_key})]
+    results = []
+    while pending:
+        location, ready_at, legs, walks, visited = pending.pop()
+        for segment in departures[location]:
+            next_location = segment.destination.strip().casefold()
+            if segment.departure_time < ready_at or next_location in visited:
+                continue
+            next_walks = walks
+            if legs:
+                walk = transfers.minimum(legs[-1], segment)
+                if segment.departure_time < legs[-1].arrival_time + timedelta(minutes=walk.minutes):
+                    continue
+                next_walks = [*walks, walk]
+            itinerary = [*legs, segment]
+            if next_location == destination_key:
+                results.append(_build_journey(itinerary, next_walks))
+            elif len(itinerary) <= max_transfers:
+                pending.append(
+                    (next_location, segment.arrival_time + floor, itinerary, next_walks, visited | {next_location})
+                )
+
+    results.sort(key=lambda journey: (
+        journey["total_duration_minutes"], journey["total_price"],
+        journey["departure_time"], journey["segment_ids"],
+    ))
     return results
 
 
-def _build_journey(segments: List[RouteSegment]) -> Dict[str, Any]:
+def _build_journey(segments: List[RouteSegment], walks: list[WalkEstimate]) -> Dict[str, Any]:
     """Helper to assemble a multimodal journey representation."""
     total_price = sum(s.price for s in segments)
     dep_time = segments[0].departure_time
@@ -126,6 +127,8 @@ def _build_journey(segments: List[RouteSegment]) -> Dict[str, Any]:
             "delay_minutes": s.delay_minutes,
             "platform_or_vehicle": s.platform_or_vehicle or "N/A",
             "transfer_buffer_minutes": buffer_before,
+            "minimum_transfer_minutes": walks[idx - 1].minutes if idx else None,
+            "transfer_source": walks[idx - 1].source if idx else None,
         })
 
     return {
@@ -143,39 +146,3 @@ def _build_journey(segments: List[RouteSegment]) -> Dict[str, Any]:
         "modes_summary": " ➔ ".join(mode_badges),
         "segments": segment_data,
     }
-
-
-def create_passenger_booking(
-    db: Session,
-    user_id: int,
-    segment_ids: List[int],
-    payment_method: str = "mock_credit_card",
-) -> Booking:
-    """Creates a unified multimodal booking pass for a passenger."""
-    segments = db.query(RouteSegment).filter(RouteSegment.id.in_(segment_ids)).all()
-    segment_map = {segment.id: segment for segment in segments}
-    if not segment_ids or len(segment_ids) != len(set(segment_ids)) or len(segment_map) != len(segment_ids):
-        raise ValueError("Select existing, distinct segments to book.")
-    if db.get(User, user_id) is None:
-        raise ValueError("Passenger account not found.")
-
-    booking = Booking(
-        user_id=user_id,
-        segment_ids=segment_ids,
-        total_price=round(sum(segment.price for segment in segments), 2),
-        qr_code_payload="",
-        status="confirmed",
-    )
-    try:
-        db.add(booking)
-        db.flush()
-        booking.qr_code_payload = (
-            f"OMNIPASS:{booking.booking_reference}:USER_{user_id}:"
-            f"SEGMENTS_{'-'.join(str(segment_id) for segment_id in segment_ids)}"
-        )
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-    db.refresh(booking)
-    return booking

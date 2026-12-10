@@ -14,14 +14,36 @@ from sqlalchemy.orm import Session
 
 from app.models import User, RouteSegment
 from app.services.disruption_engine import handle_segment_delay
+from app.services.booking import assigned_segments, verify_pass
 
 
-def render_operator_ui(db: Session, current_user: User) -> None:
+def render_operator_ui(db: Session, current_user: User, token: str) -> None:
     """Renders the transit operator management dashboard."""
     st.markdown(f"### 🚆 Operator Operations Hub — {current_user.name}")
     st.caption("Manage fleet timetables, report service delays, and trigger automated connection recovery.")
 
-    tabs = st.tabs(["📊 Fleet & Route Status", "🚨 Report Operational Delay", "⚙️ Schedule & Fare Management"])
+    tabs = st.tabs(["📊 Fleet & Route Status", "🚨 Report Operational Delay", "⚙️ Schedule & Fare Management", "Verify pass"])
+
+    with tabs[3]:
+        st.subheader("Validate a Single Journey Pass")
+        assigned = {segment.id: f"{segment.segment_code} - {segment.origin} to {segment.destination}"
+                    for segment in assigned_segments(db, current_user.id)}
+        if not assigned:
+            st.info("An administrator must assign departures to your account.")
+        else:
+            with st.form("verify_pass"):
+                selected = st.selectbox("Assigned departure", list(assigned), format_func=assigned.__getitem__)
+                payload = st.text_input("Scan or paste pass code", max_chars=128)
+                if st.form_submit_button("Verify pass"):
+                    try:
+                        valid = verify_pass(db, token, selected, payload)
+                    except PermissionError as error:
+                        st.error(str(error))
+                    else:
+                        if valid:
+                            st.success("Valid pass for this departure.")
+                        else:
+                            st.error("Pass is invalid for this departure.")
 
     # ---------------- TAB 1: Fleet & Route Status ----------------
     with tabs[0]:
@@ -51,7 +73,7 @@ def render_operator_ui(db: Session, current_user: User) -> None:
                     "Arrival": s.arrival_time.strftime("%H:%M"),
                     "Status": s.status.upper(),
                     "Delay": f"+{s.delay_minutes}m" if s.delay_minutes > 0 else "On Time",
-                    "Fare": f"${s.price:.2f}",
+                    "Fare": f"{s.price:,.2f} KZT",
                     "Vehicle/Platform": s.platform_or_vehicle or "-",
                 })
             df = pd.DataFrame(table_data)
@@ -130,7 +152,7 @@ def render_operator_ui(db: Session, current_user: User) -> None:
         target_seg = db.query(RouteSegment).filter(RouteSegment.id == seg_edit_opts[edit_choice]).first()
 
         if target_seg:
-            new_price = st.number_input("Ticket Fare ($)", min_value=0.0, value=float(target_seg.price), step=0.50)
+            new_price = st.number_input("Ticket fare (KZT)", min_value=0.0, value=float(target_seg.price), step=0.50)
             if st.button("Save fare"):
                 target_seg.price = new_price
                 db.commit()

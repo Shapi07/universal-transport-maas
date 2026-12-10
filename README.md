@@ -74,6 +74,7 @@ initial administrator with a new email address:
 
 ```sh
 python -m pip install -r requirements.txt
+python -c "from app.database import init_db, seed_db; init_db(); seed_db()"
 python -m app.create_admin
 python -m streamlit run app/main.py
 ```
@@ -85,6 +86,83 @@ account's current sessions. The bundled demo users have no login credentials.
 Authentication adds credential and session tables to the existing database.
 Set `DATABASE_URL` before running both commands to use a separate SQLite file.
 
+
+### Spoken routes and tickets
+
+Use the language switcher and choose **Read route aloud** or
+**Read ticket aloud**. Docker includes eSpeak NG for local synthesis in
+Kazakh, Russian and English. For a bare Python run, install eSpeak NG on
+the server and make `espeak-ng` available on PATH or set
+`LEZDEZHET_ESPEAK` to the executable's absolute path. For a portable
+Windows copy, set `ESPEAK_DATA_PATH` to the directory containing
+`espeak-ng-data` if the executable cannot find its voices. Without
+eSpeak NG, playback uses a matching voice provided by the browser.
+
+Search controls have visible labels, route and ticket steps are ordered
+lists, and the QR has descriptive alternative text and a copyable code.
+
+### Aktobe pilot data
+
+The default local database is `data/lezdezhet_aktobe.db`. Seed it before
+creating accounts to load synthetic Aktobe routes and prices in KZT.
+The default itinerary runs from Central Market via Aktobe Station and
+Aktobe-2 to the 11th Microdistrict. The schedule and fares are demo fixtures,
+not carrier data. Set `DATABASE_URL` to an existing database if needed;
+opening an older database does not convert its stored fare values.
+
+### Pedestrian transfers with 2GIS
+
+Configure the server environment and restart Streamlit:
+
+```powershell
+$env:DGIS_API_KEY = '<your 2GIS Routing API key>'
+$env:DGIS_TRANSFER_POINTS_FILE = 'C:/path/to/transfer-points.json'
+python -m streamlit run app/main.py
+```
+
+The points file maps timetable stop names to route names and their
+`[latitude, longitude]` at that stop. Assign the actual alighting and
+boarding points for each route. Synthetic example:
+
+```json
+{
+  "Example interchange": {
+    "Inbound bus route": [50.2800, 57.2000],
+    "Outbound railway route": [50.2810, 57.2000]
+  }
+}
+```
+
+Matches ignore case and surrounding spaces. Keep the API key out of Git.
+Search compares each available connection with the greater of the
+configured 10-minute minimum and the estimated walk. Heavy luggage
+multiplies the estimate by 1.25 and slower walking by 1.5, rounded up.
+These are pilot assumptions and the walking-time option does not certify
+step-free access.
+
+Search shows the estimate source for each transfer. If Routing API is
+unavailable or the request budget is reached, configured points use a
+straight-line estimate. Transfers with missing or identical points use
+the timetable minimum. Identical endpoint pairs are reused within each
+search, with up to four Routing API requests per search.
+
+### Simulated booking and QR passes
+
+Choose a route in **Trip planner**, select **Book trip**, and confirm the
+simulated payment. **My passes** displays the QR and a copyable pass
+code. A single purchase reserves one seat on each segment. Demo capacities
+default to 35 bus seats, 120 train seats and 4 taxi seats. The
+`segment_capacities` table supports per-departure overrides.
+
+In **User Management**, grant an operator the departures they validate.
+The operator can select an assigned departure and paste the pass code or
+enter it with a keyboard-compatible QR scanner. Passes issued by the
+new checkout work across all segments of the booking. Earlier demo passes
+remain viewable as booking history.
+
+Cancellation releases reserved seats. Simulated refund rates are 100%
+at least 24 hours before departure, 50% at least 2 hours before departure,
+and 0% closer to departure. Completed journeys cannot be cancelled.
 
 ### Prerequisites
 * **Python**: 3.11 or higher

@@ -1,0 +1,9 @@
+node_modules/
+.agents/
+.git/
+graphify-out/
+*.db
+*.sqlite*
+*.log
+.env*
+__pycache__/
