@@ -6,10 +6,10 @@ Calculates connection buffer times, total fares, and interchange stations.
 
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import RouteSegment, Booking, User
-from app.config import DEFAULT_CONNECTION_BUFFER_MINUTES
 
 
 def get_all_locations(db: Session) -> List[str]:
@@ -36,7 +36,7 @@ def find_multimodal_routes(
     - 3-leg trips (e.g. Bus + Train + Taxi)
     Ensures that for any transfer, connecting departure >= previous arrival + 5 minutes buffer.
     """
-    segments = db.query(RouteSegment).filter(RouteSegment.status != "cancelled").all()
+    segments = db.query(RouteSegment).filter(func.lower(RouteSegment.status) != "cancelled").all()
     if not segments:
         return []
 
@@ -152,32 +152,30 @@ def create_passenger_booking(
     payment_method: str = "mock_credit_card",
 ) -> Booking:
     """Creates a unified multimodal booking pass for a passenger."""
-    import uuid
-    import json
-
     segments = db.query(RouteSegment).filter(RouteSegment.id.in_(segment_ids)).all()
-    # Preserve order of segment_ids
-    seg_map = {s.id: s for s in segments}
-    ordered_segments = [seg_map[sid] for sid in segment_ids if sid in seg_map]
-
-    total_price = sum(s.price for s in ordered_segments)
-    booking_ref = f"MAAS-{datetime.utcnow().year}-{uuid.uuid4().hex[:6].upper()}"
-
-    qr_payload = (
-        f"OMNIPASS:{booking_ref}:USER_{user_id}:"
-        f"SEGMENTS_{'-'.join(str(s) for s in segment_ids)}"
-    )
+    segment_map = {segment.id: segment for segment in segments}
+    if not segment_ids or len(segment_ids) != len(set(segment_ids)) or len(segment_map) != len(segment_ids):
+        raise ValueError("Select existing, distinct segments to book.")
+    if db.get(User, user_id) is None:
+        raise ValueError("Passenger account not found.")
 
     booking = Booking(
-        booking_reference=booking_ref,
         user_id=user_id,
-        route_ids_json=json.dumps(segment_ids),
-        total_price=round(total_price, 2),
-        qr_code_str=qr_payload,
+        segment_ids=segment_ids,
+        total_price=round(sum(segment.price for segment in segments), 2),
+        qr_code_payload="",
         status="confirmed",
-        payment_status="paid",
     )
-    db.add(booking)
-    db.commit()
+    try:
+        db.add(booking)
+        db.flush()
+        booking.qr_code_payload = (
+            f"OMNIPASS:{booking.booking_reference}:USER_{user_id}:"
+            f"SEGMENTS_{'-'.join(str(segment_id) for segment_id in segment_ids)}"
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(booking)
     return booking

@@ -8,6 +8,7 @@ without passenger penalty fees.
 
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import RouteSegment, Booking, DisruptionLog, User
@@ -61,7 +62,7 @@ def handle_segment_delay(
     # 2. Find all active bookings containing this segment
     all_bookings = (
         db.query(Booking)
-        .filter(Booking.status.in_(["confirmed", "rescheduled"]))
+        .filter(func.lower(Booking.status).in_(["confirmed", "rescheduled"]))
         .all()
     )
 
@@ -114,7 +115,6 @@ def handle_segment_delay(
         booking.status = "rescheduled"
         user = db.query(User).filter(User.id == booking.user_id).first()
         passenger_name = user.name if user else "Passenger"
-        passenger_phone = user.phone if user else "N/A"
 
         rescheduled_desc = (
             f"Dynamic Recovery: {delayed_segment.segment_code} delayed +{delay_minutes}m. "
@@ -125,13 +125,12 @@ def handle_segment_delay(
         else:
             rescheduled_desc += "Itinerary updated. Connecting buffer adjusted."
 
-        booking.rescheduled_reason = rescheduled_desc
-
         impacted_details.append({
             "booking_id": booking.id,
             "booking_reference": booking.booking_reference,
             "passenger_name": passenger_name,
-            "passenger_phone": passenger_phone,
+            "passenger_phone": "N/A",
+            "rescheduled_reason": rescheduled_desc,
             "delayed_segment_code": delayed_segment.segment_code,
             "delay_added_minutes": delay_minutes,
             "taxis_rescheduled": booking_taxis_rescheduled,
@@ -150,7 +149,6 @@ def handle_segment_delay(
         reason=reason,
         impacted_bookings_count=len(impacted_bookings),
         timestamp=datetime.utcnow(),
-        resolved=False,
     )
     db.add(disruption_log)
     db.commit()
@@ -193,6 +191,6 @@ def get_active_disruptions(db: Session) -> List[Dict[str, Any]]:
             "reason": log.reason,
             "impacted_bookings": log.impacted_bookings_count,
             "timestamp": log.timestamp.strftime("%Y-%m-%d %H:%M UTC"),
-            "resolved": log.resolved,
+            "resolved": False,
         })
     return result

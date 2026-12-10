@@ -1,7 +1,6 @@
 """Unit tests for Dynamic Disruption Recovery and Multimodal Routing Engine."""
 
 import pytest
-import json
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -20,7 +19,7 @@ def test_db():
     session = TestingSessionLocal()
 
     # Seed test users
-    alice = User(name="Alice Test", email="alice@test.com", role="passenger", phone="+1-555-0101")
+    alice = User(name="Alice Test", email="alice@test.com", role="passenger")
     session.add(alice)
     session.flush()
 
@@ -28,7 +27,7 @@ def test_db():
     base_time = datetime(2026, 10, 22, 8, 0, 0)
 
     bus = RouteSegment(
-        segment_code="BUS-TEST-1",
+        route_name="BUS-TEST-1",
         transport_type="bus",
         operator_name="MetroBus Test",
         origin="Station A",
@@ -39,7 +38,7 @@ def test_db():
         status="scheduled",
     )
     train = RouteSegment(
-        segment_code="TRN-TEST-1",
+        route_name="TRN-TEST-1",
         transport_type="train",
         operator_name="MetroRail Test",
         origin="Station B",
@@ -50,7 +49,7 @@ def test_db():
         status="scheduled",
     )
     taxi = RouteSegment(
-        segment_code="TXI-TEST-1",
+        route_name="TXI-TEST-1",
         transport_type="taxi",
         operator_name="SwiftCab Test",
         origin="Station C",
@@ -59,7 +58,6 @@ def test_db():
         arrival_time=base_time + timedelta(minutes=110),
         price=15.0,
         status="scheduled",
-        platform_or_vehicle="Cab #88",
     )
     session.add_all([bus, train, taxi])
     session.flush()
@@ -67,12 +65,11 @@ def test_db():
     # Create active booking for Alice
     seg_ids = [bus.id, train.id, taxi.id]
     booking = Booking(
-        booking_reference="TEST-MAAS-001",
         user_id=alice.id,
-        route_ids_json=json.dumps(seg_ids),
+        segment_ids=seg_ids,
+        qr_code_payload="test-pass",
         total_price=30.0,
         status="confirmed",
-        payment_status="paid",
     )
     session.add(booking)
     session.commit()
@@ -84,9 +81,9 @@ def test_db():
 
 def test_handle_segment_delay_recovers_taxi_connection(test_db):
     """Test that train delay automatically shifts connecting taxi pickup without fees."""
-    train = test_db.query(RouteSegment).filter(RouteSegment.segment_code == "TRN-TEST-1").first()
-    taxi = test_db.query(RouteSegment).filter(RouteSegment.segment_code == "TXI-TEST-1").first()
-    booking = test_db.query(Booking).filter(Booking.booking_reference == "TEST-MAAS-001").first()
+    train = test_db.query(RouteSegment).filter(RouteSegment.route_name == "TRN-TEST-1").first()
+    taxi = test_db.query(RouteSegment).filter(RouteSegment.route_name == "TXI-TEST-1").first()
+    booking = test_db.query(Booking).one()
 
     old_train_arr = train.arrival_time
     old_taxi_pickup = taxi.departure_time
@@ -120,8 +117,8 @@ def test_handle_segment_delay_recovers_taxi_connection(test_db):
     # Verify booking status
     test_db.refresh(booking)
     assert booking.status == "rescheduled"
-    assert "Connecting taxi" in booking.rescheduled_reason
-    assert "rescheduled at no cost" in booking.rescheduled_reason
+    assert "Connecting taxi" in result["impacted_details"][0]["rescheduled_reason"]
+    assert "rescheduled at no cost" in result["impacted_details"][0]["rescheduled_reason"]
 
     # Verify DisruptionLog audit
     log = test_db.query(DisruptionLog).filter(DisruptionLog.segment_id == train.id).first()
@@ -158,3 +155,18 @@ def test_multimodal_routing_engine(test_db):
     assert len(best_journey["segments"]) == 3
     assert best_journey["total_price"] == 30.0
     assert best_journey["transfers_count"] == 2
+
+
+def test_booking_persists_pass_for_selected_segments(test_db):
+    passenger = test_db.query(User).one()
+    segments = test_db.query(RouteSegment).order_by(RouteSegment.departure_time).all()
+    segment_ids = [segment.id for segment in segments]
+    created = create_passenger_booking(test_db, passenger.id, segment_ids)
+    assert created.segment_ids == segment_ids
+    assert created.total_price == 30
+    assert created.booking_reference in created.qr_code_payload
+
+    count = test_db.query(Booking).count()
+    with pytest.raises(ValueError):
+        create_passenger_booking(test_db, passenger.id, [*segment_ids, 9999])
+    assert test_db.query(Booking).count() == count
