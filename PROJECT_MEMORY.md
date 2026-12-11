@@ -1,6 +1,6 @@
 # LezdeZheT project memory
 
-Updated: 2026-12-10. Source: user instructions in this chat and local checks.
+Updated: 2026-12-11. Source: user instructions in this chat and local checks.
 
 ## Accepted scope
 - Local transport application for Aktobe, Kazakhstan.
@@ -53,3 +53,21 @@ $env:GRAPHIFY_QUERY_LOG_DISABLE='1'
 ```
 The graph covers code relationships, not the complete conversation or PDF.
 Keep accepted decisions and pending work here; verify graph results in source.
+
+
+## Development references requested on 2026-12-11
+- M2 implementation is committed as `a45ab546`; checkpoint is `ed2b165f`.
+  Full verification: 27 pytest tests passed. Neither commit was pushed.
+- `../freeCodeCamp` is a shallow clone of freeCodeCamp/freeCodeCamp at
+  `8d338052`: use selectively for educational examples of frontend, Python,
+  databases and accessibility; do not add the entire platform as a dependency.
+- `../awesome-agent-skills` is a shallow clone of heilcheng/awesome-agent-skills
+  at `e683b1a`: a discovery catalog, not a preinstalled bundle. Select and inspect
+  a relevant skill before installing/using it; avoid bulk installation.
+- `../rtk` is the rtk-ai/rtk source checkout at `771733e`.
+  Official portable RTK 1.3.0 is `../rtk-bin/rtk.exe`; its archive SHA256 was
+  verified against the GitHub release digest. `rtk git status` and `rtk gain`
+  were successfully run. Use it for concise command output when useful; use
+  unfiltered output when diagnostics require it. No global hooks were enabled.
+  Set RTK_CONFIG_DIR to the sibling `rtk-config` directory, RTK_DB_PATH to
+  sibling `rtk-tracking.db`, and RTK_TELEMETRY_DISABLED=1 when invoking it.
