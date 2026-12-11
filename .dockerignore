@@ -1,0 +1,9 @@
+.git
+.agents
+__pycache__
+**/__pycache__
+*.db
+**/*.db
+mobile
+node_modules
+graphify-out

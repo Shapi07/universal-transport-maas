@@ -18,8 +18,8 @@ from app.timeutils import AKTOBE_TZ, utc_from_local
 def search_db(tmp_path, monkeypatch):
     engine = create_engine(f"sqlite:///{tmp_path / 'search.db'}", connect_args={"check_same_thread": False})
     init_db(engine)
-    monkeypatch.delenv("DGIS_API_KEY", raising=False)
-    monkeypatch.delenv("DGIS_TRANSFER_POINTS_FILE", raising=False)
+    monkeypatch.delenv("OSRM_TRANSFER_POINTS_FILE", raising=False)
+    monkeypatch.delenv("TRANSFER_POINTS_FILE", raising=False)
     yield engine
     engine.dispose()
 

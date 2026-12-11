@@ -1,9 +1,11 @@
-"""Public read-only timetable API sharing the Streamlit routing service."""
+"""Single REST backend for the Streamlit client and MaaS services."""
 from contextlib import asynccontextmanager
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Query
+from fastapi import Depends, FastAPI, Query, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
@@ -18,7 +20,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="LezdeZheT Search API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="LezdeZheT Search API", version="1.0.0", lifespan=lifespan)
 
 
 class SearchQuery(BaseModel):
@@ -59,9 +61,13 @@ class JourneyLeg(BaseModel):
     transfer_buffer_minutes: int
     minimum_transfer_minutes: int | None
     transfer_source: str | None
+    platform_or_vehicle: str
+    operator_name: str
 
 
 class Journey(BaseModel):
+    departure_str: str
+    arrival_str: str
     segment_ids: list[int]
     origin: str
     destination: str
@@ -106,3 +112,136 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
             for key in ("departure_time", "arrival_time"):
                 item[key] = item[key].replace(tzinfo=timezone.utc)
     return {"journeys": journeys}
+
+
+from app import schemas as dto
+from app.config import UserRole
+from app.models import User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
+from app.services import auth, booking, operations, disruption_engine
+
+security = HTTPBearer(auto_error=False)
+DB = Annotated[Session, Depends(get_db)]
+
+def authenticated(db: DB, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)]):
+    token = credentials.credentials if credentials else None
+    user = auth.session_user(db, token)
+    if user is None:
+        raise HTTPException(401, "Your session ended. Sign in again to continue.")
+    return user, token
+
+Identity = Annotated[tuple, Depends(authenticated)]
+
+def require_role(identity, *roles):
+    user, token = identity
+    if user.role not in roles:
+        raise HTTPException(403, "Access denied for this account role.")
+    return user, token
+
+@app.exception_handler(PermissionError)
+async def forbidden(request, error):
+    return JSONResponse(status_code=403, content={"detail": str(error)})
+
+@app.exception_handler(ValueError)
+async def invalid(request, error):
+    return JSONResponse(status_code=400, content={"detail": str(error)})
+
+@app.post("/api/auth/register", response_model=dto.UserView, status_code=201)
+def register(body: dto.Registration, db: DB):
+    return auth.register_passenger(db, body.name, body.email, body.password)
+
+@app.post("/api/auth/login")
+def login(body: dto.Login, db: DB):
+    token = auth.sign_in(db, body.email, body.password)
+    if not token:
+        raise HTTPException(401, "Invalid email or password, or account suspended.")
+    return {"token": token}
+
+@app.get("/api/auth/me", response_model=dto.UserView)
+def me(identity: Identity):
+    return identity[0]
+
+@app.post("/api/auth/logout")
+def logout(db: DB, identity: Identity):
+    auth.sign_out(db, identity[1])
+    return {"ok": True}
+
+def route_view(db, route):
+    return dto.RouteView.model_validate(route).model_copy(update={"capacity": booking._capacity(db, route)})
+
+def booking_view(db, item):
+    result = dto.BookingView.model_validate(item)
+    receipt = db.get(BookingSettlement, item.id)
+    return result.model_copy(update={"receipt": dto.ReceiptView.model_validate(receipt) if receipt else None,
+                                     "passenger_name": item.user.name})
+
+@app.get("/api/segments", response_model=list[dto.RouteView])
+def segments(db: DB):
+    return [route_view(db, item) for item in db.query(RouteSegment).order_by(RouteSegment.departure_time, RouteSegment.id)]
+
+@app.get("/api/bookings", response_model=list[dto.BookingView])
+def bookings(db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER", "ADMIN")
+    query = db.query(Booking).order_by(Booking.created_at.desc())
+    if user.role != "ADMIN":
+        query = query.filter(Booking.user_id == user.id)
+    return [booking_view(db, item) for item in query]
+
+@app.post("/api/bookings", response_model=dto.BookingView, status_code=201)
+def checkout(body: dto.Checkout, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    item = booking.create_passenger_booking(db, user.id, **body.model_dump())
+    return booking_view(db, item)
+
+@app.post("/api/bookings/{booking_id}/cancel")
+def cancel(booking_id: int, db: DB, identity: Identity):
+    user, token = require_role(identity, "PASSENGER", "ADMIN")
+    cents = booking.cancel_booking(db, user.id, booking_id, admin_token=token if user.role == "ADMIN" else None)
+    return {"refund_cents": cents}
+
+@app.get("/api/operator/segments", response_model=list[dto.RouteView])
+def operator_segments(db: DB, identity: Identity):
+    user, _ = require_role(identity, "OPERATOR", "ADMIN")
+    return [route_view(db, item) for item in booking.assigned_segments(db, user.id)]
+
+@app.patch("/api/segments/{segment_id}")
+def edit(segment_id: int, body: dto.DepartureEdit, db: DB, identity: Identity):
+    operations.update_departure(db, identity[1], segment_id, **body.model_dump())
+    return {"ok": True}
+
+@app.post("/api/segments/{segment_id}/disruption")
+def disrupt(segment_id: int, body: dto.Delay, db: DB, identity: Identity):
+    return disruption_engine.handle_segment_delay(db, segment_id, token=identity[1], **body.model_dump())
+
+@app.post("/api/segments/{segment_id}/validate")
+def validate(segment_id: int, body: dto.Validation, db: DB, identity: Identity):
+    return {"valid": booking.verify_pass(db, identity[1], segment_id, body.payload)}
+
+@app.get("/api/admin/accounts")
+def accounts(db: DB, identity: Identity):
+    require_role(identity, "ADMIN")
+    return [{"user": dto.UserView.model_validate(user), "suspended": credential.suspended,
+             "assigned_ids": [s.id for s in booking.assigned_segments(db, user.id)]}
+            for user, credential in db.query(User, UserCredential).join(UserCredential).order_by(User.email)]
+
+@app.patch("/api/admin/accounts/{user_id}")
+def account_edit(user_id: int, body: dto.AccountEdit, db: DB, identity: Identity):
+    auth.update_account(db, identity[1], user_id, body.role, body.suspended)
+    return {"ok": True}
+
+@app.put("/api/admin/accounts/{user_id}/segments")
+def grant(user_id: int, body: dto.Grants, db: DB, identity: Identity):
+    booking.set_operator_segments(db, identity[1], user_id, body.segment_ids)
+    return {"ok": True}
+
+@app.get("/api/admin/disruptions")
+def disruptions(db: DB, identity: Identity):
+    require_role(identity, "ADMIN")
+    return disruption_engine.get_active_disruptions(db)
+
+@app.get("/api/admin/audit")
+def audit(db: DB, identity: Identity):
+    require_role(identity, "ADMIN")
+    return [{"id": log.id, "actor_id": log.actor_id, "action": log.action,
+             "target_type": log.target_type, "target_id": log.target_id,
+             "details": log.details, "timestamp": log.timestamp}
+            for log in db.query(AuditLog).order_by(AuditLog.timestamp.desc(), AuditLog.id.desc()).limit(200)]

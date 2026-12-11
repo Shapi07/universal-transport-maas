@@ -12,15 +12,9 @@ import streamlit as st
 from datetime import datetime, time, timedelta, timezone
 from html import escape
 from uuid import uuid4
-from sqlalchemy.orm import Session
 
-from app.models import User, Booking, BookingSettlement, RouteSegment
 from app.timeutils import local_time, AKTOBE_TZ, utc_from_local, departure_at
-from app.services.booking import ACTIVE, cancel_booking, create_passenger_booking
-from app.services.routing_engine import (
-    get_all_locations,
-    find_multimodal_routes,
-)
+from app.client import ACTIVE, cancel_booking, create_passenger_booking, get_all_locations
 from app.services.qr_generator import generate_qr_code_image
 from app.views.i18n import booking_error, money, tr
 from app.views.speech import route_step
@@ -68,7 +62,7 @@ def _journey_card(journey: dict) -> str:
     )
 
 
-def _search(db: Session) -> list[dict] | None:
+def _search(db) -> list[dict] | None:
     locations = get_all_locations(db)
     if len(locations) < 2:
         st.info(tr("Add at least two stops to the timetable to search for trips."))
@@ -95,8 +89,8 @@ def _search(db: Session) -> list[dict] | None:
             reduced_mobility = pace_col2.checkbox(tr("Allow more walking time"), key="p_mobility")
             st.caption(tr("These options increase the minimum time needed for transfers."))
         now = datetime.now(AKTOBE_TZ)
-        future = [departure_at(route) for route in db.query(RouteSegment).filter(RouteSegment.origin == origin)
-                  if departure_at(route) > datetime.utcnow() and route.status.lower() != "cancelled"]
+        future = [departure_at(route) for route in db.segments()
+                  if route.origin == origin and departure_at(route) > datetime.utcnow() and route.status.lower() != "cancelled"]
         default_day = (min(future).replace(tzinfo=timezone.utc).astimezone(AKTOBE_TZ).date()
                        if future else now.date())
         date_col, time_col = st.columns(2)
@@ -114,12 +108,12 @@ def _search(db: Session) -> list[dict] | None:
     if origin == destination:
         st.warning(tr("Select different stops for departure and arrival."))
         return None
-    return find_multimodal_routes(
-        db, origin, destination, earliest_departure=max(datetime.utcnow(), utc_from_local(day, clock)),
-        latest_departure=utc_from_local(day + timedelta(days=1), time(0)), sort_by=sort_by,
-        allow_taxi_feeder=include_taxi, max_transfers=max_transfers,
-        heavy_luggage=heavy_luggage, reduced_mobility=reduced_mobility,
-    )
+    return db.request("GET", "/api/routes", params={
+        "origin": origin, "destination": destination, "departure_date": day.isoformat(),
+        "departure_time": clock.isoformat(), "sort_by": sort_by, "include_taxi": include_taxi,
+        "max_transfers": max_transfers, "heavy_luggage": heavy_luggage, "reduced_mobility": reduced_mobility,
+    })["journeys"]
+
 
 
 def _select_journey(journeys: list[dict]) -> dict | None:
@@ -144,7 +138,7 @@ def _select_journey(journeys: list[dict]) -> dict | None:
     return options[selected]
 
 
-def _checkout(db: Session, user_id: int, journey: dict) -> None:
+def _checkout(db, user_id: int, journey: dict) -> None:
     segment_key = "_".join(map(str, journey["segment_ids"]))
     book_label = tr("Book trip")
     if st.button(f"{book_label} · {money(journey['total_price'])}", key=f"book_{segment_key}", type="primary"):
@@ -177,7 +171,7 @@ def _checkout(db: Session, user_id: int, journey: dict) -> None:
             st.rerun()
 
 
-def render_passenger_ui(db: Session, current_user: User) -> None:
+def render_passenger_ui(db, current_user) -> None:
     modes = '<li class="maas-connector" aria-hidden="true"></li>'.join(
         f'<li><b aria-hidden="true">{marker}</b>{tr(mode)}</li>'
         for marker, mode in (("B", "Bus"), ("R", "Rail"), ("T", "Taxi"))
@@ -208,17 +202,14 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
         st.subheader(tr("Single Journey Passes"))
         if refund := st.session_state.pop("refund_message", None):
             st.success(refund)
-        bookings = (
-            db.query(Booking).filter(Booking.user_id == current_user.id)
-            .order_by(Booking.created_at.desc()).all()
-        )
+        bookings = db.bookings()
         if not bookings:
             st.info(tr("Your confirmed trips will appear here."))
 
         for booking in bookings:
             ordered = list(booking.legs)
             needs_help = any(leg.segment_status == "missed_connection" for leg in ordered)
-            receipt = db.get(BookingSettlement, booking.id)
+            receipt = booking.receipt
             status = booking.status.lower()
             if status in ACTIVE and ordered and not needs_help and ordered[-1].arrival_time <= datetime.utcnow():
                 status = "completed"

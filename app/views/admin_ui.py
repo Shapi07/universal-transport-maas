@@ -9,21 +9,18 @@ Features:
 
 import streamlit as st
 import pandas as pd
-from sqlalchemy import func
 from datetime import datetime
-from sqlalchemy.orm import Session
 
-from app.models import User, RouteSegment, Booking, DisruptionLog
-from app.services.disruption_engine import handle_segment_delay, get_active_disruptions
-from app.models import UserCredential, AuditLog
+from app.client import handle_segment_delay, get_active_disruptions
 from app.timeutils import local_time, departure_at, arrival_at
-from app.services.booking import cancel_booking
+from app.client import cancel_booking
 from app.config import UserRole
-from app.services.auth import MANAGED_ROLES, update_account
-from app.services.booking import assigned_segments, set_operator_segments
+from app.client import update_account
+MANAGED_ROLES = (UserRole.PASSENGER, UserRole.OPERATOR)
+from app.client import assigned_segments, set_operator_segments
 
 
-def render_admin_ui(db: Session, current_user: User, token: str) -> None:
+def render_admin_ui(db, current_user, token: str) -> None:
     """Renders the admin control center and Live Disruption Simulator."""
     st.markdown(f"### 🛠️ Admin Control Center & System Oversight")
     st.caption("Real-time network monitoring, Live Disruption Simulation, and cross-operator passenger care.")
@@ -47,13 +44,9 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
         sim_col1, sim_col2 = st.columns([1, 1])
 
         # Candidate segments for simulation
-        train_bus_segments = (
-            db.query(RouteSegment)
-            .filter(func.lower(RouteSegment.transport_type).in_(["train", "bus"]),
-                    func.lower(RouteSegment.status) != "cancelled")
-            .order_by(RouteSegment.departure_time.asc())
-            .all()
-        )
+        all_segments = db.segments()
+        train_bus_segments = [route for route in all_segments
+                              if route.transport_type.lower() in ("train", "bus") and route.status.lower() != "cancelled"]
 
         seg_labels = {
             f"{s.segment_code} ({s.transport_type.upper()}: {s.origin} ➔ {s.destination} @ {local_time(s.departure_time)})": s.id
@@ -64,7 +57,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
             st.markdown("##### 1️⃣ Configure Simulated Delay")
             selected_label = st.selectbox("Select Active Route Segment", list(seg_labels.keys()), key="sim_seg_choice")
             target_segment_id = seg_labels.get(selected_label)
-            target_seg = db.query(RouteSegment).filter(RouteSegment.id == target_segment_id).first()
+            target_seg = next((route for route in all_segments if route.id == target_segment_id), None)
 
             delay_slider = st.slider("Simulate Delay (Minutes)", min_value=5, max_value=60, value=25, step=5, key="sim_delay_val")
             sim_reason = st.selectbox(
@@ -181,10 +174,8 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
     # ---------------- TAB 3: User Management ----------------
     with tabs[2]:
         st.markdown("#### 👥 Registered System Users")
-        accounts = (
-            db.query(User, UserCredential).join(UserCredential, UserCredential.user_id == User.id)
-            .order_by(User.email).all()
-        )
+        account_data = db.objects("/api/admin/accounts")
+        accounts = [(item.user, item) for item in account_data]
         st.dataframe(pd.DataFrame([
             {"Name": user.name, "Email": user.email, "Role": user.role,
              "Suspended": credential.suspended}
@@ -211,12 +202,12 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
             if target.role == UserRole.OPERATOR.value:
                 available = {
                     segment.id: f"{segment.segment_code} - {segment.origin} to {segment.destination}"
-                    for segment in db.query(RouteSegment).order_by(RouteSegment.departure_time, RouteSegment.id)
+                    for segment in all_segments
                 }
                 with st.form(f"operator_departures_{target_id}"):
                     assigned = st.multiselect(
                         "Assigned departures", list(available),
-                        default=[segment.id for segment in assigned_segments(db, target_id)],
+                        default=credential.assigned_ids,
                         format_func=available.__getitem__,
                     )
                     if st.form_submit_button("Save assigned departures"):
@@ -230,13 +221,12 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
     # ---------------- TAB 4: All Bookings ----------------
     with tabs[3]:
         st.markdown("#### 📑 Cross-Modal Booking Registry")
-        all_bookings = db.query(Booking).order_by(Booking.created_at.desc()).all()
+        all_bookings = db.bookings()
         b_rows = []
         for b in all_bookings:
-            u = db.query(User).filter(User.id == b.user_id).first()
             b_rows.append({
                 "Ref": b.booking_reference,
-                "Passenger": u.name if u else f"User #{b.user_id}",
+                "Passenger": b.passenger_name,
                 "Status": b.status.upper(),
                 "Total Fare": f"{b.total_price:,.2f} KZT",
                 "Date": local_time(b.created_at),
@@ -257,7 +247,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                         st.success(f"Simulated refund: {cents / 100:.2f} KZT")
     with tabs[4]:
         st.caption("System events · Asia/Aqtobe (UTC+5)")
-        logs = db.query(AuditLog).order_by(AuditLog.timestamp.desc(), AuditLog.id.desc()).limit(200).all()
+        logs = db.objects("/api/admin/audit")
         st.dataframe([{"Actor ID": log.actor_id, "Action": log.action,
                        "Target": f"{log.target_type}:{log.target_id}", "Details": log.details,
                        "Time": local_time(log.timestamp)} for log in logs])

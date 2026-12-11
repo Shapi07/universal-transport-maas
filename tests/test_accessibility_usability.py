@@ -20,12 +20,10 @@ APP = ROOT / "app" / "main.py"
 
 def test_no_espeak_or_in_app_audio_playback():
     speech_py = (ROOT / "app" / "views" / "speech.py").read_text(encoding="utf-8")
-    speech_html = (ROOT / "app" / "views" / "route_speech.html").read_text(encoding="utf-8")
     passenger_ui = (ROOT / "app" / "views" / "passenger_ui.py").read_text(encoding="utf-8")
 
     for forbidden in ("espeak", "TemporaryDirectory", "speechSynthesis", "<audio", "render_speech"):
         assert forbidden not in speech_py
-        assert forbidden not in speech_html
         assert forbidden not in passenger_ui
 
 

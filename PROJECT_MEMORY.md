@@ -6,8 +6,8 @@ Updated: 2026-12-11. Source: user instructions in this chat and local checks.
 - Local transport application for Aktobe, Kazakhstan.
 - Repository: https://github.com/Shapi07/universal-transport-maas
 - Registration, login, roles, route search with transfers, and QR tickets.
-- Walking transfer calculation with 2GIS; preserve clear fallback information.
-- Kazakh, Russian, and English route speech and accessible search/ticket flows.
+- Free OSRM walking estimates with explicit offline fallback; no paid key dependency.
+- Kazakh, Russian, and English accessible search/ticket text. Latest instruction removes all in-app audio.
 - User requested Ponytail, Graphify, and Addy Osmani agent-skills for development.
 
 ## Current state and evidence
@@ -87,3 +87,30 @@ Keep accepted decisions and pending work here; verify graph results in source.
   and live 2GIS verification remain open. User explicitly chose mock/fallback
   testing because no key or verified coordinates are available.
 - Changes are local, not committed or pushed. Graphify snapshot remains stale.
+
+
+## Unified M2 foundation — 2026-12-11 (supersedes earlier startup notes)
+- Pulled/rebased origin/main at 3429ea8f; resolved only a modify/delete conflict
+  in compiled Python cache. Prior local commits rebased to 97a18671, beb91e67.
+- Canonical flow: app/main.py (or root app.py) -> app/client.py HTTP ->
+  app/api.py -> existing services -> SQLAlchemy/SQLite. No direct DB calls in UI.
+- Removed lezdezhet_prototype, stale source dump/JSON seed, tracked pyc files,
+  unused audio HTML and old DB artifacts. Old DB files preserved outside repo
+  in sibling maas-legacy-m2-backup. Mobile showcase remains a separate design
+  reference, not part of the supported Python runtime.
+- Added bearer-session REST login/registration, own bookings/checkout/refunds,
+  assigned departure edits/disruptions/QR validation, admin roles/grants/audit.
+  User IDs in checkout are rejected. Services retain transactional checks.
+- Corrected malformed OSRM distance parsing; accept only walking/foot step modes.
+  A live public /foot request returned driving mode, now rejected to offline
+  fallback. Built-in stop coordinates are approximate, not verified entrances.
+- README, dependencies, Docker image and two-service Compose now match this flow.
+- Final pytest: 44 passed, 1 Starlette/httpx deprecation warning, 46.80 seconds.
+  Core local REST timings: 9–55 ms; not an external-network/concurrent load test.
+- Live HTTP root UI login/search/checkout/QR/cancellation passed on separate DB.
+  Authorization mutation was caught by REST regression; source restored.
+- Docker engine unavailable here; image/Compose were reviewed, not built.
+  No Windows accessibility/registry settings changed; Narrator not launched.
+  Manual NVDA, mobile/contrast WCAG acceptance and surveyed walking paths remain
+  unverified; automated semantics checks do not certify accessibility.
+- Graphify snapshot is pre-M2 and stale; source code is authoritative.

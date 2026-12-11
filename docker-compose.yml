@@ -1,19 +1,24 @@
-version: '3.8'
-
 services:
-  maas-platform:
+  backend:
     build: .
-    container_name: universal-transport-maas
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8000:8000"
     environment:
-      - DATABASE_URL=sqlite:///./data/lezdezhet_aktobe.db
-      - PYTHONUNBUFFERED=1
+      DATABASE_URL: sqlite:////app/data/lezdezhet_aktobe.db
     volumes:
       - ./data:/app/data
-    restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8501/_stcore/health || exit 1"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
       timeout: 5s
       retries: 3
+  frontend:
+    build: .
+    command: ["python", "-m", "streamlit", "run", "app/main.py", "--server.port=8501", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      LEZDEZHET_API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy

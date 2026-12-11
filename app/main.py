@@ -5,15 +5,13 @@ from pathlib import Path
 import streamlit as st
 
 from app.config import UserRole
-from app.database import get_db_context, init_db
-from app.services.auth import register_passenger, session_user, sign_in, sign_out
+from app.client import APIClient, APIUnavailable, register_passenger, session_user, sign_in, sign_out
 from app.views.admin_ui import render_admin_ui
 from app.views.operator_ui import render_operator_ui
 from app.views.passenger_ui import render_passenger_ui
 from app.views.i18n import LANGUAGES, tr
 
 st.set_page_config(page_title="LezdeZheT", layout="wide", initial_sidebar_state="collapsed")
-init_db()
 st.html((Path(__file__).parent / "views" / "passenger_theme.html").read_text(encoding="utf-8"))
 contrast_column, language_column = st.columns([1, 1])
 language_column.selectbox("Тіл / Язык / Language", ["en", "kk", "ru"],
@@ -71,7 +69,8 @@ def account_access(db):
             account_forms(db)
 
 
-with get_db_context() as db:
+try:
+    db = APIClient()
     token = st.session_state.get("auth_token")
     user = session_user(db, token)
     if user is None:
@@ -95,3 +94,7 @@ with get_db_context() as db:
             render_passenger_ui(db, user)
         else:
             st.error("Your account role has no dashboard.")
+
+except (APIUnavailable, PermissionError) as error:
+    st.error(tr(str(error)))
+    st.stop()

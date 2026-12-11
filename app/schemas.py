@@ -1,128 +1,89 @@
-"""Pydantic schemas and Data Transfer Objects for the MaaS Platform."""
-
+"""Validated REST contracts; no credentials or ORM internals in responses."""
 from datetime import datetime
-from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+from app.config import UserRole
 
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
-# --- User Schemas ---
-class UserBase(BaseModel):
+class Login(Input):
+    email: str = Field(max_length=120)
+    password: str = Field(max_length=128)
+
+class Registration(Login):
+    name: str = Field(min_length=1, max_length=100)
+
+class Checkout(Input):
+    segment_ids: list[int] = Field(min_length=1, max_length=3)
+    checkout_id: str = Field(min_length=1, max_length=36)
+    expected_total: float = Field(ge=0)
+    heavy_luggage: bool = False
+    reduced_mobility: bool = False
+
+class DepartureEdit(Input):
+    fare: float = Field(ge=0)
+    capacity: int = Field(ge=1, strict=True)
+
+class Delay(Input):
+    delay_minutes: int = Field(ge=1, le=180)
+    reason: str = Field(default="Technical disruption reported", max_length=255)
+    cancelled: bool = False
+
+class Validation(Input):
+    payload: str = Field(max_length=128)
+
+class AccountEdit(Input):
+    role: UserRole
+    suspended: bool
+
+class Grants(Input):
+    segment_ids: list[int] = Field(max_length=1000)
+
+class View(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+class UserView(View):
+    id: int
     name: str
     email: str
-    role: str = "passenger"
-    phone: Optional[str] = None
+    role: str
 
-
-class UserCreate(UserBase):
-    pass
-
-
-class UserResponse(UserBase):
+class RouteView(View):
     id: int
-    created_at: datetime
-
-    class Config:
-        from_attributes = True
-
-
-# --- Route Segment Schemas ---
-class RouteSegmentBase(BaseModel):
     segment_code: str
-    transport_type: str  # bus, train, taxi
+    transport_type: str
+    route_name: str
     operator_name: str
     origin: str
     destination: str
     departure_time: datetime
     arrival_time: datetime
     price: float
-    capacity: int = 50
-    status: str = "scheduled"
-    delay_minutes: int = 0
-    platform_or_vehicle: Optional[str] = None
+    status: str
+    delay_minutes: int
+    capacity: int = 0
 
+class LegView(View):
+    segment_link_id: int
+    route_segment_id: int
+    segment_order: int
+    scheduled_pickup_time: datetime
+    arrival_time: datetime
+    segment_status: str
+    route_segment: RouteView
 
-class RouteSegmentCreate(RouteSegmentBase):
-    pass
+class ReceiptView(View):
+    paid_cents: int
+    refund_cents: int | None
 
-
-class RouteSegmentResponse(RouteSegmentBase):
+class BookingView(View):
     id: int
-    duration_minutes: int
-
-    class Config:
-        from_attributes = True
-
-
-# --- Booking Schemas ---
-class BookingCreateRequest(BaseModel):
     user_id: int
-    segment_ids: List[int]
-    payment_method: str = "mock_credit_card"
-
-
-class BookingResponse(BaseModel):
-    id: int
     booking_reference: str
-    user_id: int
-    route_ids_json: str
     total_price: float
-    qr_code_str: Optional[str]
     status: str
-    payment_status: str
-    rescheduled_reason: Optional[str] = None
+    qr_code_payload: str
     created_at: datetime
-    updated_at: datetime
-
-    class Config:
-        from_attributes = True
-
-
-class BookingDetailResponse(BookingResponse):
-    passenger_name: str
-    passenger_email: str
-    segments: List[RouteSegmentResponse]
-
-
-# --- Disruption Engine Schemas ---
-class DelaySimulationRequest(BaseModel):
-    segment_id: int = Field(..., description="ID of the bus or train segment delayed")
-    delay_minutes: int = Field(..., ge=1, le=180, description="Delay in minutes (1 to 180)")
-    reason: str = Field(default="Technical Delay", description="Disruption explanation")
-
-
-class DisruptionImpactItem(BaseModel):
-    booking_id: int
-    booking_reference: str
-    passenger_name: str
-    passenger_phone: Optional[str]
-    old_taxi_pickup: Optional[str]
-    new_taxi_pickup: Optional[str]
-    delay_added_minutes: int
-    taxi_code: Optional[str]
-    status: str
-
-
-class DisruptionRecoveryResult(BaseModel):
-    success: bool
-    segment_id: int
-    segment_code: str
-    delay_minutes: int
-    reason: str
-    impacted_bookings_count: int
-    rescheduled_taxis_count: int
-    impacted_details: List[DisruptionImpactItem]
-    message: str
-
-
-# --- Disruption Log Schemas ---
-class DisruptionLogResponse(BaseModel):
-    id: int
-    segment_id: int
-    delay_minutes: int
-    reason: str
-    impacted_bookings_count: int
-    timestamp: datetime
-    resolved: bool
-
-    class Config:
-        from_attributes = True
+    legs: list[LegView]
+    receipt: ReceiptView | None = None
+    passenger_name: str = ""

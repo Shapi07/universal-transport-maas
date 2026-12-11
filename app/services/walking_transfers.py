@@ -19,7 +19,7 @@ DETOUR_FACTOR = 1.3
 LOGGER = logging.getLogger(__name__)
 Point = tuple[float, float]
 
-# Real Aktobe, Kazakhstan stop coordinates (lat, lon)
+# Approximate demo stop centres (lat, lon), not surveyed interchange entrances.
 DEFAULT_AKTOBE_COORDS: dict[str, Point] = {
     "central market": (50.2958, 57.1670),
     "aktobe station": (50.2812, 57.2116),
@@ -71,7 +71,7 @@ def _route_osrm(origin: Point, destination: Point) -> tuple[float, float] | None
     try:
         response = requests.get(
             url,
-            params={"overview": "false"},
+            params={"overview": "false", "steps": "true"},
             timeout=(1, 1.5),
             allow_redirects=False,
         )
@@ -82,12 +82,29 @@ def _route_osrm(origin: Point, destination: Point) -> tuple[float, float] | None
 
     if not isinstance(data, dict) or data.get("code") != "Ok" or not isinstance(data.get("routes"), list):
         return None
+    def pedestrian(route):
+        legs = route.get("legs")
+        if not isinstance(legs, list) or not legs:
+            return False
+        modes = []
+        for leg in legs:
+            if not isinstance(leg, dict) or not isinstance(leg.get("steps"), list):
+                return False
+            for step in leg["steps"]:
+                if not isinstance(step, dict):
+                    return False
+                modes.append(step.get("mode"))
+        # The public /foot URL can return a car profile. Never use driving times.
+        return bool(modes) and all(mode in ("walking", "foot") for mode in modes)
+
     valid_routes = [
         (float(route["duration"]), float(route.get("distance", 0.0)))
         for route in data["routes"]
-        if isinstance(route, dict)
+        if isinstance(route, dict) and pedestrian(route)
         and type(route.get("duration")) in (int, float)
         and 0 < route["duration"] <= 86_400
+        and type(route.get("distance")) in (int, float)
+        and math.isfinite(route["distance"]) and 0 <= route["distance"] <= 1_000_000
     ]
     if not valid_routes:
         return None
@@ -110,7 +127,7 @@ def _estimated_minutes_and_distance(origin: Point, destination: Point) -> tuple[
 class WalkingTransfers:
     def __init__(self, *, heavy_luggage: bool = False, reduced_mobility: bool = False):
         self._points = _load_points()
-        self._remaining_requests = MAX_REQUESTS_PER_SEARCH
+        self._remaining_requests = 0 if os.getenv("OSRM_OFFLINE") == "1" else MAX_REQUESTS_PER_SEARCH
         self._cache: dict[tuple[Point, Point], tuple[float, str, int | None]] = {}
         self._pace = (1.25 if heavy_luggage else 1.0) * (1.5 if reduced_mobility else 1.0)
 

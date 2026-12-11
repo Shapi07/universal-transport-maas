@@ -1,262 +1,59 @@
-# 🚆 Universal Public Transport Booking System (MaaS Platform)
+# LezdeZheT — Aktobe MaaS prototype
 
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React Native](https://img.shields.io/badge/React_Native-Expo-61DAFB?style=flat&logo=react&logoColor=white)](https://reactnative.dev/)
-[![SQLite](https://img.shields.io/badge/SQLite-SQLAlchemy-003B57?style=flat&logo=sqlite&logoColor=white)](https://www.sqlalchemy.org/)
-[![Pytest](https://img.shields.io/badge/Tested_with-Pytest-0A9EDC?style=flat&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+One application: **Streamlit → FastAPI REST → SQLAlchemy → SQLite**.
+No real payments, live GPS, in-app audio playback, or paid routing keys.
 
-An end-to-end Mobility as a Service (MaaS) platform that seamlessly integrates multiple modes of public transport—**Trains, Buses, Taxis, and Carsharing/Car Rentals**—into a unified booking and trip management system. 
+## Run locally (PowerShell, Python 3.11+)
 
-The system features an automated **Dynamic Disruption Recovery** engine that automatically recalculates transfer connections and reschedules last-mile taxi or carsharing pickups when primary transport legs (e.g., trains) face schedule delays.
-
----
-
-## 🌟 Key Features
-
-### 1. Multimodal Route Search & Single Journey Pass
-* **Cross-Modal Routing:** Combines train schedules, bus lines, and last-mile taxi/carsharing options into one continuous journey.
-* **Unified Digital Pass:** Generates a single master QR code (`Single Journey Pass`) valid across all booking segments.
-* **Carsharing / Car Rental Integration:** Users can reserve and unlock rental vehicles via Bluetooth/digital keys as an alternative to taxis.
-
-### 2. Dynamic Disruption Recovery (Core Algorithm)
-* **Auto-Rescheduling:** When a train or bus operator logs a delay, the system automatically shifts the connecting taxi/car rental pickup time forward.
-* **$0 Penalty Policy:** Passengers are protected against cancellation or missed-connection fees caused by primary carrier delays.
-* **Real-time Notifications:** Instant PUSH alerts update passengers on new pickup schedules and platform transfer guidance.
-
-### 3. Dedicated Module Interfaces
-* **Passenger Mobile Interface:** Route comparison, booking checkout, live ticket status, and emergency SOS & route-sharing capabilities.
-* **Transport Operator Portal:** Timetable management, tariff configuration, capacity controls, and disruption logging.
-* **Admin & Support Dashboard:** Role-Based Access Control (RBAC), refund processing, and an interactive **Live Disruption Simulator** for presentations.
-
----
-
-## 🏗️ Technical Architecture & Stack
-
-| Layer | Tech Stack | Description |
-| :--- | :--- | :--- |
-| **Backend Core** | Python 3.11+, FastAPI | Asynchronous REST API, routing logic & dynamic delay processing |
-| **Database & ORM** | SQLAlchemy, SQLite (Dev) / PostgreSQL (Prod) | Structured schema for Users, Route Segments, Bookings, & Delay Logs |
-| **Frontend / Mobile** | React Native (Expo) / Mobile Web | Modern, user-friendly mobile client interface |
-| **Testing & Quality** | `pytest`, `pytest-asyncio` | Unit & integration tests for recovery algorithms and booking flows |
-| **Deployment / DevOps** | Docker, Uvicorn, GitHub Actions | Containerized services ready for CI/CD integration |
-
----
-
-## 📂 Repository Structure
-
-```text
-universal-transport-maas/
-├── backend/
-│   ├── app/
-│   │   ├── api/            # API endpoints (routes, bookings, disruptions)
-│   │   ├── core/           # Security, auth (RBAC), and global config
-│   │   ├── db/             # SQLAlchemy database setup & migrations
-│   │   ├── models/         # ORM database models
-│   │   └── services/       # Disruption Recovery algorithm & business logic
-│   ├── tests/              # Pytest test suite
-│   ├── main.py             # FastAPI entrypoint
-│   └── requirements.txt    # Python dependencies
-├── mobile/                 # React Native / Expo mobile application
-├── docs/                   # Architectural diagrams & specifications
-├── .gitignore
-└── README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### Web portal accounts
-
-From the repository root, install the Python dependencies and create the
-initial administrator with a new email address:
-
-```sh
-python -m pip install -r requirements.txt
-python -c "from app.database import init_db, seed_db; init_db(); seed_db()"
-python -m app.create_admin
-python -m streamlit run app/main.py
-```
-
-Open http://localhost:8501. Public registration creates passenger accounts.
-In the administrator dashboard, open **User Management** to assign the
-operator role or suspend an account. Role or suspension changes end the
-account's current sessions. Local demo accounts are provisioned automatically (see below).
-Authentication adds credential and session tables to the existing database.
-Set `DATABASE_URL` before running both commands to use a separate SQLite file.
-
-
-### Spoken routes and tickets
-
-Use the language switcher and choose **Read route aloud** or
-**Read ticket aloud**. Docker includes eSpeak NG for local synthesis in
-Kazakh, Russian and English. For a bare Python run, install eSpeak NG on
-the server and make `espeak-ng` available on PATH or set
-`LEZDEZHET_ESPEAK` to the executable's absolute path. For a portable
-Windows copy, set `ESPEAK_DATA_PATH` to the directory containing
-`espeak-ng-data` if the executable cannot find its voices. Without
-eSpeak NG, playback uses a matching voice provided by the browser.
-
-Search controls have visible labels, route and ticket steps are ordered
-lists, and the QR has descriptive alternative text and a copyable code.
-
-### Aktobe pilot data
-
-The default local database is `data/lezdezhet_aktobe.db`. Seed it before
-creating accounts to load synthetic Aktobe routes and prices in KZT.
-The default itinerary runs from Central Market via Aktobe Station and
-Aktobe-2 to the 11th Microdistrict. The schedule and fares are demo fixtures,
-not carrier data. Set `DATABASE_URL` to an existing database if needed;
-opening an older database does not convert its stored fare values.
-
-### Pedestrian transfers with 2GIS
-
-Configure the server environment and restart Streamlit:
+From the repository root:
 
 ```powershell
-$env:DGIS_API_KEY = '<your 2GIS Routing API key>'
-$env:DGIS_TRANSFER_POINTS_FILE = 'C:/path/to/transfer-points.json'
-python -m streamlit run app/main.py
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 
-The points file maps timetable stop names to route names and their
-`[latitude, longitude]` at that stop. Assign the actual alighting and
-boarding points for each route. Synthetic example:
+In a second terminal, in the same directory:
 
-```json
-{
-  "Example interchange": {
-    "Inbound bus route": [50.2800, 57.2000],
-    "Outbound railway route": [50.2810, 57.2000]
-  }
-}
+```powershell
+$env:LEZDEZHET_API_URL = "http://127.0.0.1:8000"
+.\.venv\Scripts\python.exe -m streamlit run app/main.py --server.port 8501
 ```
 
-Matches ignore case and surrounding spaces. Keep the API key out of Git.
-Search compares each available connection with the greater of the
-configured 10-minute minimum and the estimated walk. Heavy luggage
-multiplies the estimate by 1.25 and slower walking by 1.5, rounded up.
-These are pilot assumptions and the walking-time option does not certify
-step-free access.
+Open http://localhost:8501. API documentation: http://localhost:8000/docs.
+`streamlit run app.py` is an equivalent root entry point for the same UI.
+The frontend needs the running API; it never falls back to direct DB access.
 
-Search shows the estimate source for each transfer. If Routing API is
-unavailable or the request budget is reached, configured points use a
-straight-line estimate. Transfers with missing or identical points use
-the timetable minimum. Identical endpoint pairs are reused within each
-search, with up to four Routing API requests per search.
+Or run both services with persistent SQLite storage:
 
-### Simulated booking and QR passes
+```powershell
+docker compose up --build
+```
 
-Choose a route in **Trip planner**, select **Book trip**, and confirm the
-simulated payment. **My passes** displays the QR and a copyable pass
-code. A single purchase reserves one seat on each segment. Demo capacities
-default to 35 bus seats, 120 train seats and 4 taxi seats. The
-`segment_capacities` table supports per-departure overrides.
+## Structure
 
-In **User Management**, grant an operator the departures they validate.
-The operator can select an assigned departure and paste the pass code or
-enter it with a keyboard-compatible QR scanner. Passes issued by the
-new checkout work across all segments of the booking. Earlier demo passes
-remain viewable as booking history.
+- `app/api.py`: authenticated REST endpoints and public timetable search.
+- `app/schemas.py`: validated request/response DTOs (no password hashes).
+- `app/client.py`: UI HTTP client; bearer token stays in Streamlit session state.
+- `app/main.py`, `app/views/`: one passenger/operator/admin Streamlit interface.
+- `app/models.py`, `app/database.py`: single ER schema, migration, idempotent seed.
+- `app/services/`: authorization, checkout/refunds, recovery, audit, routing.
+- `tests/`: service, REST, transactional and Streamlit-through-REST tests.
+- `data/`: runtime SQLite DB, ignored by Git. No shipped pre-populated databases.
 
-Cancellation releases reserved seats. Simulated refund rates are 100%
-at least 24 hours before departure, 50% at least 2 hours before departure,
-and 0% closer to departure. Completed journeys cannot be cancelled.
+The obsolete `lezdezhet_prototype/`, duplicated source dump, unused JSON seed,
+compiled Python caches and old database artifacts have been removed from Git.
+The maintained seed is `app/database.py`; legacy code remains in Git history.
 
-### Prerequisites
-* **Python**: 3.11 or higher
-* **Node.js**: 18.x or higher (for Mobile Expo frontend)
-* **Git**: Version control
+## Startup, demo accounts and data
 
----
+FastAPI startup calls `init_db()`, which creates tables, migrates old JSON legs,
+and idempotently seeds missing demo data. `seed_db()` can safely be repeated;
+it preserves existing credentials, suspensions and explicitly revoked grants.
+Set `LEZDEZHET_DEMO_SEED=0` on the backend to disable demo provisioning.
+Default DB: `data/lezdezhet_aktobe.db`; override using `DATABASE_URL`.
 
-### 1. Backend Setup & Run
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Shapi07/universal-transport-maas.git
-   cd universal-transport-maas/backend
-   ```
-
-2. **Set up a Python Virtual Environment:**
-   * **Windows (PowerShell):**
-     ```powershell
-     python -m venv venv
-     .\venv\Scripts\Activate.ps1
-     ```
-   * **Linux / macOS:**
-     ```bash
-     python3 -m venv venv
-     source venv/bin/activate
-     ```
-
-3. **Install Dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run Unit Tests:**
-   ```bash
-   pytest
-   ```
-
-5. **Start the FastAPI Backend:**
-   ```bash
-   uvicorn main:app --reload --port 8000
-   ```
-   * Access API Documentation (Swagger UI): `http://127.0.0.1:8000/docs`
-
----
-
-### 2. Mobile App Setup (React Native / Expo)
-
-1. **Navigate to the mobile directory:**
-   ```bash
-   cd ../mobile
-   ```
-
-2. **Install Node modules:**
-   ```bash
-   npm install
-   ```
-
-3. **Start the Expo Development Server:**
-   ```bash
-   npx expo start
-   ```
-   * Scan the displayed QR code using the **Expo Go** app on iOS or Android.
-
----
-
-## ⚙️ CI/CD & DevOps Guidelines
-
-* **Main Branch Policy:** `main` is protected. All updates should go through Feature Branches and Pull Requests (PRs).
-* **Database Migrations:** Development uses SQLite (`maas_dev.db`). For staging/production, configure `DATABASE_URL` for PostgreSQL.
-* **Environment Variables:** Copy `.env.example` to `.env` and configure local parameters before starting services.
-
----
-
-## 📊 Industry Reference & Benchmarking
-* **Multimodal Routing:** Inspired by *Citymapper* & *Google Maps*.
-* **Disruption Recovery & Last-Mile:** Inspired by *Uber*, *Grab*, & *DiDi*.
-* **Smart Ticketing:** Inspired by *Fairtiq* & *SBB Mobile*.
-
----
-
-## 📝 License & Project Attribution
-Developed as part of the University Capstone Project for the **Universal Public Transport Booking System**.
-
-### Sprint 1 / M2 foundation
-
-`init_db()` creates missing tables, backfills legacy `bookings.segments_json`
-into ordered `booking_segments`, and seeds missing Aktobe demo data. It does
-not delete existing users or bookings. Invalid/missing legacy route IDs stop
-migration with an error instead of silently dropping a leg. The legacy JSON
-column remains for migration compatibility; checkout/recovery use relational
-legs. Back up an existing database before upgrading.
-
-The local demo uses these accounts (all share password `LezdeZheT-demo-2026!`):
+Local demonstration accounts (all use `LezdeZheT-demo-2026!`):
 
 | Role | Email |
 | --- | --- |
@@ -264,67 +61,69 @@ The local demo uses these accounts (all share password `LezdeZheT-demo-2026!`):
 | Operator | operator@demo.lezdezhet.test |
 | Admin | admin@demo.lezdezhet.test |
 
-These are public demo credentials, not production accounts. Set
-`LEZDEZHET_DEMO_SEED=0` before initialization on a non-demo deployment.
-Disabling seeding does not remove previously created demo users. Use a separate
-clean database for non-demo deployments, rather than exposing the demo database.
-Seeding preserves passwords, suspension, edited fares/capacities, and explicit
-operator assignment changes. Missing capacities are repaired. The six synthetic
-routes are initially scheduled for the next day at 08:00 Asia/Aqtobe; repeated
-startup does not move existing departures or passenger bookings into the future.
-Stored timestamps are UTC; UI times use Asia/Aqtobe (UTC+5).
+These are synthetic public demo credentials; keep this demo on localhost.
+Passwords are hashed with Argon2id. No arbitrary-role public registration.
 
-Operators can edit fares/capacities and report delays/cancellations only for
-assigned departures. The service layer repeats these checks. Admins can force
-full simulated refunds. System audit events record actor, action, target and
-UTC timestamp (displayed in Aktobe time), without storing QR bearer payloads.
+Synthetic routes cover Central Market → Aktobe Station → Aktobe-2 → 11th
+Microdistrict (850 KZT), Batys-2 and Airport. Departures are seeded for the next
+local day at first initialization; startup does not move existing schedules.
+Capacity and operator grants are seeded too. Storage is UTC; UI displays
+Asia/Aqtobe (UTC+5). Search defaults to the next available departure date.
 
-Disruption recovery changes booked leg pickup times, preserving published
-route departure/arrival times. A missed bus/train or cancelled taxi is moved to
-an available same-mode departure on the same origin/destination pair; a usable
-taxi leg can be shifted for the affected booking. No replacement means an
-explicit `missed_connection` state and assistance warning, never a fabricated
-confirmed connection. Both outcomes show **0 KZT** rebooking penalty. Valid
-unaffected legs retain their master QR; validation rejects missed/cancelled legs.
-This is synthetic schedule recovery, not a real taxi dispatch integration.
+## M2 behavior
 
-Run all regression tests with `python -m pytest -q tests`. They include legacy
-migration, SQLite foreign keys, fresh/partial seeding, operator scoping, audit
-logging, failed-payment rollback, concurrent seat allocation, connection
-recovery, localization and Streamlit booking/refund screens.
+- Relational `BookingSegment` contains ordered legs and booking-specific pickup
+  times. `segments_json` remains only as an additive legacy migration column;
+  search, checkout and recovery do not read it at runtime.
+- Simulated checkout validates fare, capacity and connections atomically. A
+  unique checkout reference makes retries idempotent. One master QR covers all legs.
+- Delay/cancellation recovery updates booked pickup times and capacity-checked
+  alternatives without changing published departure/arrival schedules. Missed
+  connections are flagged for assistance; passenger view shows old/new times
+  and **No Extra Fee (0 KZT)**, without claiming an unconfirmed replacement.
+- Passenger cancellation and admin forced refunds are simulated and audited.
+- Operators can edit fares/capacities, report disruptions and validate QR passes
+  only for assigned departures. API and services both enforce authorization.
+- Admin manages non-admin roles, suspension, grants, bookings and audit events.
+- API derives passenger identity from the session, never from a submitted user ID.
+  Revoked/suspended sessions are rejected on every protected request.
 
+## Walking estimates and accessibility
 
-## Sprint 2: dated search and read-only API
+No 2GIS dependency or key is used. OSRM requests use
+`https://router.project-osrm.org/route/v1/foot/...`, bounded timeouts and a
+per-search request cap. Importantly, the public URL returned `mode=driving` in
+our live Aktobe check. The application requests step metadata and accepts only
+walking/foot responses; car or malformed responses trigger Haversine fallback
+(1.3 detour factor, 75 m/min). It never presents car travel time as walking time.
 
-The Streamlit planner accepts an Aktobe departure date/time, luggage and slower
-walking options, and duration/price/departure sorting. Search excludes cancelled
-and full departures, accounts for delays, and supports midnight transfers. The
-selected date bounds the first departure; onward legs may arrive the next day.
-Times shown in cards include the date and use Asia/Aqtobe (UTC+5).
+Built-in Aktobe coordinates are approximate demo stop centres, not surveyed
+entrances. Same-stop transfers use the timetable minimum (10 minutes).
+For separate entrances, set backend `OSRM_TRANSFER_POINTS_FILE` (or
+`TRANSFER_POINTS_FILE`) to JSON `{ "Station": { "Route name": [lat, lon] } }`.
+`OSRM_OFFLINE=1` disables external calls. Heavy luggage multiplies the minimum
+by 1.25; reduced mobility by 1.5. Result cards explicitly label estimate sources.
+Real pedestrian accuracy remains unverified without surveyed entrances.
 
-Run the shared-service API from the repository with dependencies installed:
+KZ/RU/EN labels, high contrast, semantic route lists, polite disruption regions,
+compact 136px QR with descriptive alt and boarding times, visible luggage/
+mobility controls, and 44px minimum control targets are included. Cancellation
+copy describes the refund. There is no eSpeak, generated audio or playback UI.
+Automated semantics checks do not certify WCAG or NVDA usability. Manual
+multilingual NVDA traversal and mobile/contrast audit remain acceptance work;
+Windows accessibility settings and Narrator are not required or changed.
+
+## Verification
 
 ```powershell
-python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
+$env:PYTHONDONTWRITEBYTECODE = "1"
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests
 ```
 
-`/docs` documents `GET /health`, `GET /api/stops`, and `GET /api/routes`.
-Route queries require `origin`, `destination`, and `departure_date=YYYY-MM-DD`.
-Optional `departure_time=HH:MM` is local Aktobe time. `sort_by` accepts duration,
-price or departure; `max_transfers` accepts 0–2. Responses use explicit UTC
-timestamps plus local display strings. These public endpoints expose timetable
-search only, not passenger accounts or booking mutations.
-
-2GIS acceptance currently uses mocked responses and offline fallback: success,
-infeasible transfers, timeout, malformed responses, missing key and luggage/
-mobility margins. Without a key and verified interchange coordinates, live
-pedestrian accuracy is not verified. Cards explicitly identify estimate sources.
-
-High contrast and language settings persist across sign-out. Speech controls
-have 44px minimum targets and inherit the selected contrast setting. Automated
-UI tests cover language switching, contrast persistence, checkout, QR issuance
-and refunds. Native Edge shows labelled search inputs and transfer details.
-NVDA end-to-end acceptance is still pending: the installed OneCore voice reports
-unsupported English during this run; do not treat AX-tree inspection as spoken
-output verification. The seed performance test checks <200ms locally without
-external requests, not the 100-concurrent-session requirement.
+Tests cover fresh/idempotent seeding, foreign keys, receipt-failure rollback,
+recovery, immutable published schedules, operator scoping, session revocation,
+audit events, QR, refunds, OSRM malformed/non-walking/timeout fallback, dated
+search and UI workflows through the real ASGI REST boundary.
+The local seeded core REST latency check requires <200ms for search, bookings,
+checkout, audit, validation, disruption and cancellation; it excludes password
+hashing and external routing. It is not a 100-concurrent-user load test.

@@ -1,1 +1,0 @@
-# lezdezhet_prototype package

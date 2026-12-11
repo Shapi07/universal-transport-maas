@@ -219,7 +219,7 @@ def test_osrm_walking_time_filters_routes_and_respects_luggage(test_db, tmp_path
     }), encoding="utf8")
     monkeypatch.setenv("OSRM_TRANSFER_POINTS_FILE", str(points))
     response = Mock()
-    response.json.return_value = {"code": "Ok", "routes": [{"duration": 540, "distance": 675}]}
+    response.json.return_value = {"code": "Ok", "routes": [{"duration": 540, "distance": 675, "legs": [{"steps": [{"mode": "walking"}]}]}]}
     get = Mock(return_value=response)
     monkeypatch.setattr("app.services.walking_transfers.requests.get", get)
     query = dict(db=test_db, origin="Station A", destination="Station D",
@@ -231,11 +231,11 @@ def test_osrm_walking_time_filters_routes_and_respects_luggage(test_db, tmp_path
     assert journey["segments"][2]["transfer_source"] == "timetable estimate"
     get.assert_called_once()
     assert get.call_args.args == (f"{ROUTING_URL}/57.2,50.28;57.2,50.281",)
-    assert get.call_args.kwargs["params"] == {"overview": "false"}
+    assert get.call_args.kwargs["params"] == {"overview": "false", "steps": "true"}
     assert find_multimodal_routes(**query, heavy_luggage=True) == []
     assert find_multimodal_routes(**query, reduced_mobility=True) == []
 
-    response.json.return_value = {"code": "Ok", "routes": [{"duration": 601, "distance": 750}]}
+    response.json.return_value = {"code": "Ok", "routes": [{"duration": 601, "distance": 750, "legs": [{"steps": [{"mode": "walking"}]}]}]}
     assert find_multimodal_routes(**query) == []
 
     import requests
@@ -245,7 +245,9 @@ def test_osrm_walking_time_filters_routes_and_respects_luggage(test_db, tmp_path
     assert journey["segments"][1]["minimum_transfer_minutes"] == 10
 
     get.side_effect = None
-    for invalid in [None, {}, {"code": "InvalidQuery"}, {"code": "Ok", "routes": []},
+    for invalid in [{"code": "Ok", "routes": [{"duration": 120, "distance": 675, "legs": [{"steps": [{"mode": "driving"}]}]}]},
+                    {"code": "Ok", "routes": [{"duration": 120, "distance": "broken", "legs": [{"steps": [{"mode": "walking"}]}]}]},
+                    None, {}, {"code": "InvalidQuery"}, {"code": "Ok", "routes": []},
                     {"code": "Ok", "routes": [{"duration": float("nan")},
                                               {"duration": -1}, {"duration": True}]}]:
         response.json.return_value = invalid

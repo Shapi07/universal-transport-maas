@@ -1,9 +1,9 @@
 """Assigned-departure operations; services repeat every authorization check."""
 import streamlit as st
 
-from app.services.booking import assigned_segments, verify_pass, _capacity
-from app.services.operations import update_departure
-from app.services.disruption_engine import handle_segment_delay
+from app.client import assigned_segments, verify_pass, _capacity
+from app.client import update_departure
+from app.client import handle_segment_delay
 from app.timeutils import local_time, departure_at, arrival_at
 
 
