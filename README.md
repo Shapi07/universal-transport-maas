@@ -292,3 +292,39 @@ Run all regression tests with `python -m pytest -q tests`. They include legacy
 migration, SQLite foreign keys, fresh/partial seeding, operator scoping, audit
 logging, failed-payment rollback, concurrent seat allocation, connection
 recovery, localization and Streamlit booking/refund screens.
+
+
+## Sprint 2: dated search and read-only API
+
+The Streamlit planner accepts an Aktobe departure date/time, luggage and slower
+walking options, and duration/price/departure sorting. Search excludes cancelled
+and full departures, accounts for delays, and supports midnight transfers. The
+selected date bounds the first departure; onward legs may arrive the next day.
+Times shown in cards include the date and use Asia/Aqtobe (UTC+5).
+
+Run the shared-service API from the repository with dependencies installed:
+
+```powershell
+python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
+```
+
+`/docs` documents `GET /health`, `GET /api/stops`, and `GET /api/routes`.
+Route queries require `origin`, `destination`, and `departure_date=YYYY-MM-DD`.
+Optional `departure_time=HH:MM` is local Aktobe time. `sort_by` accepts duration,
+price or departure; `max_transfers` accepts 0–2. Responses use explicit UTC
+timestamps plus local display strings. These public endpoints expose timetable
+search only, not passenger accounts or booking mutations.
+
+2GIS acceptance currently uses mocked responses and offline fallback: success,
+infeasible transfers, timeout, malformed responses, missing key and luggage/
+mobility margins. Without a key and verified interchange coordinates, live
+pedestrian accuracy is not verified. Cards explicitly identify estimate sources.
+
+High contrast and language settings persist across sign-out. Speech controls
+have 44px minimum targets and inherit the selected contrast setting. Automated
+UI tests cover language switching, contrast persistence, checkout, QR issuance
+and refunds. Native Edge shows labelled search inputs and transfer details.
+NVDA end-to-end acceptance is still pending: the installed OneCore voice reports
+unsupported English during this run; do not treat AX-tree inspection as spoken
+output verification. The seed performance test checks <200ms locally without
+external requests, not the 100-concurrent-session requirement.

@@ -126,6 +126,8 @@ def test_passenger_language_switch_localizes_route_and_survives_sign_out(account
     app = AppTest.from_file(str(APP), default_timeout=30).run()
     login(app, "locale@example.test")
 
+    app.toggle(key="high_contrast").set_value(True).run()
+    app.selectbox(key="p_sort").select("price").run()
     app.selectbox(key="language").select("kk").run()
     assert not app.exception
     assert app.selectbox(key="p_origin").label == "Қайдан"
@@ -135,10 +137,13 @@ def test_passenger_language_switch_localizes_route_and_survives_sign_out(account
 
     app.selectbox(key="language").select("ru").run()
     assert not app.exception
+    assert app.session_state["p_sort"] == "price"
+    assert app.session_state["high_contrast"] is True
     assert app.selectbox(key="p_destination").label == "Куда"
     assert "11-й микрорайон" in app.selectbox(key="p_destination").options
     click(app, "Выйти")
     assert app.selectbox(key="language").value == "ru"
+    assert app.session_state["high_contrast"] is True
     assert any(button.label == "Войти" for button in app.button)
 
 

@@ -251,6 +251,14 @@ def test_2gis_walking_time_filters_routes_and_respects_luggage(test_db, tmp_path
     assert journey["segments"][1]["transfer_source"] == "distance estimate"
     assert journey["segments"][1]["minimum_transfer_minutes"] == 10
 
+    post.side_effect = None
+    for invalid in [None, {}, {"status": "ERROR"}, {"status": "OK", "result": []},
+                    {"status": "OK", "result": [{"total_duration": float("nan")},
+                                                {"total_duration": -1}, {"total_duration": True}]}]:
+        response.json.return_value = invalid
+        journey, = find_multimodal_routes(**query)
+        assert journey["segments"][1]["transfer_source"] == "distance estimate"
+
     monkeypatch.delenv("DGIS_API_KEY")
     post.reset_mock()
     journey, = find_multimodal_routes(**query)

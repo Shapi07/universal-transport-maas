@@ -5,7 +5,7 @@
 <style>
   :root { color-scheme: light dark; font: 14px system-ui, sans-serif; }
   body { margin: 0; }
-  button { padding: .5rem .75rem; min-height: 40px; color: light-dark(#16453f, #d3f7ef);
+  button { padding: .5rem .75rem; min-height: 44px; min-width: 44px; color: light-dark(#16453f, #d3f7ef);
     background: light-dark(#e7f4f2, #254943); border: 1px solid light-dark(#429082, #7bc3b5);
     border-radius: .5rem; font: inherit; font-weight: 650; cursor: pointer; }
   button:focus-visible { outline: 3px solid light-dark(#05695b, #9ce3d5); outline-offset: 2px; }
@@ -13,9 +13,13 @@
   .controls { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: 4px; }
   #status { margin: 0 4px; color: light-dark(#23474a, #d6e6e9); }
   #status:empty { display: none; }
+  body[data-contrast="true"] { background: #000; color: #fff; }
+  body[data-contrast="true"] button { background: #000; color: #fff; border-color: #fff; }
+  body[data-contrast="true"] #status { color: #fff; }
+  body[data-contrast="true"] button:focus-visible { outline-color: #ffeb3b; }
 </style>
 </head>
-<body data-speech="$speech" data-audio="$audio_data" data-unavailable="$unavailable" data-no-voice="$no_voice" data-failed="$failed">
+<body data-contrast="$contrast" data-speech="$speech" data-audio="$audio_data" data-unavailable="$unavailable" data-no-voice="$no_voice" data-failed="$failed">
 <div class="controls">
   <button id="listen" type="button">$listen</button>
   <button id="stop" type="button" hidden>$stop</button>

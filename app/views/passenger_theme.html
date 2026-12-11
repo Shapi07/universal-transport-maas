@@ -70,4 +70,13 @@
     [data-testid="stMain"] [data-testid="stRadio"] label { background: #1b303b; }
     [data-testid="stMain"] [data-testid="stRadio"] label:has(input:checked) { background: #24463e; border-color: #72c5ad; }
 }
+
+/* Include secondary actions and labels, not just the primary checkout button. */
+[data-testid="stMain"] button, [data-testid="stSidebar"] button,
+[data-testid="stMain"] [role="combobox"], [data-testid="stMain"] input,
+[data-testid="stMain"] [data-testid="stCheckbox"] label,
+[data-testid="stMain"] [data-testid="stToggle"] label,
+[data-testid="stMain"] [data-testid="stRadio"] label,
+[data-testid="stMain"] summary { min-height: 44px; min-width: 44px; }
+[data-testid="stMain"] :focus-visible { outline: 3px solid #007968; outline-offset: 3px; }
 </style>

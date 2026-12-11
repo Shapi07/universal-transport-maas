@@ -48,6 +48,7 @@ def render_speech(label: str, title: str, steps: list[str]) -> None:
     executable = os.getenv("LEZDEZHET_ESPEAK") or which("espeak-ng")
     fields = {
         "language": _SPEECH_LOCALES[language],
+        "contrast": str(bool(st.session_state.get("high_contrast", False))).lower(),
         "speech": text,
         "audio_data": _local_audio(executable, language, text) if executable else "",
         "listen": tr(label),

@@ -8,13 +8,13 @@ Features:
 """
 
 import streamlit as st
-from datetime import datetime
+from datetime import datetime, time, timedelta, timezone
 from html import escape
 from uuid import uuid4
 from sqlalchemy.orm import Session
 
 from app.models import User, Booking, BookingSettlement, RouteSegment
-from app.timeutils import local_time
+from app.timeutils import local_time, AKTOBE_TZ, utc_from_local, departure_at
 from app.services.booking import ACTIVE, cancel_booking, create_passenger_booking
 from app.services.routing_engine import (
     get_all_locations,
@@ -36,7 +36,8 @@ def _journey_card(journey: dict) -> tuple[str, list[str]]:
     for segment in segments:
         if segment["minimum_transfer_minutes"] is not None:
             transfer = tr(
-                "Transfer: {available} min available, {needed} min needed",
+                "Transfer at {stop}: {available} min available, {needed} min needed",
+                stop=tr(segment["origin"]),
                 available=segment["transfer_buffer_minutes"], needed=segment["minimum_transfer_minutes"],
             )
             spoken.append(transfer + ".")
@@ -54,7 +55,7 @@ def _journey_card(journey: dict) -> tuple[str, list[str]]:
         route = escape(tr(segment["platform_or_vehicle"]))
         operator = escape(tr(segment["operator_name"]))
         timeline.append(
-            f'<li class="maas-leg {mode}"><strong>{segment["departure_str"]} {origin}'
+            f'<li class="maas-leg {mode}"><strong>{escape(tr(segment["transport_type"].title()))}: {segment["departure_str"]} {origin}'
             f' &rarr; {segment["arrival_str"]} {destination}</strong>'
             f'<p class="maas-muted">{route} &middot; {operator} &middot; {money(segment["price"])}</p></li>'
         )
@@ -98,18 +99,33 @@ def _search(db: Session) -> list[dict] | None:
         destination = to_col.selectbox(
             tr("To"), locations, index=destination_index, key="p_destination", format_func=stop_labels.__getitem__,
         )
+        luggage_col, mobility_col = st.columns(2)
+        heavy_luggage = luggage_col.checkbox(tr("Heavy luggage"), key="p_luggage")
+        reduced_mobility = mobility_col.checkbox(tr("Allow more walking time"), key="p_mobility")
+        st.caption(tr("These options increase the minimum time needed for transfers."))
+        now = datetime.now(AKTOBE_TZ)
+        future = [departure_at(route) for route in db.query(RouteSegment).filter(RouteSegment.origin == origin)
+                  if departure_at(route) > datetime.utcnow() and route.status.lower() != "cancelled"]
+        default_day = (min(future).replace(tzinfo=timezone.utc).astimezone(AKTOBE_TZ).date()
+                       if future else now.date())
+        date_col, time_col = st.columns(2)
+        day = date_col.date_input(tr("Departure date"), value=default_day, min_value=now.date(), key="p_date")
+        clock = time_col.time_input(tr("Depart after"), value=time(0), key="p_time")
+        st.caption(tr("Times are shown in Aktobe time (UTC+5)."))
         taxi_col, transfer_col = st.columns(2, vertical_alignment="center")
-        include_taxi = taxi_col.checkbox(tr("Include taxi"), value=True)
-        max_transfers = transfer_col.selectbox(tr("Maximum transfers"), [0, 1, 2], index=2)
-        with st.expander(tr("Walking and luggage options")):
-            heavy_luggage = st.checkbox(tr("Heavy luggage"))
-            reduced_mobility = st.checkbox(tr("Allow more walking time"))
+        include_taxi = taxi_col.checkbox(tr("Include taxi"), value=True, key="p_taxi")
+        max_transfers = transfer_col.selectbox(tr("Maximum transfers"), [0, 1, 2], index=2, key="p_transfers")
+        sort_labels = {key: tr(label) for key, label in {"duration": "Shortest journey", "price": "Lowest fare", "departure": "Earliest departure"}.items()}
+        sort_by = st.selectbox(tr("Sort routes"), ["duration", "price", "departure"],
+                              format_func=sort_labels.__getitem__,
+                              key="p_sort")
 
     if origin == destination:
         st.warning(tr("Select different stops for departure and arrival."))
         return None
     return find_multimodal_routes(
-        db, origin, destination, earliest_departure=datetime.utcnow(),
+        db, origin, destination, earliest_departure=max(datetime.utcnow(), utc_from_local(day, clock)),
+        latest_departure=utc_from_local(day + timedelta(days=1), time(0)), sort_by=sort_by,
         allow_taxi_feeder=include_taxi, max_transfers=max_transfers,
         heavy_luggage=heavy_luggage, reduced_mobility=reduced_mobility,
     )
@@ -120,6 +136,7 @@ def _select_journey(journeys: list[dict]) -> dict | None:
         st.info(tr("No routes match these stops and transfer options."))
         return None
     st.subheader(tr("Available routes"))
+    st.html(f'<p role="status" aria-live="polite">{tr("Routes found: {count}", count=len(journeys))}</p>')
     labels = {}
     options = {}
     for journey in journeys:

@@ -134,6 +134,21 @@ MESSAGES.update({
 })
 
 
+MESSAGES.update({
+    "Departure date": ("Жөнелу күні", "Дата отправления"),
+    "Depart after": ("Осы уақыттан кейін", "Отправление после"),
+    "Sort routes": ("Бағыттарды сұрыптау", "Сортировка маршрутов"),
+    "Shortest journey": ("Ең қысқа сапар", "Меньше времени в пути"),
+    "Lowest fare": ("Ең арзан", "Дешевле"),
+    "Earliest departure": ("Ең ерте жөнелу", "Раньше отправление"),
+    "High contrast": ("Жоғары контраст", "Высокая контрастность"),
+    "Times are shown in Aktobe time (UTC+5).": ("Уақыт Ақтөбе уақытымен көрсетілген (UTC+5).", "Время указано по Актобе (UTC+5)."),
+    "These options increase the minimum time needed for transfers.": ("Бұл параметрлер ауысып отыруға қажетті уақытты ұзартады.", "Эти настройки увеличивают необходимое время на пересадку."),
+    "Transfer at {stop}: {available} min available, {needed} min needed": ("{stop}: ауысып отыруға {available} минут бар, {needed} минут қажет", "Пересадка: {stop}. Доступно {available} мин, необходимо {needed} мин"),
+    "Routes found: {count}": ("Табылған бағыттар: {count}", "Найдено маршрутов: {count}"),
+})
+
+
 def tr(message: str, **values) -> str:
     language = st.session_state.get("language", "en")
     translation = MESSAGES.get(message)

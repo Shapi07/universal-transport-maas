@@ -15,14 +15,17 @@ from app.views.i18n import LANGUAGES, tr
 st.set_page_config(page_title="LezdeZheT", layout="wide", initial_sidebar_state="collapsed")
 init_db()
 st.html((Path(__file__).parent / "views" / "passenger_theme.html").read_text(encoding="utf-8"))
-_, language_column = st.columns([3, 1])
+contrast_column, language_column = st.columns([1, 1])
 language_column.selectbox("Тіл / Язык / Language", ["en", "kk", "ru"],
                           format_func=LANGUAGES.__getitem__, key="language")
+contrast_column.toggle(tr("High contrast"), key="high_contrast")
+if st.session_state["high_contrast"]:
+    st.html((Path(__file__).parent / "views" / "high_contrast.html").read_text(encoding="utf-8"))
 
 
 def clear_account_state():
     for key in list(st.session_state):
-        if key != "language":
+        if key not in ("language", "high_contrast"):
             del st.session_state[key]
 
 
