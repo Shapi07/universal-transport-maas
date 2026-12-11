@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.models import Base, User, RouteSegment, Booking, DisruptionLog
+from app.models import Base, User, RouteSegment, Booking, BookingSegment, DisruptionLog
+from app.services.auth import create_administrator, sign_in
 from app.services.disruption_engine import handle_segment_delay
 from app.services.routing_engine import find_multimodal_routes, create_passenger_booking
 
@@ -66,7 +67,9 @@ def test_db():
     seg_ids = [bus.id, train.id, taxi.id]
     booking = Booking(
         user_id=alice.id,
-        segment_ids=seg_ids,
+        segments_json="[]",
+        legs=[BookingSegment(route_segment=route, segment_order=i, scheduled_pickup_time=route.departure_time)
+              for i, route in enumerate([bus, train, taxi])],
         qr_code_payload="test-pass",
         total_price=30.0,
         status="confirmed",
@@ -74,6 +77,8 @@ def test_db():
     session.add(booking)
     session.commit()
 
+    create_administrator(session, "Dispatcher", "dispatch@example.test", "test-password-123")
+    session.info["token"] = sign_in(session, "dispatch@example.test", "test-password-123")
     yield session
 
     session.close()
@@ -95,6 +100,7 @@ def test_handle_segment_delay_recovers_taxi_connection(test_db):
         segment_id=train.id,
         delay_minutes=delay_minutes,
         reason="Signal Failure on Line B",
+        token=test_db.info["token"],
     )
 
     assert result["success"] is True
@@ -106,13 +112,17 @@ def test_handle_segment_delay_recovers_taxi_connection(test_db):
     test_db.refresh(train)
     assert train.status == "delayed"
     assert train.delay_minutes == delay_minutes
-    assert train.arrival_time == old_train_arr + timedelta(minutes=delay_minutes)
+    assert train.arrival_time == old_train_arr
+    assert booking.legs[1].arrival_time == old_train_arr + timedelta(minutes=delay_minutes)
 
     # Verify taxi rescheduled pickup time
     test_db.refresh(taxi)
-    assert taxi.status == "rescheduled"
-    assert taxi.departure_time == old_taxi_pickup + timedelta(minutes=delay_minutes)
-    assert taxi.arrival_time == old_taxi_arr + timedelta(minutes=delay_minutes)
+    assert taxi.status == "scheduled"
+    assert booking.legs[2].segment_status == "rescheduled"
+    assert taxi.departure_time == old_taxi_pickup
+    assert booking.legs[2].scheduled_pickup_time == old_taxi_pickup + timedelta(minutes=delay_minutes)
+    assert taxi.arrival_time == old_taxi_arr
+    assert booking.legs[2].arrival_time == old_taxi_arr + timedelta(minutes=delay_minutes)
 
     # Verify booking status
     test_db.refresh(booking)
@@ -129,13 +139,13 @@ def test_handle_segment_delay_recovers_taxi_connection(test_db):
 
 def test_handle_segment_delay_invalid_inputs(test_db):
     """Test edge cases: zero delay and non-existent segment."""
-    res_zero = handle_segment_delay(test_db, segment_id=1, delay_minutes=0)
+    res_zero = handle_segment_delay(test_db, segment_id=1, delay_minutes=0, token=test_db.info["token"])
     assert res_zero["success"] is False
 
-    res_neg = handle_segment_delay(test_db, segment_id=1, delay_minutes=-10)
+    res_neg = handle_segment_delay(test_db, segment_id=1, delay_minutes=-10, token=test_db.info["token"])
     assert res_neg["success"] is False
 
-    res_nonexistent = handle_segment_delay(test_db, segment_id=9999, delay_minutes=20)
+    res_nonexistent = handle_segment_delay(test_db, segment_id=9999, delay_minutes=20, token=test_db.info["token"])
     assert res_nonexistent["success"] is False
 
 
@@ -158,7 +168,7 @@ def test_multimodal_routing_engine(test_db):
 
 
 def test_booking_persists_pass_for_selected_segments(test_db):
-    passenger = test_db.query(User).one()
+    passenger = test_db.query(User).filter_by(email="alice@test.com").one()
     segments = test_db.query(RouteSegment).order_by(RouteSegment.departure_time).all()
     shift = datetime.utcnow() + timedelta(days=1) - segments[0].departure_time
     for segment in segments:

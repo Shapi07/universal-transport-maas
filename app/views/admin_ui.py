@@ -15,7 +15,9 @@ from sqlalchemy.orm import Session
 
 from app.models import User, RouteSegment, Booking, DisruptionLog
 from app.services.disruption_engine import handle_segment_delay, get_active_disruptions
-from app.models import UserCredential
+from app.models import UserCredential, AuditLog
+from app.timeutils import local_time, departure_at, arrival_at
+from app.services.booking import cancel_booking
 from app.config import UserRole
 from app.services.auth import MANAGED_ROLES, update_account
 from app.services.booking import assigned_segments, set_operator_segments
@@ -31,6 +33,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
         "📜 Disruption Audit Logs",
         "👥 User Management",
         "📑 All Passenger Bookings",
+        "System audit",
     ])
 
     # ---------------- TAB 1: Live Disruption Simulator ----------------
@@ -46,13 +49,14 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
         # Candidate segments for simulation
         train_bus_segments = (
             db.query(RouteSegment)
-            .filter(func.lower(RouteSegment.transport_type).in_(["train", "bus"]))
+            .filter(func.lower(RouteSegment.transport_type).in_(["train", "bus"]),
+                    func.lower(RouteSegment.status) != "cancelled")
             .order_by(RouteSegment.departure_time.asc())
             .all()
         )
 
         seg_labels = {
-            f"{s.segment_code} ({s.transport_type.upper()}: {s.origin} ➔ {s.destination} @ {s.departure_time.strftime('%H:%M')})": s.id
+            f"{s.segment_code} ({s.transport_type.upper()}: {s.origin} ➔ {s.destination} @ {local_time(s.departure_time)})": s.id
             for s in train_bus_segments
         }
 
@@ -82,8 +86,8 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                 st.info(
                     f"**Segment:** `{target_seg.segment_code}` ({target_seg.transport_type.upper()})\n\n"
                     f"**Operator:** {target_seg.operator_name}\n\n"
-                    f"**Current Departure:** {target_seg.departure_time.strftime('%H:%M')}\n\n"
-                    f"**Current Arrival:** {target_seg.arrival_time.strftime('%H:%M')}\n\n"
+                    f"**Current Departure:** {local_time(departure_at(target_seg))}\n\n"
+                    f"**Current Arrival:** {local_time(arrival_at(target_seg))}\n\n"
                     f"**Current Status:** `{target_seg.status.upper()}` (Delay: +{target_seg.delay_minutes}m)"
                 )
 
@@ -94,6 +98,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                     segment_id=target_segment_id,
                     delay_minutes=delay_slider,
                     reason=f"Admin Simulation: {sim_reason}",
+                    token=token,
                 )
             st.session_state["latest_sim_result"] = sim_result
             st.rerun()
@@ -103,8 +108,11 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
         if latest_result:
             st.divider()
             st.markdown("### 📊 Side-by-Side Impact Comparison")
-            st.success(f"Simulation completed: {latest_result['message']}")
+            st.info(latest_result["message"])
 
+            unresolved = sum(item.get("requires_assistance", False) for item in latest_result.get("impacted_details", []))
+            if unresolved:
+                st.warning(f"{unresolved} booking(s) require assistance: no replacement is confirmed. Penalty: 0 KZT.")
             side1, side2 = st.columns(2)
 
             with side1:
@@ -132,17 +140,17 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                 st.markdown(
                     f"""
                     <div style="background-color: #f0fdf4; border: 2px solid #22c55e; border-radius: 10px; padding: 18px;">
-                        <h4 style="color: #15803d; margin-top: 0;">✅ OmniPass MaaS Dynamic Recovery</h4>
+                        <h4 style="color: #15803d; margin-top: 0;">LezdeZheT connection recovery</h4>
                         <p style="color: #14532d; font-size: 0.9em;">With Automated Dynamic Connection Protection:</p>
                         <ul style="color: #14532d; font-size: 0.9em; line-height: 1.6;">
                             <li>Delay (+{latest_result['delay_minutes']}m) instantly detected by central MaaS engine.</li>
                             <li><b>{latest_result['rescheduled_taxis_count']} Connecting Taxi(s)</b> automatically shifted.</li>
-                            <li>Passenger notified immediately via in-app banner.</li>
+                            <li>Passengers see updated booking status on their next page refresh.</li>
                             <li><b>No rebooking fee</b> guaranteed under single multimodal pass.</li>
-                            <li>Taxi awaits passenger smoothly at new estimated arrival time.</li>
+                            <li>Unavailable connections are flagged for assistance.</li>
                         </ul>
                         <div style="background: white; border-radius: 6px; padding: 10px; border-left: 4px solid #22c55e; font-size: 0.85em; color: #166534;">
-                            <b>Outcome:</b> Seamless end-to-end journey preserved, zero penalty.
+                            <b>Outcome:</b> {unresolved} booking(s) require assistance. Rebooking penalty: 0 KZT.
                         </div>
                     </div>
                     """,
@@ -153,7 +161,7 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
             if latest_result.get("impacted_details"):
                 st.markdown("##### 👥 Rescheduled Passenger Itineraries")
                 for item in latest_result["impacted_details"]:
-                    taxis_info = ", ".join(f"{t['taxi_code']} (New Pickup: {t['new_pickup']})" for t in item["taxis_rescheduled"]) or "Buffer adjusted"
+                    taxis_info = ", ".join(f"{t['taxi_code']} (New Pickup: {t['new_pickup']})" for t in item["taxis_rescheduled"]) or item["rescheduled_reason"]
                     st.info(
                         f"**Passenger:** {item['passenger_name']} ({item['passenger_phone']}) | "
                         f"**Pass Ref:** `{item['booking_reference']}` | "
@@ -231,6 +239,25 @@ def render_admin_ui(db: Session, current_user: User, token: str) -> None:
                 "Passenger": u.name if u else f"User #{b.user_id}",
                 "Status": b.status.upper(),
                 "Total Fare": f"{b.total_price:,.2f} KZT",
-                "Date": b.created_at.strftime("%Y-%m-%d %H:%M"),
+                "Date": local_time(b.created_at),
             })
         st.dataframe(pd.DataFrame(b_rows), use_container_width=True)
+
+        candidates = {booking.id: booking.booking_reference for booking in all_bookings
+                      if booking.status.lower() in ("confirmed", "rescheduled")}
+        if candidates:
+            with st.form("admin_refund"):
+                booking_id = st.selectbox("Booking to refund", list(candidates), format_func=candidates.__getitem__)
+                if st.form_submit_button("Force full simulated refund"):
+                    try:
+                        cents = cancel_booking(db, current_user.id, booking_id, admin_token=token)
+                    except (ValueError, PermissionError) as error:
+                        st.error(str(error))
+                    else:
+                        st.success(f"Simulated refund: {cents / 100:.2f} KZT")
+    with tabs[4]:
+        st.caption("System events · Asia/Aqtobe (UTC+5)")
+        logs = db.query(AuditLog).order_by(AuditLog.timestamp.desc(), AuditLog.id.desc()).limit(200).all()
+        st.dataframe([{"Actor ID": log.actor_id, "Action": log.action,
+                       "Target": f"{log.target_type}:{log.target_id}", "Details": log.details,
+                       "Time": local_time(log.timestamp)} for log in logs])

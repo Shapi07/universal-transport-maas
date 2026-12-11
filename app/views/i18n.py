@@ -124,6 +124,16 @@ MESSAGES = {
 }
 
 
+MESSAGES.update({
+    "0 KZT — no rebooking penalty": ("0 KZT — қайта брондау айыппұлы жоқ", "0 KZT — без штрафа за перебронирование"),
+    "Missed connection: assistance required. No replacement is confirmed yet.":
+        ("Ауысып отыру мүмкін болмады: көмек қажет. Балама рейс әлі расталмады.",
+         "Пересадка пропущена: требуется помощь. Замена пока не подтверждена."),
+    "Missed Connection": ("Ауысып отыру мүмкін болмады", "Пересадка пропущена"),
+    "Delayed": ("Кешігуде", "Задержан"),
+})
+
+
 def tr(message: str, **values) -> str:
     language = st.session_state.get("language", "en")
     translation = MESSAGES.get(message)

@@ -14,6 +14,7 @@ from uuid import uuid4
 from sqlalchemy.orm import Session
 
 from app.models import User, Booking, BookingSettlement, RouteSegment
+from app.timeutils import local_time
 from app.services.booking import ACTIVE, cancel_booking, create_passenger_booking
 from app.services.routing_engine import (
     get_all_locations,
@@ -154,6 +155,8 @@ def _checkout(db: Session, user_id: int, journey: dict) -> None:
                 booking = create_passenger_booking(
                     db=db, user_id=user_id, segment_ids=pending[0],
                     checkout_id=pending[1], expected_total=pending[2],
+                    heavy_luggage=journey.get("heavy_luggage", False),
+                    reduced_mobility=journey.get("reduced_mobility", False),
                 )
             except ValueError as error:
                 st.error(booking_error(error))
@@ -178,6 +181,7 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
         f'<p>{tr("Compare routes and book one pass for the whole trip.")}</p></div>'
         f'<ul class="maas-network" aria-label="{tr("Supported transport modes")}">{modes}</ul></header>'
     )
+    st.caption("Asia/Aqtobe · UTC+5")
     tabs = st.tabs([tr("Trip planner"), tr("My passes")])
     with tabs[0]:
         if reference := st.session_state.pop("just_booked_ref", None):
@@ -206,12 +210,11 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
             st.info(tr("Your confirmed trips will appear here."))
 
         for booking in bookings:
-            segments = db.query(RouteSegment).filter(RouteSegment.id.in_(booking.segment_ids)).all()
-            by_id = {segment.id: segment for segment in segments}
-            ordered = [by_id[key] for key in booking.segment_ids if key in by_id]
+            ordered = list(booking.legs)
+            needs_help = any(leg.segment_status == "missed_connection" for leg in ordered)
             receipt = db.get(BookingSettlement, booking.id)
             status = booking.status.lower()
-            if status in ACTIVE and ordered and ordered[-1].arrival_time <= datetime.utcnow():
+            if status in ACTIVE and ordered and not needs_help and ordered[-1].arrival_time <= datetime.utcnow():
                 status = "completed"
 
             with st.container(border=True):
@@ -227,11 +230,16 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
                     if receipt and receipt.refund_cents is not None:
                         st.write(tr("Simulated refund: {amount}", amount=money(receipt.refund_cents / 100)))
                     if status == "rescheduled":
-                        st.info(tr("Your connecting schedule was adjusted without a rebooking fee."))
+                        st.success(tr("0 KZT — no rebooking penalty"))
+                        if needs_help:
+                            st.warning(tr("Missed connection: assistance required. No replacement is confirmed yet."))
+                        else:
+                            st.info(tr("Your connecting schedule was adjusted without a rebooking fee."))
                     if ordered:
                         steps = [
-                            route_step(segment.transport_type, f"{segment.departure_time:%H:%M}", segment.origin,
-                                       f"{segment.arrival_time:%H:%M}", segment.destination)
+                            route_step(segment.route_segment.transport_type, local_time(segment.scheduled_pickup_time), segment.route_segment.origin,
+                                       local_time(segment.arrival_time), segment.route_segment.destination)
+                            + " " + tr(segment.segment_status.replace("_", " ").title())
                             for segment in ordered
                         ]
                         items = "".join(f"<li>{escape(step)}</li>" for step in steps)
@@ -246,7 +254,7 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
                         st.html(f'<div class="maas-pass"><img src="{qr}" width="160" alt="{tr("Single Journey Pass QR code")}"></div>')
                         with st.expander(tr("Pass code")):
                             st.code(booking.qr_code_payload)
-                if status in ACTIVE and ordered and ordered[0].departure_time > datetime.utcnow():
+                if status in ACTIVE and ordered and ordered[0].scheduled_pickup_time > datetime.utcnow():
                     with st.expander(tr("Cancel booking")):
                         st.caption(tr("Refunds are simulated. Your refund depends on time before departure."))
                         if st.button(tr("Confirm cancellation"), key=f"cancel_{booking.id}"):

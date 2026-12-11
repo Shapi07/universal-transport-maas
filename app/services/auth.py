@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import UserRole
+from app.services.audit import record
 from app.models import OperatorSegmentGrant, User, UserCredential, UserSession
 
 PASSWORDS = PasswordHash.recommended()
@@ -50,6 +51,8 @@ def _create_account(db: Session, name: str, email: str, password: str, role: Use
 
 
 def register_passenger(db: Session, name: str, email: str, password: str) -> User:
+    if email.strip().lower().endswith("@demo.lezdezhet.test"):
+        raise ValueError("This email domain is reserved for demo accounts.")
     return _create_account(db, name, email, password, UserRole.PASSENGER)
 
 
@@ -114,6 +117,10 @@ def update_account(db: Session, token: str, user_id: int, role: UserRole, suspen
         return
     if role != UserRole.OPERATOR:
         db.execute(delete(OperatorSegmentGrant).where(OperatorSegmentGrant.user_id == user.id))
+    if user.role != role.value:
+        record(db, actor.id, "role_changed", "user", user.id, f"{user.role} -> {role.value}")
+    if credential.suspended != suspended:
+        record(db, actor.id, "suspension_changed", "user", user.id, str(suspended))
     user.role = role.value
     credential.suspended = suspended
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))

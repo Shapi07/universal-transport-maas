@@ -11,6 +11,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.timeutils import departure_at, arrival_at, local_time
 from app.models import RouteSegment
 from app.services.booking import create_passenger_booking as create_passenger_booking
 from app.services.walking_transfers import WalkEstimate, WalkingTransfers
@@ -47,7 +48,6 @@ def find_multimodal_routes(
 
     query = db.query(RouteSegment).filter(
         func.lower(RouteSegment.status) != "cancelled",
-        RouteSegment.departure_time >= earliest_departure,
         RouteSegment.arrival_time > RouteSegment.departure_time,
     )
     if not allow_taxi_feeder:
@@ -65,20 +65,22 @@ def find_multimodal_routes(
         location, ready_at, legs, walks, visited = pending.pop()
         for segment in departures[location]:
             next_location = segment.destination.strip().casefold()
-            if segment.departure_time < ready_at or next_location in visited:
+            if departure_at(segment) < ready_at or next_location in visited:
                 continue
             next_walks = walks
             if legs:
                 walk = transfers.minimum(legs[-1], segment)
-                if segment.departure_time < legs[-1].arrival_time + timedelta(minutes=walk.minutes):
+                if departure_at(segment) < arrival_at(legs[-1]) + timedelta(minutes=walk.minutes):
                     continue
                 next_walks = [*walks, walk]
             itinerary = [*legs, segment]
             if next_location == destination_key:
-                results.append(_build_journey(itinerary, next_walks))
+                journey = _build_journey(itinerary, next_walks)
+                journey.update(heavy_luggage=heavy_luggage, reduced_mobility=reduced_mobility)
+                results.append(journey)
             elif len(itinerary) <= max_transfers:
                 pending.append(
-                    (next_location, segment.arrival_time + floor, itinerary, next_walks, visited | {next_location})
+                    (next_location, arrival_at(segment) + floor, itinerary, next_walks, visited | {next_location})
                 )
 
     results.sort(key=lambda journey: (
@@ -91,8 +93,8 @@ def find_multimodal_routes(
 def _build_journey(segments: List[RouteSegment], walks: list[WalkEstimate]) -> Dict[str, Any]:
     """Helper to assemble a multimodal journey representation."""
     total_price = sum(s.price for s in segments)
-    dep_time = segments[0].departure_time
-    arr_time = segments[-1].arrival_time
+    dep_time = departure_at(segments[0])
+    arr_time = arrival_at(segments[-1])
     total_duration = int((arr_time - dep_time).total_seconds() // 60)
 
     modes = [s.transport_type.lower() for s in segments]
@@ -107,8 +109,8 @@ def _build_journey(segments: List[RouteSegment], walks: list[WalkEstimate]) -> D
     for idx, s in enumerate(segments):
         buffer_before = 0
         if idx > 0:
-            prev_arr = segments[idx - 1].arrival_time
-            buffer_before = max(0, int((s.departure_time - prev_arr).total_seconds() // 60))
+            prev_arr = arrival_at(segments[idx - 1])
+            buffer_before = max(0, int((departure_at(s) - prev_arr).total_seconds() // 60))
 
         segment_data.append({
             "id": s.id,
@@ -117,10 +119,10 @@ def _build_journey(segments: List[RouteSegment], walks: list[WalkEstimate]) -> D
             "operator_name": s.operator_name,
             "origin": s.origin,
             "destination": s.destination,
-            "departure_time": s.departure_time,
-            "departure_str": s.departure_time.strftime("%H:%M"),
-            "arrival_time": s.arrival_time,
-            "arrival_str": s.arrival_time.strftime("%H:%M"),
+            "departure_time": departure_at(s),
+            "departure_str": local_time(departure_at(s), "%H:%M"),
+            "arrival_time": arrival_at(s),
+            "arrival_str": local_time(arrival_at(s), "%H:%M"),
             "duration_minutes": s.duration_minutes,
             "price": s.price,
             "status": s.status,
@@ -135,8 +137,8 @@ def _build_journey(segments: List[RouteSegment], walks: list[WalkEstimate]) -> D
         "segment_ids": [s.id for s in segments],
         "origin": segments[0].origin,
         "destination": segments[-1].destination,
-        "departure_str": dep_time.strftime("%H:%M"),
-        "arrival_str": arr_time.strftime("%H:%M"),
+        "departure_str": local_time(dep_time, "%H:%M"),
+        "arrival_str": local_time(arr_time, "%H:%M"),
         "departure_time": dep_time,
         "arrival_time": arr_time,
         "total_duration_minutes": total_duration,

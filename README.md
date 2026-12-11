@@ -82,7 +82,7 @@ python -m streamlit run app/main.py
 Open http://localhost:8501. Public registration creates passenger accounts.
 In the administrator dashboard, open **User Management** to assign the
 operator role or suspend an account. Role or suspension changes end the
-account's current sessions. The bundled demo users have no login credentials.
+account's current sessions. Local demo accounts are provisioned automatically (see below).
 Authentication adds credential and session tables to the existing database.
 Set `DATABASE_URL` before running both commands to use a separate SQLite file.
 
@@ -246,3 +246,49 @@ and 0% closer to departure. Completed journeys cannot be cancelled.
 
 ## 📝 License & Project Attribution
 Developed as part of the University Capstone Project for the **Universal Public Transport Booking System**.
+
+### Sprint 1 / M2 foundation
+
+`init_db()` creates missing tables, backfills legacy `bookings.segments_json`
+into ordered `booking_segments`, and seeds missing Aktobe demo data. It does
+not delete existing users or bookings. Invalid/missing legacy route IDs stop
+migration with an error instead of silently dropping a leg. The legacy JSON
+column remains for migration compatibility; checkout/recovery use relational
+legs. Back up an existing database before upgrading.
+
+The local demo uses these accounts (all share password `LezdeZheT-demo-2026!`):
+
+| Role | Email |
+| --- | --- |
+| Passenger | passenger@demo.lezdezhet.test |
+| Operator | operator@demo.lezdezhet.test |
+| Admin | admin@demo.lezdezhet.test |
+
+These are public demo credentials, not production accounts. Set
+`LEZDEZHET_DEMO_SEED=0` before initialization on a non-demo deployment.
+Disabling seeding does not remove previously created demo users. Use a separate
+clean database for non-demo deployments, rather than exposing the demo database.
+Seeding preserves passwords, suspension, edited fares/capacities, and explicit
+operator assignment changes. Missing capacities are repaired. The six synthetic
+routes are initially scheduled for the next day at 08:00 Asia/Aqtobe; repeated
+startup does not move existing departures or passenger bookings into the future.
+Stored timestamps are UTC; UI times use Asia/Aqtobe (UTC+5).
+
+Operators can edit fares/capacities and report delays/cancellations only for
+assigned departures. The service layer repeats these checks. Admins can force
+full simulated refunds. System audit events record actor, action, target and
+UTC timestamp (displayed in Aktobe time), without storing QR bearer payloads.
+
+Disruption recovery changes booked leg pickup times, preserving published
+route departure/arrival times. A missed bus/train or cancelled taxi is moved to
+an available same-mode departure on the same origin/destination pair; a usable
+taxi leg can be shifted for the affected booking. No replacement means an
+explicit `missed_connection` state and assistance warning, never a fabricated
+confirmed connection. Both outcomes show **0 KZT** rebooking penalty. Valid
+unaffected legs retain their master QR; validation rejects missed/cancelled legs.
+This is synthetic schedule recovery, not a real taxi dispatch integration.
+
+Run all regression tests with `python -m pytest -q tests`. They include legacy
+migration, SQLite foreign keys, fresh/partial seeding, operator scoping, audit
+logging, failed-payment rollback, concurrent seat allocation, connection
+recovery, localization and Streamlit booking/refund screens.

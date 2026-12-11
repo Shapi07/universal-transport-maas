@@ -6,6 +6,9 @@ and Disruption Audit Logs in the Universal Public Transport Booking System (MaaS
 
 from datetime import datetime
 import json
+import sqlite3
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 from typing import Any, Dict, List, Optional
 from sqlalchemy import (
     Column,
@@ -16,10 +19,18 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
+    CheckConstraint,
 )
 from sqlalchemy.orm import declarative_base, relationship
 
 from app.config import BookingStatus, SegmentStatus, TransportMode, UserRole
+
+@event.listens_for(Engine, "connect")
+def _sqlite_foreign_keys(connection, _):
+    if isinstance(connection, sqlite3.Connection):
+        connection.execute("PRAGMA foreign_keys=ON")
+
 
 Base = declarative_base()
 
@@ -164,7 +175,7 @@ class Booking(Base):
         default=BookingStatus.CONFIRMED.value,
     )  # CONFIRMED, RESCHEDULED, CANCELLED
     qr_code_payload = Column(Text, nullable=False)
-    segments_json = Column(Text, nullable=False)  # JSON-encoded array of segment IDs e.g. "[1, 2, 3]"
+    segments_json = Column(Text, nullable=False, default="[]")  # Legacy migration input only.
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(
         DateTime,
@@ -175,19 +186,13 @@ class Booking(Base):
 
     # Relationships
     user = relationship("User", back_populates="bookings")
+    legs = relationship("BookingSegment", back_populates="booking", order_by="BookingSegment.segment_order",
+                        cascade="all, delete-orphan")
 
     @property
     def segment_ids(self) -> List[int]:
-        """Parses and returns segment IDs list from JSON column."""
-        try:
-            return json.loads(self.segments_json)
-        except Exception:
-            return []
-
-    @segment_ids.setter
-    def segment_ids(self, ids: List[int]) -> None:
-        """Serializes list of integer segment IDs into JSON column."""
-        self.segments_json = json.dumps(ids)
+        """Ordered route IDs from relational booking legs."""
+        return [leg.route_segment_id for leg in self.legs]
 
     # Backward compatibility properties
     @property
@@ -201,12 +206,8 @@ class Booking(Base):
 
     @property
     def route_ids_json(self) -> str:
-        """Alias for segments_json."""
-        return self.segments_json
-
-    @route_ids_json.setter
-    def route_ids_json(self, val: str) -> None:
-        self.segments_json = val
+        """Legacy response format, derived from relational legs."""
+        return json.dumps(self.segment_ids)
 
     @property
     def booking_reference(self) -> str:
@@ -240,6 +241,38 @@ class BookingSettlement(Base):
     checkout_id = Column(String(36), unique=True, nullable=False)
     paid_cents = Column(Integer, nullable=False)
     refund_cents = Column(Integer, nullable=True)
+
+
+class BookingSegment(Base):
+    __tablename__ = "booking_segments"
+    __table_args__ = (
+        UniqueConstraint("booking_id", "segment_order"),
+        UniqueConstraint("booking_id", "route_segment_id"),
+        CheckConstraint("segment_order >= 0"),
+    )
+    segment_link_id = Column(Integer, primary_key=True)
+    booking_id = Column(Integer, ForeignKey("bookings.id", ondelete="CASCADE"), nullable=False, index=True)
+    route_segment_id = Column(Integer, ForeignKey("route_segments.id", ondelete="RESTRICT"), nullable=False, index=True)
+    segment_order = Column(Integer, nullable=False)
+    scheduled_pickup_time = Column(DateTime, nullable=False)
+    segment_status = Column(String(30), nullable=False, default="confirmed")
+    booking = relationship("Booking", back_populates="legs")
+    route_segment = relationship("RouteSegment")
+
+    @property
+    def arrival_time(self):
+        return self.scheduled_pickup_time + (self.route_segment.arrival_time - self.route_segment.departure_time)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    id = Column(Integer, primary_key=True)
+    actor_id = Column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
+    action = Column(String(60), nullable=False)
+    target_type = Column(String(40), nullable=False)
+    target_id = Column(Integer, nullable=False)
+    details = Column(Text, nullable=False, default="")
+    timestamp = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 
 class SegmentCapacity(Base):

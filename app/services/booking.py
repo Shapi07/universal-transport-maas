@@ -9,8 +9,11 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import UserRole, settings
-from app.models import Booking, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
+from app.models import Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
 from app.services.auth import session_user
+from app.services.audit import record
+from app.timeutils import departure_at
+from app.services.walking_transfers import WalkingTransfers
 
 ACTIVE = ("confirmed", "rescheduled")
 DEFAULT_SEATS = {"bus": 35, "train": 120, "taxi": 4}
@@ -33,9 +36,13 @@ def _lock_segments(db: Session, ids: list[int]) -> list[RouteSegment]:
 
 def _seat_counts(db: Session, ids: set[int]) -> dict[int, int]:
     counts = dict.fromkeys(ids, 0)
-    for booking in db.scalars(select(Booking).where(func.lower(Booking.status).in_(ACTIVE))):
-        for segment_id in ids.intersection(booking.segment_ids):
-            counts[segment_id] += 1
+    for route_id, count in db.execute(
+        select(BookingSegment.route_segment_id, func.count()).join(Booking)
+        .where(func.lower(Booking.status).in_(ACTIVE), BookingSegment.route_segment_id.in_(ids),
+               BookingSegment.segment_status.notin_(["cancelled", "missed_connection"]))
+        .group_by(BookingSegment.route_segment_id)
+    ):
+        counts[route_id] = count
     return counts
 
 
@@ -51,6 +58,7 @@ def _cents(amount: float) -> int:
 def create_passenger_booking(
     db: Session, user_id: int, segment_ids: list[int], payment_method: str = "mock_credit_card",
     *, checkout_id: str | None = None, expected_total: float | None = None,
+    heavy_luggage: bool = False, reduced_mobility: bool = False,
 ) -> Booking:
     if not segment_ids or len(segment_ids) != len(set(segment_ids)):
         raise ValueError("Select existing, distinct segments to book.")
@@ -72,14 +80,15 @@ def create_passenger_booking(
             raise ValueError("Passenger account not found.")
         now = datetime.utcnow()
         if len(segments) != len(segment_ids) or any(
-            segment.status.lower() == "cancelled" or segment.departure_time <= now
+            segment.status.lower() == "cancelled" or departure_at(segment) <= now
             or segment.arrival_time <= segment.departure_time for segment in segments
         ):
             raise ValueError("A selected segment is unavailable.")
-        minimum = timedelta(minutes=settings.default_connection_buffer_minutes)
+        walking = WalkingTransfers(heavy_luggage=heavy_luggage, reduced_mobility=reduced_mobility)
         if any(
             left.destination.strip().casefold() != right.origin.strip().casefold()
-            or right.departure_time < left.arrival_time + minimum
+            or departure_at(right) < departure_at(left) + (left.arrival_time - left.departure_time)
+            + timedelta(minutes=walking.minimum(left, right).minutes)
             for left, right in zip(segments, segments[1:])
         ):
             raise ValueError("The itinerary no longer has a valid connection.")
@@ -92,7 +101,10 @@ def create_passenger_booking(
                 raise ValueError(f"No seats available on {segment.segment_code}.")
 
         booking = Booking(
-            user_id=user_id, segment_ids=segment_ids, total_price=total_cents / 100,
+            user_id=user_id, segments_json="[]", total_price=total_cents / 100,
+            legs=[BookingSegment(route_segment=segment, segment_order=index,
+                  scheduled_pickup_time=departure_at(segment), segment_status="confirmed")
+                  for index, segment in enumerate(segments)],
             qr_code_payload="", status="confirmed",
         )
         db.add(booking)
@@ -106,27 +118,34 @@ def create_passenger_booking(
         raise
 
 
-def cancel_booking(db: Session, user_id: int, booking_id: int) -> int:
+def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: str | None = None) -> int:
     try:
+        actor = session_user(db, admin_token) if admin_token else db.get(User, user_id)
+        if admin_token and (actor is None or actor.role != UserRole.ADMIN.value):
+            raise PermissionError("Administrator access is required.")
         booking = db.get(Booking, booking_id)
-        if booking is None or booking.user_id != user_id:
+        if actor is None or booking is None or (not admin_token and booking.user_id != user_id):
             raise ValueError("Booking not found.")
-        segments = _lock_segments(db, booking.segment_ids)
+        _lock_segments(db, booking.segment_ids)
         db.refresh(booking)
         receipt = db.get(BookingSettlement, booking_id)
         if booking.status.lower() == "cancelled":
             db.commit()
             return (receipt.refund_cents or 0) if receipt else 0
         now = datetime.utcnow()
-        departure = min((segment.departure_time for segment in segments), default=now)
-        if booking.status.lower() not in ACTIVE or departure <= now:
+        departure = min((leg.scheduled_pickup_time for leg in booking.legs), default=now)
+        if booking.status.lower() not in ACTIVE or (departure <= now and not admin_token):
             raise ValueError("Only upcoming bookings can be cancelled.")
         refund = 0
         if receipt:
-            rate = settings.cancellation_policy.calculate_refund_rate(departure, now)
+            rate = 1 if admin_token else settings.cancellation_policy.calculate_refund_rate(departure, now)
             refund = _cents(Decimal(receipt.paid_cents) * Decimal(str(rate)) / 100)
             receipt.refund_cents = refund
         booking.status = "cancelled"
+        for leg in booking.legs:
+            leg.segment_status = "cancelled"
+        record(db, actor.id, "forced_refund" if admin_token else "passenger_refund", "booking", booking.id,
+               f"simulated_refund_cents={refund}")
         db.commit()
         return refund
     except Exception:
@@ -155,6 +174,7 @@ def set_operator_segments(db: Session, token: str, user_id: int, segment_ids: li
         raise ValueError("An assigned departure no longer exists.")
     db.execute(delete(OperatorSegmentGrant).where(OperatorSegmentGrant.user_id == user_id))
     db.add_all(OperatorSegmentGrant(user_id=user_id, segment_id=segment_id) for segment_id in sorted(ids))
+    record(db, actor.id, "departure_assignments_changed", "user", user_id, str(sorted(ids)))
     db.commit()
 
 
@@ -166,11 +186,15 @@ def verify_pass(db: Session, token: str, segment_id: int, payload: str) -> bool:
         raise PermissionError("This departure is not assigned to your account.")
     segment = db.get(RouteSegment, segment_id)
     payload = payload.strip()
-    if (segment is None or segment.status.lower() == "cancelled"
-            or segment.arrival_time <= datetime.utcnow()
-            or not payload.startswith("LEZDEZHET:") or len(payload) > 128):
-        return False
-    booking = db.scalar(select(Booking).where(
-        Booking.qr_code_payload == payload, func.lower(Booking.status).in_(ACTIVE),
-    ))
-    return booking is not None and segment_id in booking.segment_ids
+    booking = None
+    valid = False
+    if segment is not None and segment.status.lower() != "cancelled" and payload.startswith("LEZDEZHET:") and len(payload) <= 128:
+        booking = db.scalar(select(Booking).where(
+            Booking.qr_code_payload == payload, func.lower(Booking.status).in_(ACTIVE)))
+        if booking:
+            valid = any(leg.route_segment_id == segment_id and leg.segment_status not in ("cancelled", "missed_connection")
+                        and leg.arrival_time > datetime.utcnow() for leg in booking.legs)
+    record(db, operator.id, "qr_validation", "route_segment", segment_id,
+           f"valid={valid}; booking_id={booking.id if booking else 'unknown'}")
+    db.commit()
+    return valid

@@ -11,14 +11,22 @@ Updated: 2026-12-10. Source: user instructions in this chat and local checks.
 - User requested Ponytail, Graphify, and Addy Osmani agent-skills for development.
 
 ## Current state and evidence
-- Existing changes are uncommitted; inspect the working tree before editing.
-- Latest Python test run: 11 passed, 2026-12-10. This is not an NVDA result.
-- NVDA portable was installed in the sibling `nvda-portable` directory.
-- Earlier NVDA observations confirmed login announcements. Route, transfer,
-  and QR-ticket end-to-end screen reader checks remain unfinished.
-- Resume those checks and fix only demonstrated accessibility problems.
-- Original project specification: user-provided F29JL_Group10.pdf. Consult the
-  document for requirements; this memory does not replace its contents.
+- Checkpoint commit: `ed2b165f` (original Streamlit prototype and all prior WIP).
+- M2 implementation: relational BookingSegment legs with additive legacy JSON
+  backfill; foreign keys and ordered-leg constraints; booking-specific recovery.
+- Route departure/arrival schedules stay unchanged during delay handling.
+  Same-mode replacements are capacity checked; unresolved connections are flagged.
+- Startup seeds usable local demo roles, Aktobe routes, capacities and grants.
+  Explicit grant revocations, existing credentials and suspensions are preserved.
+- Operator mutations require assignment checks in services and UI. General audit
+  events cover account changes, fares/capacities, disruption reports, refunds and
+  QR validation. Admin has a forced simulated refund and audit view.
+- UTC storage; Asia/Aqtobe (UTC+5) display. Demo setup is documented in README.
+- Full pytest run: 27 passed on 2026-12-10. Authorization mutation was caught by
+  the regression test, then the original service was restored.
+- NVDA route/transfer/QR end-to-end testing remains unfinished; pytest is not
+  screen-reader verification. Original spec: user-provided F29JL_Group10.pdf.
+- No GitHub push performed for this work.
 
 ## Verification
 From the repository in PowerShell:
@@ -29,7 +37,7 @@ python -m pytest -q --tb=short -p no:cacheprovider tests
 ```
 
 ## Persistent code map
-Verified on 2026-12-10: Graphify 0.9.129 built 343 nodes, 850 edges, and
+Pre-M2 snapshot (stale after this implementation): Graphify 0.9.129 built 343 nodes, 850 edges, and
 12 communities from 30 code files. A query for routing/transfers/booking
 returned the expected service modules and Booking model. Report and HTML
 were generated; community names remain automatic placeholders.

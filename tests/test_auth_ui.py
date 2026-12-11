@@ -56,6 +56,7 @@ def test_registration_sign_in_role_change_suspension_and_sign_out(account_db):
 
     with database.get_db_context() as db:
         user = session_user(db, passenger_token)
+        target_id = user.id
         credential = db.get(UserCredential, user.id)
         assert credential.password_hash.startswith("$argon2id$")
         with pytest.raises(PermissionError):
@@ -64,6 +65,7 @@ def test_registration_sign_in_role_change_suspension_and_sign_out(account_db):
     admin = AppTest.from_file(str(APP), default_timeout=20).run()
     login(admin, "test-admin@example.com")
     assert admin.sidebar.caption[0].value == "ADMIN"
+    next(select for select in admin.selectbox if select.label == "Account").select(target_id).run()
     role = next(select for select in admin.selectbox if select.label == "Role")
     role.select(UserRole.OPERATOR)
     click(admin, "Save account changes")
@@ -83,6 +85,9 @@ def test_registration_sign_in_role_change_suspension_and_sign_out(account_db):
     click(admin, "Sign out")
     with database.get_db_context() as db:
         assert session_user(db, admin_token) is None
+        from app.models import AuditLog
+        actions = {log.action for log in db.query(AuditLog)}
+        assert {"role_changed", "suspension_changed"} <= actions
 
 
 def test_passenger_confirms_payment_then_cancels_from_my_passes(account_db):
@@ -135,3 +140,36 @@ def test_passenger_language_switch_localizes_route_and_survives_sign_out(account
     click(app, "Выйти")
     assert app.selectbox(key="language").value == "ru"
     assert any(button.label == "Войти" for button in app.button)
+
+
+def test_recovery_badge_and_operator_scoped_ui(account_db):
+    from app.database import DEMO_PASSWORD
+    from app.models import User, RouteSegment, Booking, AuditLog
+    from app.services.auth import sign_in
+    from app.services.booking import create_passenger_booking, set_operator_segments
+    from app.services.disruption_engine import handle_segment_delay
+
+    with database.get_db_context() as db:
+        passenger = db.query(User).filter_by(email="passenger@demo.lezdezhet.test").one()
+        operator = db.query(User).filter_by(email="operator@demo.lezdezhet.test").one()
+        routes = db.query(RouteSegment).order_by(RouteSegment.id).all()
+        booking_id = create_passenger_booking(db, passenger.id, [r.id for r in routes[:3]]).id
+        token = sign_in(db, "admin@demo.lezdezhet.test", DEMO_PASSWORD)
+        set_operator_segments(db, token, operator.id, [routes[0].id])
+        handle_segment_delay(db, routes[0].id, 25, token=token)
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    login(app, "passenger@demo.lezdezhet.test", DEMO_PASSWORD)
+    assert any("0 KZT" in message.value for message in app.success)
+    assert any("assistance required" in message.value for message in app.warning)
+    operator_app = AppTest.from_file(str(APP), default_timeout=30).run()
+    login(operator_app, "operator@demo.lezdezhet.test", DEMO_PASSWORD)
+    assert len(operator_app.selectbox(key="fare_route").options) == 1
+    assert len(operator_app.selectbox(key="delay_route").options) == 1
+    admin = AppTest.from_file(str(APP), default_timeout=30).run()
+    login(admin, "admin@demo.lezdezhet.test", DEMO_PASSWORD)
+    click(admin, "🚀 Trigger Live Disruption Simulation")
+    assert any("require assistance" in message.value for message in admin.warning)
+    click(admin, "Force full simulated refund")
+    with database.get_db_context() as db:
+        assert db.get(Booking, booking_id).status == "cancelled"
+        assert db.query(AuditLog).filter_by(action="forced_refund", target_id=booking_id).one()
