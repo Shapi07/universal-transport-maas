@@ -1,4 +1,4 @@
-"""Pedestrian transfer estimates for timetable interchange points."""
+"""Pedestrian transfer estimates for timetable interchange points using free OSRM + offline fallback."""
 
 from dataclasses import dataclass
 import json
@@ -12,16 +12,30 @@ import requests
 from app.config import settings
 from app.models import RouteSegment
 
-ROUTING_URL = "https://routing.api.2gis.com/routing/7.0.0/global"
+ROUTING_URL = "https://router.project-osrm.org/route/v1/foot"
 MAX_REQUESTS_PER_SEARCH = 4
+WALKING_SPEED_METERS_PER_MIN = 75.0
+DETOUR_FACTOR = 1.3
 LOGGER = logging.getLogger(__name__)
 Point = tuple[float, float]
+
+# Real Aktobe, Kazakhstan stop coordinates (lat, lon)
+DEFAULT_AKTOBE_COORDS: dict[str, Point] = {
+    "central market": (50.2958, 57.1670),
+    "aktobe station": (50.2812, 57.2116),
+    "aktobe-2": (50.2645, 57.2320),
+    "11th microdistrict": (50.2788, 57.1522),
+    "batys-2": (50.2890, 57.1255),
+    "abulkhair khan avenue": (50.2839, 57.1669),
+    "aktobe airport": (50.2458, 57.2067),
+}
 
 
 @dataclass(frozen=True)
 class WalkEstimate:
     minutes: int
     source: str
+    distance_meters: int | None = None
 
 
 def _normalized(value: str) -> str:
@@ -29,7 +43,7 @@ def _normalized(value: str) -> str:
 
 
 def _load_points() -> dict[tuple[str, str], Point]:
-    path = os.getenv("DGIS_TRANSFER_POINTS_FILE")
+    path = os.getenv("OSRM_TRANSFER_POINTS_FILE") or os.getenv("TRANSFER_POINTS_FILE")
     if not path:
         return {}
     try:
@@ -45,66 +59,86 @@ def _load_points() -> dict[tuple[str, str], Point]:
                 points[_normalized(station), _normalized(route)] = (lat, lon)
         return points
     except (OSError, ValueError, TypeError, AttributeError):
-        LOGGER.warning("Could not load 2GIS transfer points. Using timetable estimates.")
+        LOGGER.warning("Could not load transfer points file. Using built-in Aktobe coordinates.")
         return {}
 
 
-def _route_seconds(api_key: str, origin: Point, destination: Point) -> float | None:
-    points = [{"type": "walking", "lat": lat, "lon": lon} for lat, lon in (origin, destination)]
+def _route_osrm(origin: Point, destination: Point) -> tuple[float, float] | None:
+    """Query free public OSRM foot routing API. Returns (duration_seconds, distance_meters) or None."""
+    lat_a, lon_a = origin
+    lat_b, lon_b = destination
+    url = f"{ROUTING_URL}/{lon_a},{lat_a};{lon_b},{lat_b}"
     try:
-        response = requests.post(
-            ROUTING_URL, params={"key": api_key}, timeout=(1, 1.5), allow_redirects=False,
-            json={"transport": "walking", "points": points, "output": "detailed", "alternative": 0},
+        response = requests.get(
+            url,
+            params={"overview": "false"},
+            timeout=(1, 1.5),
+            allow_redirects=False,
         )
         response.raise_for_status()
         data = response.json()
     except (requests.RequestException, ValueError):
         return None
 
-    if not isinstance(data, dict) or data.get("status") != "OK" or not isinstance(data.get("result"), list):
+    if not isinstance(data, dict) or data.get("code") != "Ok" or not isinstance(data.get("routes"), list):
         return None
-    durations = [
-        duration for route in data["result"] if isinstance(route, dict)
-        for duration in [route.get("total_duration")]
-        if type(duration) in (int, float) and 0 < duration <= 86_400
+    valid_routes = [
+        (float(route["duration"]), float(route.get("distance", 0.0)))
+        for route in data["routes"]
+        if isinstance(route, dict)
+        and type(route.get("duration")) in (int, float)
+        and 0 < route["duration"] <= 86_400
     ]
-    return min(durations, default=None)
+    if not valid_routes:
+        return None
+    return min(valid_routes, key=lambda item: item[0])
 
 
-def _estimated_minutes(origin: Point, destination: Point) -> float:
+def _haversine_meters(origin: Point, destination: Point) -> float:
     lat_a, lon_a = map(math.radians, origin)
     lat_b, lon_b = map(math.radians, destination)
     haversine = (math.sin((lat_b - lat_a) / 2) ** 2
                  + math.cos(lat_a) * math.cos(lat_b) * math.sin((lon_b - lon_a) / 2) ** 2)
-    metres = 12_742_000 * math.asin(math.sqrt(min(1, max(0, haversine))))
-    return metres * 1.3 / 75
+    return 12_742_000 * math.asin(math.sqrt(min(1.0, max(0.0, haversine))))
+
+
+def _estimated_minutes_and_distance(origin: Point, destination: Point) -> tuple[float, float]:
+    metres = _haversine_meters(origin, destination) * DETOUR_FACTOR
+    return metres / WALKING_SPEED_METERS_PER_MIN, metres
 
 
 class WalkingTransfers:
     def __init__(self, *, heavy_luggage: bool = False, reduced_mobility: bool = False):
-        self._key = os.getenv("DGIS_API_KEY", "").strip()
         self._points = _load_points()
         self._remaining_requests = MAX_REQUESTS_PER_SEARCH
-        self._cache: dict[tuple[Point, Point], tuple[float, str]] = {}
-        self._pace = (1.25 if heavy_luggage else 1) * (1.5 if reduced_mobility else 1)
+        self._cache: dict[tuple[Point, Point], tuple[float, str, int | None]] = {}
+        self._pace = (1.25 if heavy_luggage else 1.0) * (1.5 if reduced_mobility else 1.0)
+
+    def _resolve_point(self, station_name: str, route_name: str) -> Point | None:
+        norm_station = _normalized(station_name)
+        point = self._points.get((norm_station, _normalized(route_name)))
+        if point is not None:
+            return point
+        return DEFAULT_AKTOBE_COORDS.get(norm_station)
 
     def minimum(self, arrival: RouteSegment, departure: RouteSegment) -> WalkEstimate:
-        station = _normalized(arrival.destination)
-        origin = self._points.get((station, _normalized(arrival.route_name)))
-        destination = self._points.get((station, _normalized(departure.route_name)))
+        origin = self._resolve_point(arrival.destination, arrival.route_name)
+        destination = self._resolve_point(departure.origin, departure.route_name)
         floor = settings.default_connection_buffer_minutes
         if origin is None or destination is None or origin == destination:
-            return WalkEstimate(math.ceil(floor * self._pace), "timetable estimate")
+            return WalkEstimate(math.ceil(floor * self._pace), "timetable estimate", 0 if origin == destination and origin is not None else None)
 
         pair = (origin, destination)
         if pair not in self._cache:
-            seconds = None
-            if self._key and self._remaining_requests:
+            osrm_result = None
+            if self._remaining_requests:
                 self._remaining_requests -= 1
-                seconds = _route_seconds(self._key, origin, destination)
-            if seconds is None:
-                self._cache[pair] = (_estimated_minutes(origin, destination), "distance estimate")
+                osrm_result = _route_osrm(origin, destination)
+            if osrm_result is None:
+                minutes, metres = _estimated_minutes_and_distance(origin, destination)
+                self._cache[pair] = (minutes, "distance estimate", round(metres))
             else:
-                self._cache[pair] = (seconds / 60, "2GIS")
-        minutes, source = self._cache[pair]
-        return WalkEstimate(math.ceil(max(floor, minutes) * self._pace), source)
+                seconds, metres = osrm_result
+                self._cache[pair] = (seconds / 60.0, "OSRM", round(metres))
+        minutes, source, distance_meters = self._cache[pair]
+        return WalkEstimate(math.ceil(max(floor, minutes) * self._pace), source, distance_meters)

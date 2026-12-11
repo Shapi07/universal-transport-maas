@@ -64,7 +64,6 @@ def test_db():
     session.flush()
 
     # Create active booking for Alice
-    seg_ids = [bus.id, train.id, taxi.id]
     booking = Booking(
         user_id=alice.id,
         segments_json="[]",
@@ -208,59 +207,65 @@ def test_search_respects_transfer_limit_buffer_and_taxi_filter(test_db):
     assert find_multimodal_routes(**query) == []
 
 
-def test_2gis_walking_time_filters_routes_and_respects_luggage(test_db, tmp_path, monkeypatch):
+def test_osrm_walking_time_filters_routes_and_respects_luggage(test_db, tmp_path, monkeypatch):
     import json
     from unittest.mock import Mock
 
-    from app.services.walking_transfers import ROUTING_URL
+    from app.services.walking_transfers import ROUTING_URL, WalkingTransfers
 
     points = tmp_path / "transfer-points.json"
     points.write_text(json.dumps({
         "Station B": {"BUS-TEST-1": [50.28, 57.20], "TRN-TEST-1": [50.281, 57.20]},
     }), encoding="utf8")
-    monkeypatch.setenv("DGIS_TRANSFER_POINTS_FILE", str(points))
-    monkeypatch.setenv("DGIS_API_KEY", "test-key")
+    monkeypatch.setenv("OSRM_TRANSFER_POINTS_FILE", str(points))
     response = Mock()
-    response.json.return_value = {"status": "OK", "result": [{"total_duration": 540}]}
-    post = Mock(return_value=response)
-    monkeypatch.setattr("app.services.walking_transfers.requests.post", post)
+    response.json.return_value = {"code": "Ok", "routes": [{"duration": 540, "distance": 675}]}
+    get = Mock(return_value=response)
+    monkeypatch.setattr("app.services.walking_transfers.requests.get", get)
     query = dict(db=test_db, origin="Station A", destination="Station D",
                  earliest_departure=datetime(2026, 10, 22, 7, 0, 0))
 
     journey, = find_multimodal_routes(**query)
-    assert journey["segments"][1]["transfer_source"] == "2GIS"
+    assert journey["segments"][1]["transfer_source"] == "OSRM"
     assert journey["segments"][1]["minimum_transfer_minutes"] == 10
     assert journey["segments"][2]["transfer_source"] == "timetable estimate"
-    post.assert_called_once()
-    assert post.call_args.args == (ROUTING_URL,)
-    assert post.call_args.kwargs["params"] == {"key": "test-key"}
-    assert post.call_args.kwargs["json"]["transport"] == "walking"
-    assert post.call_args.kwargs["json"]["points"] == [
-        {"lat": 50.28, "lon": 57.20, "type": "walking"},
-        {"lat": 50.281, "lon": 57.20, "type": "walking"},
-    ]
+    get.assert_called_once()
+    assert get.call_args.args == (f"{ROUTING_URL}/57.2,50.28;57.2,50.281",)
+    assert get.call_args.kwargs["params"] == {"overview": "false"}
     assert find_multimodal_routes(**query, heavy_luggage=True) == []
     assert find_multimodal_routes(**query, reduced_mobility=True) == []
 
-    response.json.return_value = {"status": "OK", "result": [{"total_duration": 601}]}
+    response.json.return_value = {"code": "Ok", "routes": [{"duration": 601, "distance": 750}]}
     assert find_multimodal_routes(**query) == []
 
     import requests
-    post.side_effect = requests.Timeout()
+    get.side_effect = requests.Timeout()
     journey, = find_multimodal_routes(**query)
     assert journey["segments"][1]["transfer_source"] == "distance estimate"
     assert journey["segments"][1]["minimum_transfer_minutes"] == 10
 
-    post.side_effect = None
-    for invalid in [None, {}, {"status": "ERROR"}, {"status": "OK", "result": []},
-                    {"status": "OK", "result": [{"total_duration": float("nan")},
-                                                {"total_duration": -1}, {"total_duration": True}]}]:
+    get.side_effect = None
+    for invalid in [None, {}, {"code": "InvalidQuery"}, {"code": "Ok", "routes": []},
+                    {"code": "Ok", "routes": [{"duration": float("nan")},
+                                              {"duration": -1}, {"duration": True}]}]:
         response.json.return_value = invalid
         journey, = find_multimodal_routes(**query)
         assert journey["segments"][1]["transfer_source"] == "distance estimate"
 
-    monkeypatch.delenv("DGIS_API_KEY")
-    post.reset_mock()
-    journey, = find_multimodal_routes(**query)
-    assert journey["segments"][1]["transfer_source"] == "distance estimate"
-    post.assert_not_called()
+    # Built-in Aktobe stop coordinates fall back to offline Haversine + walking speed when OSRM is unreachable.
+    monkeypatch.delenv("OSRM_TRANSFER_POINTS_FILE", raising=False)
+    get.side_effect = requests.ConnectionError("offline")
+    bus_aktobe = RouteSegment(
+        route_name="AKTOBE-BUS", transport_type="BUS", operator_name="Aktobe Bus",
+        origin="Central Market", destination="Aktobe Station",
+        departure_time=datetime(2026, 10, 22, 8, 0), arrival_time=datetime(2026, 10, 22, 8, 20), price=120.0,
+    )
+    rail_aktobe = RouteSegment(
+        route_name="AKTOBE-RAIL", transport_type="TRAIN", operator_name="Aktobe Rail",
+        origin="Aktobe-2", destination="Aktobe Airport",
+        departure_time=datetime(2026, 10, 22, 9, 0), arrival_time=datetime(2026, 10, 22, 9, 30), price=330.0,
+    )
+    estimate = WalkingTransfers(heavy_luggage=True).minimum(bus_aktobe, rail_aktobe)
+    assert estimate.source == "distance estimate"
+    assert estimate.distance_meters is not None and estimate.distance_meters > 0
+    assert estimate.minutes > 10

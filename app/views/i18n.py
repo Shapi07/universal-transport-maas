@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-LANGUAGES = {"kk": "Қазақша", "ru": "Русский", "en": "English"}
+LANGUAGES = {"kk": "KZ · Қазақша", "ru": "RU · Русский", "en": "EN · English"}
 
 # English is the source text. Each entry contains Kazakh and Russian.
 MESSAGES = {
@@ -169,3 +169,19 @@ def booking_error(error: ValueError) -> str:
     if message.startswith("No seats available on ") and message.endswith("."):
         return tr("No seats available on {segment}.", segment=message[len("No seats available on "):-1])
     return tr(message)
+
+MESSAGES.update({
+    "No Extra Fee (0 KZT)": ("Қосымша ақы жоқ (0 KZT)", "Без доплаты (0 KZT)"),
+    "Cancel trip and return full simulated fare": (
+        "Сапардан бас тарту және толық сынақ төлемін қайтару",
+        "Отменить поездку и вернуть полную тестовую стоимость",
+    ),
+    "Boarding times": ("Отырғызу уақыты", "Время посадки"),
+    "Previous pickup time": ("Бұрынғы уақыт", "Прежнее время"),
+    "Single Journey Pass QR code for {ref}, status {status}": (
+        "{ref} бірыңғай билетінің QR-коды, мәртебесі: {status}",
+        "QR-код единого билета {ref}, статус: {status}",
+    ),
+    "Disruption update": ("Кестедегі өзгеріс", "Обновление расписания"),
+    "OSRM": ("OSRM", "OSRM"),
+})

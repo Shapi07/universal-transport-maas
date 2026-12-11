@@ -5,6 +5,7 @@ Features:
 - Unified single ticket purchase with mock payment gateway.
 - Digital Single Journey Pass with dynamic QR code.
 - Real-time Dynamic Disruption Recovery alerts and rescheduled taxi indicators.
+- WCAG 2.1 AA semantic HTML, ARIA live regions, and screen-reader support.
 """
 
 import streamlit as st
@@ -22,17 +23,16 @@ from app.services.routing_engine import (
 )
 from app.services.qr_generator import generate_qr_code_image
 from app.views.i18n import booking_error, money, tr
-from app.views.speech import render_speech, route_step
+from app.views.speech import route_step
 
 
-def _journey_card(journey: dict) -> tuple[str, list[str]]:
+def _journey_card(journey: dict) -> str:
     segments = journey["segments"]
     modes = ' <span aria-hidden="true">&rarr;</span> '.join(
         f'<span class="maas-mode {mode}">{escape(tr(mode.title()))}</span>'
         for mode in (escape(value, quote=True) for value in journey["modes"])
     )
     timeline = []
-    spoken = []
     for segment in segments:
         if segment["minimum_transfer_minutes"] is not None:
             transfer = tr(
@@ -40,15 +40,10 @@ def _journey_card(journey: dict) -> tuple[str, list[str]]:
                 stop=tr(segment["origin"]),
                 available=segment["transfer_buffer_minutes"], needed=segment["minimum_transfer_minutes"],
             )
-            spoken.append(transfer + ".")
             timeline.append(
                 f'<li class="maas-walk">{escape(transfer)}'
                 f' <span class="maas-muted">({escape(tr(segment["transfer_source"]))})</span></li>'
             )
-        spoken.append(route_step(
-            segment["transport_type"], segment["departure_str"], segment["origin"],
-            segment["arrival_str"], segment["destination"],
-        ))
         mode = escape(segment["transport_type"].lower(), quote=True)
         origin = escape(tr(segment["origin"]))
         destination = escape(tr(segment["destination"]))
@@ -63,20 +58,14 @@ def _journey_card(journey: dict) -> tuple[str, list[str]]:
     transfers = journey["transfers_count"]
     transfer_label = tr("{count} transfer" if transfers == 1 else "{count} transfers", count=transfers)
     duration = tr("{minutes} min", minutes=journey["total_duration_minutes"])
-    card = (
-        f'<article class="maas-card"><header><div>'
+    return (
+        f'<article class="maas-card" aria-label="{escape(tr("Journey details"), quote=True)}"><header><div>'
         f'<h3 class="maas-time">{journey["departure_str"]}&ndash;{journey["arrival_str"]}</h3>'
         f'<div class="maas-muted">{duration} &middot; {transfer_label}</div>'
         f'<div class="maas-modes">{modes}</div></div>'
         f'<div class="maas-price">{money(journey["total_price"])}</div></header>'
-        f'<ol class="maas-timeline">{"".join(timeline)}</ol></article>'
+        f'<ol class="maas-timeline" aria-label="{escape(tr("Itinerary"), quote=True)}">{"".join(timeline)}</ol></article>'
     )
-    spoken.extend([
-        tr("Journey time: {minutes} minutes.", minutes=journey["total_duration_minutes"]),
-        tr("Total fare: {amount}.", amount=money(journey["total_price"])),
-    ])
-    return card, spoken
-
 
 
 def _search(db: Session) -> list[dict] | None:
@@ -96,13 +85,15 @@ def _search(db: Session) -> list[dict] | None:
         origin = from_col.selectbox(
             tr("From"), locations, index=origin_index, key="p_origin", format_func=stop_labels.__getitem__,
         )
-        destination = to_col.selectbox(
-            tr("To"), locations, index=destination_index, key="p_destination", format_func=stop_labels.__getitem__,
-        )
-        luggage_col, mobility_col = st.columns(2)
-        heavy_luggage = luggage_col.checkbox(tr("Heavy luggage"), key="p_luggage")
-        reduced_mobility = mobility_col.checkbox(tr("Allow more walking time"), key="p_mobility")
-        st.caption(tr("These options increase the minimum time needed for transfers."))
+        with to_col:
+            destination = st.selectbox(
+                tr("To"), locations, index=destination_index, key="p_destination", format_func=stop_labels.__getitem__,
+            )
+            # F01: Place luggage and mobility pace chips directly beneath the destination input.
+            pace_col1, pace_col2 = st.columns(2)
+            heavy_luggage = pace_col1.checkbox(tr("Heavy luggage"), key="p_luggage")
+            reduced_mobility = pace_col2.checkbox(tr("Allow more walking time"), key="p_mobility")
+            st.caption(tr("These options increase the minimum time needed for transfers."))
         now = datetime.now(AKTOBE_TZ)
         future = [departure_at(route) for route in db.query(RouteSegment).filter(RouteSegment.origin == origin)
                   if departure_at(route) > datetime.utcnow() and route.status.lower() != "cancelled"]
@@ -196,7 +187,7 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
         f'<div class="maas-brand">LezdeZheT &middot; {tr("Aktobe")}</div>'
         f'<h1>{tr("Plan your journey")}</h1>'
         f'<p>{tr("Compare routes and book one pass for the whole trip.")}</p></div>'
-        f'<ul class="maas-network" aria-label="{tr("Supported transport modes")}">{modes}</ul></header>'
+        f'<ul class="maas-network" aria-label="{escape(tr("Supported transport modes"), quote=True)}">{modes}</ul></header>'
     )
     st.caption("Asia/Aqtobe · UTC+5")
     tabs = st.tabs([tr("Trip planner"), tr("My passes")])
@@ -210,9 +201,7 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
         with detail_col:
             if journey:
                 st.subheader(tr("Journey details"))
-                card, spoken = _journey_card(journey)
-                st.html(card)
-                render_speech("Read route aloud", tr("Journey details") + ".", spoken)
+                st.html(_journey_card(journey))
                 _checkout(db, current_user.id, journey)
 
     with tabs[1]:
@@ -247,33 +236,71 @@ def render_passenger_ui(db: Session, current_user: User) -> None:
                     if receipt and receipt.refund_cents is not None:
                         st.write(tr("Simulated refund: {amount}", amount=money(receipt.refund_cents / 100)))
                     if status == "rescheduled":
-                        st.success(tr("0 KZT — no rebooking penalty"))
+                        # F02 + WCAG 2.1 AA: aria-live="polite" disruption alert region with explicit 0 KZT badge
+                        fee_badge = escape(tr("No Extra Fee (0 KZT)"))
+                        st.html(
+                            f'<div role="region" aria-live="polite" aria-label="{escape(tr("Disruption update"), quote=True)}">'
+                            f'<span class="maas-fee-badge">{fee_badge}</span></div>'
+                        )
+                        st.success(tr("No Extra Fee (0 KZT)"))
                         if needs_help:
                             st.warning(tr("Missed connection: assistance required. No replacement is confirmed yet."))
                         else:
                             st.info(tr("Your connecting schedule was adjusted without a rebooking fee."))
                     if ordered:
-                        steps = [
-                            route_step(segment.route_segment.transport_type, local_time(segment.scheduled_pickup_time), segment.route_segment.origin,
-                                       local_time(segment.arrival_time), segment.route_segment.destination)
-                            + " " + tr(segment.segment_status.replace("_", " ").title())
-                            for segment in ordered
-                        ]
-                        items = "".join(f"<li>{escape(step)}</li>" for step in steps)
-                        st.html(f'<h4>{tr("Itinerary")}</h4><ol>{items}</ol>')
-                        render_speech("Read ticket aloud", tr("Single Journey Passes") + ".", [
-                            tr("Ticket status: {status}.", status=tr(status.title())),
-                            *steps,
-                        ])
+                        items_html = []
+                        for segment in ordered:
+                            new_pickup = local_time(segment.scheduled_pickup_time)
+                            old_pickup = local_time(segment.route_segment.departure_time)
+                            step_text = route_step(
+                                segment.route_segment.transport_type,
+                                new_pickup,
+                                segment.route_segment.origin,
+                                local_time(segment.arrival_time),
+                                segment.route_segment.destination,
+                            )
+                            seg_status_label = tr(segment.segment_status.replace("_", " ").title())
+                            # F02: Show strikethrough old pickup time beside the new time when rescheduled/delayed
+                            if segment.scheduled_pickup_time != segment.route_segment.departure_time:
+                                time_diff = (
+                                    f' <span class="maas-muted">(<del aria-label="{escape(tr("Previous pickup time"), quote=True)}">'
+                                    f'{escape(old_pickup)}</del> &rarr; <strong>{escape(new_pickup)}</strong>)</span>'
+                                )
+                            else:
+                                time_diff = ""
+                            items_html.append(
+                                f"<li>{escape(step_text)}{time_diff} &mdash; <span>{escape(seg_status_label)}</span></li>"
+                            )
+                        st.html(
+                            f'<section aria-label="{escape(tr("Itinerary"), quote=True)}">'
+                            f'<h4>{escape(tr("Itinerary"))}</h4><ol>{"".join(items_html)}</ol></section>'
+                        )
                 if qr_column is not None:
                     with qr_column:
                         qr = generate_qr_code_image(booking.qr_code_payload)
-                        st.html(f'<div class="maas-pass"><img src="{qr}" width="160" alt="{tr("Single Journey Pass QR code")}"></div>')
+                        qr_alt = tr(
+                            "Single Journey Pass QR code for {ref}, status {status}",
+                            ref=booking.booking_reference,
+                            status=tr(status.title()),
+                        )
+                        # F03: Compact SJP pass layout with segment boarding times visible directly below QR code
+                        boarding_chips = "".join(
+                            f'<span class="maas-pass-chip">{escape(tr(leg.route_segment.transport_type.title()))} '
+                            f'{escape(local_time(leg.scheduled_pickup_time))}</span>'
+                            for leg in ordered
+                        )
+                        st.html(
+                            f'<div class="maas-pass" role="region" aria-label="{escape(qr_alt, quote=True)}">'
+                            f'<img src="{qr}" width="136" alt="{escape(qr_alt, quote=True)}">'
+                            f'<div class="maas-pass-times" aria-label="{escape(tr("Boarding times"), quote=True)}">{boarding_chips}</div>'
+                            f'</div>'
+                        )
                         with st.expander(tr("Pass code")):
                             st.code(booking.qr_code_payload)
                 if status in ACTIVE and ordered and ordered[0].scheduled_pickup_time > datetime.utcnow():
                     with st.expander(tr("Cancel booking")):
-                        st.caption(tr("Refunds are simulated. Your refund depends on time before departure."))
+                        # F05: Clear passenger copy instead of technical rollback wording
+                        st.caption(tr("Cancel trip and return full simulated fare"))
                         if st.button(tr("Confirm cancellation"), key=f"cancel_{booking.id}"):
                             try:
                                 cents = cancel_booking(db, current_user.id, booking.id)
