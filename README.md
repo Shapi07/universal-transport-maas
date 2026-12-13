@@ -1,6 +1,6 @@
 # LezdeZheT — Aktobe MaaS prototype
 
-One application: **Streamlit → FastAPI REST → SQLAlchemy → SQLite**.
+**Next.js + React + Tailwind CSS → FastAPI REST → SQLAlchemy → SQLite**. Streamlit remains available as a secondary client.
 No real payments, live GPS, in-app audio playback, or paid routing keys.
 
 ## Run locally (PowerShell, Python 3.11+)
@@ -13,7 +13,19 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal, in the same directory:
+For the new passenger, operator and admin interface use Node 24 in another terminal.
+
+```powershell
+cd web
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. The default backend is http://127.0.0.1:8000.
+For a different API host set LEZDEZHET_API_URL before starting or building Next.js.
+Run `npm test`, `npm run build` and `npm start` in web to check and serve a production build.
+
+For the previous Streamlit interface use a separate terminal in the root directory.
 
 ```powershell
 $env:LEZDEZHET_API_URL = "http://127.0.0.1:8000"
@@ -24,7 +36,7 @@ Open http://localhost:8501. API documentation: http://localhost:8000/docs.
 `streamlit run app.py` is an equivalent root entry point for the same UI.
 The frontend needs the running API; it never falls back to direct DB access.
 
-Or run both services with persistent SQLite storage:
+Or run all services with persistent SQLite storage:
 
 ```powershell
 docker compose up --build
@@ -245,3 +257,18 @@ Startup creates city_rides. Trip and StopTime are populated lazily when booking.
 A city ride maps a trip and ordered position range to a standard route segment.
 The standard settlement, booking legs, QR checking, cancellation and refund
 policy apply. Seat loads count overlapping sections of a simulated departure.
+
+
+## Sprint 2.6 — web client
+
+The default screen previews a city trip. Choose a stop or enter a street and house number.
+Location is opt-in. Bus routes and walking estimates use the same data as Sprint 2.5.
+Gaps represent missing road sections. Rebuild web/public/aktobe.svg with
+`python scripts/build_web_map.py INPUT_DIRECTORY` using the Sprint 2.3 OSM extracts.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+Demo trains and taxis are seeded offers with schematic connectors. A combined demo
+itinerary is available in both modes. No dispatch, carrier sale or real charge occurs.
+The API creates future demo departures on restart if the previous ones have elapsed.
+Bookings use the existing user account. The browser stores its token in sessionStorage.
+The header opens timetables and tickets. Staff sign-in opens the corresponding workspace.
+Use a private local instance for demo accounts. Do not publish demo credentials or test bookings.

@@ -1,0 +1,237 @@
+"use client";
+import L from "leaflet";
+import { place } from "./planner.mjs";
+import { useEffect, useRef, useState } from "react";
+import {
+  Plus,
+  Minus,
+  LocateFixed,
+  Layers,
+  Maximize2,
+  Minimize2,
+} from "lucide-react";
+const colors = ["#6842ec", "#009e95", "#df7017"];
+const labels = [
+  [50.303, 57.171, "Актобе", "city"],
+  [50.26, 57.134, "БАТЫС-2"],
+  [50.274, 57.194, "11-Й МКР."],
+  [50.294, 57.147, "БАТЫС-1"],
+  [50.293, 57.17, "5-Й МКР."],
+  [50.262, 57.224, "АВИАГОРОДОК"],
+  [50.279, 57.179, "Парк им. Первого Президента", "park"],
+  [50.288, 57.22, "СТАРЫЙ ГОРОД"],
+  [50.317, 57.14, "ЖИЛГОРОДОК"],
+  [50.301, 57.2, "р. Илек", "water"],
+  [50.28, 57.157, "8-Й МКР."],
+  [50.246, 57.152, "АЛТЫН ОРДА"],
+];
+const flip = ([x, y]) => [y, x];
+function tag(text, kind, color) {
+  const e = document.createElement("div");
+  e.className = "mappin " + kind;
+  e.textContent = text;
+  e.style.setProperty("--pin", color);
+  return L.divIcon({ className: "marker-wrap", html: e, iconSize: [0, 0] });
+}
+export default function Map({ geo, trip, mode, t, from, to, onLocate }) {
+  const node = useRef(),
+    ref = useRef(),
+    fit = useRef(() => {});
+  const [detail, setDetail] = useState(true),
+    [full, setFull] = useState(false);
+  useEffect(() => {
+    const m = L.map(node.current, {
+      zoomControl: false,
+      attributionControl: false,
+      zoomSnap: 0.1,
+      minZoom: 11,
+      maxZoom: 17,
+      maxBounds: [
+        [50.2, 57.06],
+        [50.4, 57.31],
+      ],
+    }).setView([50.282, 57.18], 13);
+    ref.current = m;
+    L.imageOverlay("/aktobe.svg", [
+      [50.22, 57.1],
+      [50.38, 57.26],
+    ]).addTo(m);
+    const observer = new ResizeObserver(() => {
+      m.invalidateSize();
+      fit.current();
+    });
+    observer.observe(node.current);
+    return () => {
+      observer.disconnect();
+      m.remove();
+    };
+  }, []);
+  useEffect(() => {
+    const m = ref.current,
+      g = L.layerGroup().addTo(m),
+      coords = [];
+    const pin = (p, text, kind, color, z = 0) =>
+      L.marker(p, {
+        icon: tag(text, kind, color),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: z,
+      }).addTo(g);
+    if (detail)
+      for (const [lat, lon, name, type] of labels)
+        pin([lat, lon], name, "district " + (type || ""), "", -1000);
+    const line = (path, c, dash) => {
+      if (path.length < 2) return;
+      L.polyline(path, {
+        weight: 10,
+        color: "#fff",
+        opacity: 0.98,
+        interactive: false,
+      }).addTo(g);
+      L.polyline(path, {
+        weight: 6,
+        color: c,
+        dashArray: dash,
+        interactive: false,
+      }).addTo(g);
+      coords.push(...path);
+    };
+    const ends = [],
+      badges = [],
+      dots = [];
+    const label = (name) => (place[name] ? t(...place[name]) : name);
+    if (trip && geo) {
+      trip.legs.forEach((leg, i) => {
+        const c = mode
+          ? { TAXI: "#df8212", TRAIN: "#1272d4", BUS: colors[0] }[
+              leg.number.toUpperCase()
+            ]
+          : colors[i];
+        const stops =
+          mode === 0
+            ? leg.stops.map((name, j) => {
+                const key = leg.number + "/" + (leg.start_index + j),
+                  p = geo.points[key];
+                return p && p.name === name ? flip(p.pos) : null;
+              })
+            : leg.stops.map((s) => geo.demo[s.toLowerCase()]);
+        let part = [];
+        for (let j = 0; j < stops.length; j++) {
+          const p = stops[j];
+          if (!p) continue;
+          coords.push(p);
+          dots.push([p, label(leg.stops[j]), c]);
+          const path =
+            mode === 0 && geo.roads[leg.number + "/" + (leg.start_index + j)];
+          if (path && stops[j + 1]) part.push(...path.map(flip));
+          else {
+            line(part, c);
+            part = [];
+          }
+        }
+        if (mode !== 0) line(stops.filter(Boolean), c, "10 9");
+        const mid = stops[Math.floor(stops.length * 0.45)];
+        if (mid && mode === 0) badges.push([mid, "№ " + leg.number, c]);
+        if (!i && stops[0])
+          ends.push([stops[0], label(leg.stops[0]), "start", c]);
+        if (stops.at(-1))
+          ends.push([
+            stops.at(-1),
+            label(leg.stops.at(-1)),
+            i === trip.legs.length - 1 ? "end" : "change",
+            c,
+          ]);
+      });
+      for (const w of trip.walks || [])
+        if (w.path.length) line(w.path.map(flip), "#eb7b20", "2 7");
+      if (detail)
+        for (const [p, label, c] of dots) {
+          const text = document.createElement("span");
+          text.textContent = label;
+          L.circleMarker(p, {
+            radius: 4,
+            color: c,
+            weight: 2,
+            fillColor: "#fff",
+            fillOpacity: 1,
+          })
+            .addTo(g)
+            .bindTooltip(text);
+        }
+      for (const [p, text, c] of badges) pin(p, text, "badge", c, 600);
+      for (const [p, text, kind, c] of ends)
+        pin(p, text, "terminal " + kind, c, 900);
+      for (const point of [from, to])
+        if (point?.pos && mode === 0) {
+          const p = flip(point.pos);
+          coords.push(p);
+          L.circleMarker(p, {
+            radius: 9,
+            color: "#fff",
+            weight: 3,
+            fillColor: "#1467ff",
+            fillOpacity: 1,
+          }).addTo(g);
+        }
+    }
+    fit.current = () => {
+      if (coords.length) {
+        const narrow = m.getSize().x < 550;
+        m.fitBounds(coords, {
+          paddingTopLeft: [narrow ? (mode ? 81 : 33) : 86, narrow ? 68 : 100],
+          paddingBottomRight: [
+            narrow ? (mode ? 108 : 83) : 122,
+            narrow ? 52 : 90,
+          ],
+          maxZoom: 15,
+          animate: false,
+        });
+      }
+    };
+    fit.current();
+    return () => {
+      m.removeLayer(g);
+    };
+  }, [geo, trip, mode, detail, from, to, t("ru", "kk", "en")]);
+  return (
+    <section
+      className={"mapbox " + (full ? "fullscreen" : "")}
+      aria-label={t("Карта", "Карта", "Map")}
+    >
+      <div className="map" ref={node} />
+      <button
+        className="layers float"
+        aria-pressed={detail}
+        onClick={() => setDetail(!detail)}
+      >
+        <Layers size={18} />
+        {t("Слои", "Қабаттар", "Layers")}
+      </button>
+      <button
+        className="float expand"
+        aria-label={t("Размер карты", "Карта өлшемі", "Resize map")}
+        onClick={() => setFull(!full)}
+      >
+        {full ? <Minimize2 /> : <Maximize2 />}
+      </button>
+      <div className="zoom float">
+        <button aria-label="+" onClick={() => ref.current.zoomIn()}>
+          <Plus />
+        </button>
+        <button aria-label="−" onClick={() => ref.current.zoomOut()}>
+          <Minus />
+        </button>
+      </div>
+      <button
+        className="float locate"
+        aria-label={t("Показать маршрут", "Бағытты көрсету", "Fit route")}
+        onClick={() => fit.current()}
+      >
+        <LocateFixed />
+      </button>
+      <a className="attrib" href="https://www.openstreetmap.org/copyright">
+        © OpenStreetMap
+      </a>
+    </section>
+  );
+}

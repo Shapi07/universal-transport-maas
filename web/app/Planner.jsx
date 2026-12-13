@@ -1,0 +1,673 @@
+import dynamic from "next/dynamic";
+import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
+import {
+  ArrowDownUp,
+  ArrowRight,
+  BusFront,
+  CarFront,
+  TrainFront,
+  ChevronRight,
+  ChevronDown,
+  Clock3,
+  SlidersHorizontal,
+  Footprints,
+  Ticket,
+  MapPin,
+  LocateFixed,
+} from "lucide-react";
+import Vehicle from "./Vehicle";
+import {
+  api,
+  requestFor,
+  place,
+  utc,
+  departure,
+  local,
+  localDate,
+} from "./planner.mjs";
+const MapView = dynamic(() => import("./Map"), { ssr: false });
+const icons = [BusFront, CarFront, TrainFront];
+const stops = [{ name: "ЖК Сункар" }, { name: "Аэропорт" }];
+function Point({ point, update, names, t, start }) {
+  const [query, Q] = useState(null),
+    [addresses, A] = useState([]),
+    [error, E] = useState("");
+  const field = useRef();
+  useEffect(() => {
+    A([]);
+    if (!query?.trim()) return;
+    const c = new AbortController();
+    const timer = setTimeout(
+      () =>
+        api("city/addresses", { q: query }, "POST", c.signal)
+          .then(A)
+          .catch(() => {}),
+      240,
+    );
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [query]);
+  const label = start
+    ? t("Откуда", "Қайдан", "From")
+    : t("Куда", "Қайда", "To");
+  function select(item) {
+    field.current.blur();
+    update(item);
+    Q(null);
+    E("");
+  }
+  function gps() {
+    const fail = () =>
+      E(
+        t(
+          "Местоположение недоступно",
+          "Орналасу белгісіз",
+          "Location unavailable",
+        ),
+      );
+    if (!navigator.geolocation) return fail();
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: c }) =>
+        select({
+          name: t("Моё местоположение", "Менің орным", "My location"),
+          pos: [c.longitude, c.latitude],
+        }),
+      fail,
+      { timeout: 10000 },
+    );
+  }
+  return (
+    <div
+      className="point"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) Q(null);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          Q(null);
+          field.current.blur();
+        }
+      }}
+    >
+      <label>
+        <span>{label}</span>
+        <input
+          aria-label={label}
+          ref={field}
+          autoComplete="off"
+          placeholder={t(
+            "Адрес или остановка",
+            "Мекенжай немесе аялдама",
+            "Address or stop",
+          )}
+          value={query ?? point.name}
+          onFocus={() => Q("")}
+          onChange={(e) => Q(e.target.value)}
+        />
+      </label>
+      {query !== null && (
+        <div className="dropdown" onMouseDown={(e) => e.preventDefault()}>
+          {start && (
+            <button onClick={gps}>
+              <LocateFixed />
+              {t("Где я", "Менің орным", "Locate me")}
+            </button>
+          )}
+          {error && <p role="alert">{error}</p>}
+          {names
+            .filter((s) => s.toLowerCase().includes(query.toLowerCase()))
+            .map((s) => (
+              <button key={s} onClick={() => select({ name: s })}>
+                <BusFront />
+                {s}
+              </button>
+            ))}
+          {addresses.map((a) => (
+            <button
+              key={a.label}
+              onClick={() => select({ name: a.label, pos: a.pos })}
+            >
+              <MapPin />
+              {a.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+export default function Planner({ t, user, open, run, busy, dialog }) {
+  const [mode, M] = useState(0),
+    [geo, G] = useState(),
+    [names, N] = useState([]),
+    [segments, S] = useState([]),
+    [pick, P] = useState(0);
+  const [from, F] = useState(stops[0]),
+    [to, T] = useState(stops[1]),
+    [priority, Y] = useState("cheapest"),
+    [limit, L] = useState(2);
+  const [result, R] = useState(),
+    [error, E] = useState(""),
+    [loading, W] = useState(true),
+    [slot, D] = useState(0),
+    [revision, V] = useState(0);
+  const [combined, K] = useState(false),
+    [bag, B] = useState(false),
+    [slow, A] = useState(false);
+  const token = useRef(null);
+  const translate = (s) => (place[s] ? t(...place[s]) : s);
+  const types = [
+    t("Автобус", "Автобус", "Bus"),
+    t("Такси", "Такси", "Taxi"),
+    t("Поезд", "Пойыз", "Train"),
+  ];
+  const prefs = {
+    fastest: t("Быстрее", "Жылдам", "Fastest"),
+    cheapest: t("Дешевле", "Арзан", "Cheapest"),
+    comfortable: t("Удобнее", "Ыңғайлы", "Easiest"),
+  };
+  useEffect(() => {
+    api("city/map")
+      .then(G)
+      .catch((e) => E(e.message));
+    api("city/routes")
+      .then((r) => N([...new Set(r.flatMap((x) => x.stops))].sort()))
+      .catch((e) => E(e.message));
+  }, [revision]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const get = (p, data) => api(p, data, undefined, ctrl.signal);
+    W(true);
+    E("");
+    R(null);
+    D(0);
+    async function search() {
+      if (!mode) {
+        if (from.name === to.name)
+          throw Error(
+            t(
+              "Выберите разные точки",
+              "Әртүрлі орын таңдаңыз",
+              "Choose different points",
+            ),
+          );
+        const body = {
+          priority,
+          max_transfers: limit,
+          ...(from.pos ? { origin: from.pos } : { start: from.name }),
+          ...(to.pos ? { destination: to.pos } : { end: to.name }),
+        };
+        const response = await get("city/journey", body);
+        const trip = response.journey;
+        if (!trip) return;
+        const schedule = await get("city/timetable", requestFor(trip));
+        return { trip, options: schedule.options, near: response.starts };
+      }
+      const available = (await get("segments")).filter(
+        (s) =>
+          departure(s) > new Date() &&
+          s.status.toLowerCase() !== "cancelled" &&
+          s.route_name.startsWith("Demo "),
+      );
+      const options = available.filter(
+        (s) =>
+          s.transport_type.toUpperCase() === (mode === 1 ? "TAXI" : "TRAIN"),
+      );
+      if (!ctrl.signal.aborted) S(options);
+      const target = options.find((s) => s.id === pick) || options[0];
+      if (!target) return;
+      const origin = combined ? "Central Market" : target.origin,
+        destination = combined ? "11th Microdistrict" : target.destination;
+      const params = new URLSearchParams({
+        origin,
+        destination,
+        departure_date: localDate(departure(target)),
+        heavy_luggage: bag,
+        reduced_mobility: slow,
+        max_transfers: combined ? 2 : 0,
+      });
+      const response = await get("routes?" + params);
+      const journey = response.journeys.find((j) =>
+        combined
+          ? j.segment_ids.length === 3
+          : j.segment_ids.includes(target.id),
+      );
+      if (!journey) return;
+      const legs = journey.segments.map((s) => ({
+        number: s.transport_type,
+        stops: [s.origin, s.destination],
+        estimate_kzt: s.price,
+      }));
+      return {
+        journey,
+        trip: {
+          legs,
+          estimate_kzt: journey.total_price,
+          minutes: journey.total_duration_minutes,
+        },
+        options: [
+          {
+            legs: journey.segments.map((s) => ({
+              times: [local(utc(s.departure_time)), local(utc(s.arrival_time))],
+            })),
+            arrival: local(utc(journey.arrival_time)),
+          },
+        ],
+      };
+    }
+    search()
+      .then((v) => {
+        if (!ctrl.signal.aborted) R(v && { ...v, mode });
+      })
+      .catch((e) => {
+        if (!ctrl.signal.aborted) E(e.message);
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) W(false);
+      });
+    return () => ctrl.abort();
+  }, [mode, pick, from, to, priority, limit, revision, combined, bag, slow]);
+  const trip = result?.mode === mode ? result.trip : null,
+    option = trip && result.options[slot],
+    minute = t("мин", "мин", "min");
+  const format = (m) =>
+    m >= 60
+      ? Math.floor(m / 60) +
+        t(" ч ", " сағ ", " h ") +
+        (m % 60 ? (m % 60) + " " + minute : "")
+      : m + " " + minute;
+  const first = option?.legs[0].times[0],
+    last = option?.arrival;
+  const duration = first
+    ? Math.round(
+        (new Date(last.replace(" ", "T") + "+05:00") -
+          new Date(first.replace(" ", "T") + "+05:00")) /
+          60000,
+      ) + Math.ceil((trip.approach_m || 0) / 75)
+    : trip?.minutes;
+  function book() {
+    if (!user) {
+      open("auth", "route");
+      return;
+    }
+    run(async () => {
+      const body = mode
+        ? {
+            segment_ids: result.journey.segment_ids,
+            heavy_luggage: bag,
+            reduced_mobility: slow,
+          }
+        : { ...requestFor(trip), departures: option.legs.map((l) => l.run) };
+      const signature = JSON.stringify([user.id, body]);
+      if (token.current?.signature !== signature)
+        token.current = { signature, id: crypto.randomUUID() };
+      await api(mode ? "bookings" : "city/bookings", {
+        ...body,
+        checkout_id: token.current.id,
+        expected_total: trip.estimate_kzt,
+      });
+      token.current = null;
+      open("passes");
+    });
+  }
+  const iconFor = (l) =>
+    mode ? ["BUS", "TAXI", "TRAIN"].indexOf(l.number.toUpperCase()) : 0;
+  const labelFor = (l) => (mode ? types[iconFor(l)] : "№ " + l.number);
+  const segmentsView = trip?.legs.map((l, i) => {
+    const Icon = icons[iconFor(l)];
+    return (
+      <span className="inline-flex items-center gap-2" key={i}>
+        {i > 0 && <ChevronRight size={16} />}
+        <span className={"tag c" + i + " transport" + iconFor(l)}>
+          <Icon />
+          {labelFor(l)}
+        </span>
+      </span>
+    );
+  });
+  return (
+    <>
+      <aside className="planner">
+        <h1>{t("Куда поедем?", "Қайда барамыз?", "Where to?")}</h1>
+        <div className="modes">
+          {types.map((name, i) => (
+            <button
+              key={i}
+              aria-pressed={mode === i}
+              onClick={() => {
+                M(i);
+                P(0);
+                K(false);
+              }}
+            >
+              <Vehicle mode={i} />
+              {name}
+            </button>
+          ))}
+        </div>
+        {mode === 0 ? (
+          <>
+            <div className="points">
+              <Point point={from} update={F} names={names} t={t} start />
+              <Point point={to} update={T} names={names} t={t} />
+              <button
+                className="swap"
+                aria-label={t("Поменять местами", "Ауыстыру", "Swap")}
+                onClick={() => {
+                  F(to);
+                  T(from);
+                }}
+              >
+                <ArrowDownUp />
+              </button>
+            </div>
+            <div className="row controls">
+              <label className="pref">
+                <SlidersHorizontal />
+                <select
+                  aria-label={t("Приоритет", "Басымдық", "Priority")}
+                  value={priority}
+                  onChange={(e) => Y(e.target.value)}
+                >
+                  {Object.entries(prefs).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown />
+              </label>
+              <label className="pref">
+                <select
+                  aria-label={t("Пересадки", "Ауысу", "Transfers")}
+                  value={limit}
+                  onChange={(e) => L(+e.target.value)}
+                >
+                  {[
+                    t("Без пересадок", "Тікелей", "Direct"),
+                    t("До 1 пересадки", "1 ауысуға дейін", "Up to 1 change"),
+                    t("До 2 пересадок", "2 ауысуға дейін", "Up to 2 changes"),
+                  ].map((s, i) => (
+                    <option key={i} value={i}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown />
+              </label>
+            </div>
+          </>
+        ) : (
+          <div className="stack demo">
+            <p>
+              {t(
+                "Деморейсы · без реального заказа",
+                "Демо сапарлар",
+                "Demo departures only",
+              )}
+            </p>
+            {!combined && (
+              <div className="departures">
+                {segments.map((s) => (
+                  <button
+                    key={s.id}
+                    aria-pressed={s.id === (pick || segments[0]?.id)}
+                    onClick={() => P(s.id)}
+                  >
+                    <span>
+                      {translate(s.origin)} → {translate(s.destination)}
+                      <small>
+                        {local(departure(s)).slice(8, 10)}.
+                        {local(departure(s)).slice(5, 7)} ·{" "}
+                        {local(departure(s)).slice(-5)} –{" "}
+                        {local(
+                          new Date(
+                            +utc(s.arrival_time) + s.delay_minutes * 60000,
+                          ),
+                        ).slice(-5)}{" "}
+                        {s.delay_minutes > 0 &&
+                          "(+" + s.delay_minutes + " " + minute + ")"}
+                      </small>
+                    </span>
+                    <b>{s.price} ₸</b>
+                  </button>
+                ))}
+              </div>
+            )}
+            <label>
+              <input
+                type="checkbox"
+                checked={combined}
+                onChange={(e) => K(e.target.checked)}
+              />
+              {[types[0], types[2], types[1]].join(" + ")}
+            </label>
+            {combined && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={bag}
+                    onChange={(e) => B(e.target.checked)}
+                  />
+                  {t("Тяжёлый багаж", "Ауыр жүк", "Heavy luggage")}
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={slow}
+                    onChange={(e) => A(e.target.checked)}
+                  />
+                  {t(
+                    "Больше времени на переход",
+                    "Көбірек уақыт",
+                    "More walking time",
+                  )}
+                </label>
+              </>
+            )}
+          </div>
+        )}
+        <button
+          className="primary"
+          disabled={loading}
+          onClick={() => {
+            if (trip && option) open("route");
+            else V((v) => v + 1);
+          }}
+        >
+          {loading
+            ? t("Ищем…", "Іздеу…", "Searching…")
+            : t("Найти маршрут", "Бағытты табу", "Find route")}
+          <ArrowRight />
+        </button>
+        <div className="results" aria-live="polite">
+          {trip && option ? (
+            <>
+              <div className="row justify-between">
+                <h2>{t("Ваш маршрут", "Бағытыңыз", "Your route")}</h2>
+                <span className="muted">
+                  {mode ? t("Демо", "Демо", "Demo") : prefs[priority]}
+                </span>
+              </div>
+              <button className="result" onClick={() => open("route")}>
+                <div className="row justify-between">
+                  <strong>{format(duration)}</strong>
+                  <b>{trip.estimate_kzt} ₸</b>
+                </div>
+                <div className="badges">{segmentsView}</div>
+                <div className="row muted">
+                  <Clock3 />
+                  {first.slice(8, 10)}.{first.slice(5, 7)} · {first.slice(-5)} –{" "}
+                  {last.slice(-5)}
+                  <ChevronRight className="ml-auto" />
+                </div>
+              </button>
+              {!mode && (
+                <div
+                  className="slots"
+                  role="group"
+                  aria-label={t("Отправления", "Жөнелту", "Departures")}
+                >
+                  {result.options.map((o, i) => (
+                    <button
+                      key={i}
+                      aria-pressed={slot === i}
+                      onClick={() => D(i)}
+                    >
+                      {o.legs[0].times[0].slice(8, 10)}.
+                      {o.legs[0].times[0].slice(5, 7)} ·{" "}
+                      {o.legs[0].times[0].slice(-5)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p className="note">
+                {mode
+                  ? t(
+                      "Демо · схема пути",
+                      "Демо · бағыт сызбасы",
+                      "Demo · schematic path",
+                    )
+                  : t(
+                      "Время и тариф расчётные",
+                      "Уақыт пен тариф болжамды",
+                      "Estimated time and fare",
+                    )}
+              </p>
+            </>
+          ) : (
+            !loading && (
+              <div className="error" role="alert">
+                {error ||
+                  t(
+                    "Подходящих рейсов нет. Измените точки или пересадки.",
+                    "Рейс табылмады",
+                    "No matching departures. Change your options.",
+                  )}
+              </div>
+            )
+          )}
+        </div>
+      </aside>
+      <MapView {...{ geo, trip, mode, t, from, to }} />
+
+      {dialog &&
+        trip &&
+        option &&
+        createPortal(
+          <div className="stack">
+            <div className="badges">
+              {segmentsView}
+              <strong className="ml-auto">{format(duration)}</strong>
+            </div>
+            {!mode && (
+              <label>
+                {t(
+                  "Посадка · время Актобе",
+                  "Отырғызу · Ақтөбе уақыты",
+                  "Boarding · Aktobe time",
+                )}
+                <select value={slot} onChange={(e) => D(+e.target.value)}>
+                  {result.options.map((o, i) => (
+                    <option key={i} value={i}>
+                      {o.legs[0].times[0]} → {o.arrival.slice(-5)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {trip.approach_m > 0 && (
+              <>
+                <p>
+                  <Footprints /> {trip.approach_m} м
+                </p>
+                <details>
+                  <summary>
+                    {t(
+                      "Ближайшие остановки",
+                      "Жақын аялдамалар",
+                      "Nearby stops",
+                    )}
+                  </summary>
+                  {result.near.map((s) => (
+                    <p key={s.name}>
+                      {s.name} · {s.meters} м
+                    </p>
+                  ))}
+                </details>
+              </>
+            )}
+            {trip.legs.map((l, i) => (
+              <div key={i}>
+                {i > 0 && (
+                  <p className="walk">
+                    <Footprints />
+                    {t("Пересадка", "Ауысу", "Transfer")} · {l.stops[0]}{" "}
+                    {trip.walks?.[i - 1]?.meters > 0 &&
+                      " · " + trip.walks[i - 1].meters + " м"}
+                  </p>
+                )}
+                <div className="leg">
+                  <b>
+                    {labelFor(l)} · {l.estimate_kzt} ₸
+                  </b>
+                  <p>
+                    {option.legs[i].times[0].slice(-5)}　{translate(l.stops[0])}
+                  </p>
+                  {l.stops.length > 2 && (
+                    <details>
+                      <summary>
+                        {t(
+                          "Промежуточные остановки",
+                          "Аралық аялдамалар",
+                          "Intermediate stops",
+                        )}{" "}
+                        ({l.stops.length - 2})
+                      </summary>
+                      {l.stops.slice(1, -1).map((s, j) => (
+                        <p key={j}>
+                          {option.legs[i].times[j + 1].slice(-5)}　{s}
+                        </p>
+                      ))}
+                    </details>
+                  )}
+                  <p>
+                    {option.legs[i].times.at(-1).slice(-5)}　
+                    {translate(l.stops.at(-1))}
+                  </p>
+                </div>
+              </div>
+            ))}
+            {trip.exit_m > 0 && (
+              <p>
+                <Footprints /> {trip.exit_m} м
+              </p>
+            )}
+            <p className="note">
+              {t(
+                "Демобилет. Деньги не списываются. Не действует для проезда. Расписание и точки посадки примерные.",
+                "Демо билет. Ақша алынбайды. Жол жүруге жарамсыз. Кесте болжамды.",
+                "Demo pass only. No charge. Not valid for travel. Estimated times and stops.",
+              )}
+            </p>
+            <button
+              className="primary"
+              disabled={busy || (!!user && user.role !== "PASSENGER")}
+              onClick={book}
+            >
+              <Ticket />
+              {user
+                ? t("Оформить демобилет", "Демо билет алу", "Book demo pass")
+                : t("Войти для покупки", "Кіру", "Sign in to book")}{" "}
+              · {trip.estimate_kzt} ₸
+            </button>
+          </div>,
+          document.getElementById("details"),
+        )}
+    </>
+  );
+}

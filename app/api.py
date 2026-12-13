@@ -315,3 +315,19 @@ def city_arrivals(number: str, db: DB):
     if not route or number not in timetable.SERVICE:
         raise HTTPException(404, "Unknown bus.")
     return timetable.arrivals(route, datetime.utcnow())
+
+@app.get("/api/city/map")
+def city_map():
+    from app.services.city import PATHS, PLATFORMS
+    from app.services.walking_transfers import DEFAULT_AKTOBE_COORDS
+    return {"points": PLATFORMS, "roads": PATHS["roads"], "demo": DEFAULT_AKTOBE_COORDS}
+
+
+class AddressQuery(BaseModel):
+    q: str = Field(min_length=1, max_length=120)
+
+
+@app.post("/api/city/addresses")
+def city_addresses(body: AddressQuery):
+    from app.services.mobility import addresses
+    return addresses(body.q)

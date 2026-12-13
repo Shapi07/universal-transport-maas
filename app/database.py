@@ -150,7 +150,9 @@ def _execute_seed(session: Session) -> None:
         ("Demo taxi to Aktobe Airport", "TAXI", "Abulkhair Khan Avenue", "Aktobe Airport", 95, 115, 600),
     ]
     for name, mode, origin, destination, dep, arr, price in routes:
-        route = session.query(RouteSegment).filter_by(route_name=name).first()
+        route = session.query(RouteSegment).filter(
+            RouteSegment.route_name == name, RouteSegment.departure_time > datetime.utcnow()
+        ).order_by(RouteSegment.departure_time).first()
         if route is None:
             route = RouteSegment(route_name=name, transport_type=mode,
                 operator_name=f"Aktobe {'Rail' if mode == 'TRAIN' else mode.title()} Demo",

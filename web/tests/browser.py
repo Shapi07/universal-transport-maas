@@ -1,0 +1,95 @@
+"""Optional smoke test on a disposable local demo DB. Requires Playwright and Edge."""
+import os
+from uuid import uuid4
+
+from playwright.sync_api import sync_playwright
+
+
+def check(page):
+    page.goto('http://127.0.0.1:' + os.getenv("WEB_TEST_PORT", "3000"))
+    page.locator(".result").wait_for()
+
+    def click(label):
+        page.get_by_role("button", name=label, exact=True).click()
+
+    def pay(expected):
+        click("Найти маршрут")
+        page.locator("dialog .primary").click()
+        page.locator(".pass svg").nth(expected - 1).wait_for()
+        click("Закрыть")
+
+    click("Войти")
+    click("Зарегистрироваться")
+    page.locator("[name=name]").fill("Demo")
+    page.locator("[name=email]").fill(f"{uuid4()}@example.test")
+    page.locator("[name=password]").fill("A1!" + str(uuid4()))
+    click("Создать аккаунт")
+    page.locator("dialog").wait_for(state="hidden")
+    pay(1)
+    for count, mode in enumerate(["Такси", "Поезд"], 2):
+        click(mode)
+        page.locator(".result").filter(has_text=mode).wait_for()
+        pay(count)
+    page.locator(".demo input").first.check()
+    page.locator(".result .badges").filter(has_text="Такси").filter(has_text="Поезд").wait_for()
+    pay(4)
+    click("Мои билеты")
+    page.locator(".pass svg").nth(3).wait_for()
+    page.get_by_text("Отменить билет", exact=True).first.click()
+    page.get_by_role("button", name="Подтвердить отмену").first.click()
+    page.get_by_text("Отменён", exact=True).wait_for()
+    assert page.locator(".pass svg").count() == 3
+    click("Закрыть")
+    click("Расписание")
+    click("№ 46")
+    page.locator(".arrival").first.wait_for()
+    click("Закрыть")
+    click("Автобус")
+    page.set_viewport_size({"width": 375, "height": 812})
+    page.locator(".slots button").first.wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".lang select").select_option("1")
+    page.get_by_text("Қайда барамыз?").wait_for()
+    page.locator(".lang select").select_option("2")
+    page.get_by_text("Where to?").wait_for()
+
+
+if __name__ == "__main__":
+    import tempfile
+    import sys
+    from pathlib import Path
+    from fastapi.testclient import TestClient
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ["DATABASE_URL"] = "sqlite:///" + (Path(tmp) / "test.db").as_posix()
+        from app.api import app
+        from app.database import engine
+        from urllib.parse import urlsplit
+
+        with TestClient(app) as client, sync_playwright() as pw:
+            def proxy(route):
+                r = route.request
+                url = urlsplit(r.url)
+                response = client.request(
+                    r.method, url.path + ("?" + url.query if url.query else ""),
+                    headers={k: v for k, v in r.headers.items()
+                             if k in ("authorization", "content-type")},
+                    content=r.post_data_buffer,
+                )
+                route.fulfill(status=response.status_code, body=response.content,
+                              content_type="application/json")
+
+            browser = pw.chromium.launch(channel="msedge", headless=True)
+            page = browser.new_page()
+            page.set_default_timeout(8000)
+            page.route("**/api/**", proxy)
+            try:
+                check(page)
+            except Exception:
+                print(page.locator(".results").inner_text()[:250])
+                raise
+            finally:
+                browser.close()
+                engine.dispose()
+            print("Browser smoke passed")

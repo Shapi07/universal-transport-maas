@@ -146,3 +146,6 @@ Keep accepted decisions and pending work here; verify graph results in source.
   source links. City checkout uses local run timestamps and ordered indexes.
 - Test idempotency, overlapping seat loads, role checks, refunds by cutoff
   and QR revocation in tests/test_timetable.py. Preview must not create rows.
+
+## Sprint 2.6
+Next.js client lives in web/ and proxies /api to FastAPI. Keep the Streamlit fallback. City times are estimates and taxi/rail are simulations. Run web/tests/browser.py with Playwright Edge and WEB_TEST_PORT set to the running Next port. It uses TestClient with temporary SQLite to avoid exhausting the four taxi seats on repeated runs. Verified 54 pytest cases, two Node tests, Next production build and Edge smoke.
