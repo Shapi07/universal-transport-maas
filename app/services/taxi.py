@@ -51,6 +51,23 @@ def quote(body: Route):
                 fares={"economy": ceil(35 + km * 9) * 10, "comfort": ceil(50 + km * 12) * 10})
 
 
+def materialize(db, body, estimate, pickup, digest):
+    price = estimate['fares'][body.tariff]
+    segment = RouteSegment(transport_type="TAXI", route_name="Taxi · " + body.tariff.title(),
+                           operator_name="Aktobe Taxi Demo", origin=body.start.name,
+                           destination=body.end.name, departure_time=pickup,
+                           arrival_time=pickup + timedelta(minutes=estimate["minutes"]), price=price)
+    db.add(segment)
+    db.flush()
+    db.add(TaxiRide(segment_id=segment.id, digest=digest))
+    db.add(SegmentCapacity(segment_id=segment.id, seats=1))
+    operator = db.scalar(select(User).filter_by(email="operator@demo.lezdezhet.test", role="OPERATOR"))
+    if operator:
+        db.add(OperatorSegmentGrant(user_id=operator.id, segment_id=segment.id))
+    db.flush()
+    return segment.id
+
+
 def purchase(db, user_id, body):
     estimate = quote(body)
     price = estimate["fares"][body.tariff]
@@ -70,19 +87,8 @@ def purchase(db, user_id, body):
             db.commit()
             return item
         pickup = datetime.utcnow().replace(second=0, microsecond=0) + timedelta(minutes=5)
-        segment = RouteSegment(transport_type="TAXI", route_name="Taxi · " + body.tariff.title(),
-                               operator_name="Aktobe Taxi Demo", origin=body.start.name,
-                               destination=body.end.name, departure_time=pickup,
-                               arrival_time=pickup + timedelta(minutes=estimate["minutes"]), price=price)
-        db.add(segment)
-        db.flush()
-        db.add(TaxiRide(segment_id=segment.id, digest=digest))
-        db.add(SegmentCapacity(segment_id=segment.id, seats=1))
-        operator = db.scalar(select(User).filter_by(email="operator@demo.lezdezhet.test", role="OPERATOR"))
-        if operator:
-            db.add(OperatorSegmentGrant(user_id=operator.id, segment_id=segment.id))
-        db.flush()
-        return create_passenger_booking(db, user_id, [segment.id], checkout_id=key,
+        segment_id = materialize(db, body, estimate, pickup, digest)
+        return create_passenger_booking(db, user_id, [segment_id], checkout_id=key,
                                         expected_total=price, taxi=True)
     except Exception:
         db.rollback()

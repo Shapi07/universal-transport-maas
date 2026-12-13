@@ -63,3 +63,61 @@ def test_rail_checkout(client):
     assert board()[0]["classes"]["open"] == row["classes"]["open"]
     assert client.post(f"/api/bookings/{ticket['id']}/cancel", headers=headers).status_code == 200
     assert board()[0]["classes"] == row["classes"]
+
+
+def test_multimodal_pass(client, search_db):
+    from uuid import uuid4
+    from test_rest_foundation import login
+    from sqlalchemy.orm import Session
+    from app.models import RouteSegment
+    from datetime import datetime
+    passenger = login(client, "passenger")
+    operator = login(client, "operator")
+    train = client.get("/api/rail").json()[1]
+    query = dict(start="ЖК Сункар", number=train["number"], day=train["day"], coach="coupe")
+    def count():
+        with Session(search_db) as db:
+            return db.query(RouteSegment).count()
+    before = count()
+    result = client.post("/api/connections", json=query)
+    assert result.status_code == 200, result.text
+    options = result.json()
+    assert {o["kind"] for o in options} == {"bus", "taxi", "mixed"}
+    assert count() == before
+    costs = {o["kind"]: o["total"] for o in options}
+    assert costs["mixed"] < costs["taxi"]
+    assert options[0]["total"] == min(o["total"] for o in options)
+    for item in options:
+        assert item["total"] == sum(l["price"] for l in item["legs"])
+        for a, b in zip(item["legs"], item["legs"][1:]):
+            gap = datetime.fromisoformat(b["departure"]) - datetime.fromisoformat(a["arrival"])
+            assert gap.total_seconds() >= (30 if b["mode"] == "TRAIN" else 10)*60
+    for item in sorted(options, key=lambda o: -len(o["legs"])):
+        request = dict(query, choice=item["choice"], checkout_id=str(uuid4()), expected_total=item["total"])
+        def buy(**updates):
+            return client.post("/api/connections/bookings", headers=passenger, json={**request, **updates})
+        n = count()
+        assert buy(expected_total=1).status_code == 400
+        assert buy(choice="forged").status_code == 400
+        assert count() == n
+        result = buy()
+        assert result.status_code == 201, result.text
+        ticket = result.json()
+        assert buy().json()["id"] == ticket["id"]
+        assert len(ticket["legs"]) == len(item["legs"])
+        assert ticket["receipt"]["paid_cents"] == item["total"] * 100
+        def validate(leg):
+            return client.post(f"/api/segments/{leg['route_segment_id']}/validate",
+                               headers=operator, json={"payload": ticket["qr_code_payload"]}).json()["valid"]
+        assert all(validate(l) for l in ticket["legs"])
+        assert client.post(f"/api/bookings/{ticket['id']}/cancel", headers=passenger).status_code == 200
+        assert not any(validate(l) for l in ticket["legs"])
+        if item["kind"] == "bus":
+            from app.models import SegmentCapacity
+            with Session(search_db) as db:
+                db.get(SegmentCapacity, ticket["legs"][0]["route_segment_id"]).seats = 0
+                db.commit()
+            fresh = client.post("/api/connections", json=query).json()
+            fallback = next(o for o in fresh if o["kind"] == "bus")
+            assert fallback["choice"] != item["choice"]
+            assert buy(checkout_id=str(uuid4())).status_code == 400

@@ -232,6 +232,12 @@ class Booking(Base):
         return f"<Booking id={self.id} user_id={self.user_id} total=${self.total_price:.2f} status='{self.status}'>"
 
 
+class ConnectionReceipt(Base):
+    __tablename__ = "connection_receipts"
+    booking_id = Column(ForeignKey("bookings.id", ondelete="CASCADE"), primary_key=True)
+    digest = Column(String(64), nullable=False)
+
+
 class BookingSettlement(Base):
     """Simulated payment receipt associated with a confirmed booking."""
 

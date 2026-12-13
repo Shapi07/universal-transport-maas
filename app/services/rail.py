@@ -66,29 +66,34 @@ def board(db):
     return rows
 
 
-def purchase(db, user_id, body):
+def materialize(db, body):
     if body.number not in TRAINS or body.day not in days():
         raise ValueError("Choose an available demo train.")
     destination, clock, minutes, prices = TRAINS[body.number]
     start = utc_from_local(body.day, clock)
     name = title(body.number, body.coach)
+    segment = db.scalar(select(RouteSegment).filter_by(
+        operator_name=OPERATOR, route_name=name, departure_time=start))
+    if segment is None:
+        segment = RouteSegment(transport_type="TRAIN", operator_name=OPERATOR, route_name=name,
+                               origin="Aktobe Station", destination=destination, departure_time=start,
+                               arrival_time=start + timedelta(minutes=minutes), price=prices[body.coach])
+        db.add(segment)
+        db.flush()
+        db.add(SegmentCapacity(segment_id=segment.id, seats=COACHES[body.coach][1]))
+        operator = db.scalar(select(User).filter_by(email="operator@demo.lezdezhet.test", role="OPERATOR"))
+        if operator:
+            db.add(OperatorSegmentGrant(user_id=operator.id, segment_id=segment.id))
+        db.flush()
+    return segment.id
+
+
+def purchase(db, user_id, body):
     try:
         # Acquire the SQLite writer lock before checking for a shared departure.
         db.execute(update(User).where(User.id == user_id).values(id=User.id))
-        segment = db.scalar(select(RouteSegment).filter_by(
-            operator_name=OPERATOR, route_name=name, departure_time=start))
-        if segment is None:
-            segment = RouteSegment(transport_type="TRAIN", operator_name=OPERATOR, route_name=name,
-                                   origin="Aktobe Station", destination=destination, departure_time=start,
-                                   arrival_time=start + timedelta(minutes=minutes), price=prices[body.coach])
-            db.add(segment)
-            db.flush()
-            db.add(SegmentCapacity(segment_id=segment.id, seats=COACHES[body.coach][1]))
-            operator = db.scalar(select(User).filter_by(email="operator@demo.lezdezhet.test", role="OPERATOR"))
-            if operator:
-                db.add(OperatorSegmentGrant(user_id=operator.id, segment_id=segment.id))
-            db.flush()
-        return booking.create_passenger_booking(db, user_id, [segment.id],
+        segment_id = materialize(db, body)
+        return booking.create_passenger_booking(db, user_id, [segment_id],
             checkout_id=str(body.checkout_id), expected_total=body.expected_total)
     except Exception:
         db.rollback()

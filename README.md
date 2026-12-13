@@ -284,3 +284,9 @@ POST /api/taxi/bookings requires a passenger token, tariff, expected_total and u
 In the Next.js planner open Train → Intercity. GET /api/rail shows three simulated service days starting tomorrow in Aktobe time. Reference times come from [692Х to Atyrau](https://poezdato.net/raspisanie-poezda/692--aktobe--atyrau/) and [206Ц to Astana](https://poezdato.net/raspisanie-poezda/206--aktobe--nur-sultan/). These are illustrative snapshots. Actual running days and times vary. There is no live railway provider integration.
 
 POST /api/rail/bookings accepts number, day, coach (open or coupe), expected_total and checkout_id. Each coach class has separate synthetic capacity. The QR pass and cancellation follow the existing demo booking rules. The suburban and combined options retain their original demo segments.
+
+## Sprint 2.7.3 — a single pass to the train
+
+In Train → Intercity select a train and coach, then enable “Include station transfer”. Choose a city stop and taxi class. POST /api/connections plans backwards from the selected departure, allowing 30 minutes for boarding and at least 10 minutes between a bus and a taxi. Options cover direct buses to the station, direct taxis, and one feeder bus plus taxi. They are ordered by total simulated fare. Within a mode the planner favours later starts, preferring a mixed journey cheaper than the direct taxi when possible.
+
+POST /api/connections/bookings rechecks the choice and fare before committing all legs under one QR pass. Restart FastAPI to create connection_receipts. Timetables, taxi availability and fares remain demo estimates.

@@ -155,3 +155,6 @@ On-demand taxi estimates and checkout live in app/services/taxi.py. Keep private
 
 ## Sprint 2.7.2
 app/services/rail.py and web/app/RailBoard.jsx provide demo intercity departures for three future days. Reference times are snapshots, dates and fares are simulated. Preserve the suburban and combined trip paths. Verified 56 pytest cases, 2 Node tests, Next production build, Edge checkout of 206Ц coupe and live 375px layout.
+
+## Sprint 2.7.3
+connections.py plans city stop to intercity rail via bus, taxi or both. ConnectionReceipt binds retries to the original checkout. Booking validates station aliases only in combined checkout. Keep preview read-only and materialize all segments in one transaction. Verified 57 pytest cases, two Node tests, Next build and Edge mixed checkout. Demo only.

@@ -158,6 +158,9 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   const [combined, K] = useState(false),
     [bag, B] = useState(false),
     [slow, A] = useState(false);
+  const [access, setAccess] = useState(false);
+  const [stationStart, setStationStart] = useState(stops[0].name);
+  const [kind, setKind] = useState("");
   const [regional, setRegional] = useState(false);
   const [coach, setCoach] = useState("open");
   const [train, selectTrain] = useState(0);
@@ -204,6 +207,50 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         const rows = await get("rail");
         const row = rows[train],
           fare = row.classes[coach];
+        if (access) {
+          const request = {
+            day: row.day,
+            number: row.number,
+            coach,
+            start: stationStart,
+            tariff,
+          };
+          const links = await get("connections", request);
+          const link = links.find((l) => l.kind === kind) || links[0];
+          if (!link) return { rows, row, fare, links };
+          return {
+            rows,
+            row,
+            fare,
+            links,
+            link,
+            request: { ...request, choice: link.choice },
+            trip: {
+              estimate_kzt: link.total,
+              legs: link.legs.map((l, i) => ({
+                number: l.mode,
+                line: l.number,
+                stops: [l.start, l.end],
+                estimate_kzt: l.price,
+                gap: i
+                  ? (Date.parse(l.departure.replace(" ", "T") + "+05:00") -
+                      Date.parse(
+                        link.legs[i - 1].arrival.replace(" ", "T") + "+05:00",
+                      )) /
+                    60000
+                  : 0,
+              })),
+            },
+            options: [
+              {
+                legs: link.legs.map((l) => ({
+                  times: [l.departure, l.arrival],
+                })),
+                arrival: link.legs.at(-1).arrival,
+              },
+            ],
+          };
+        }
         return {
           rows,
           row,
@@ -350,6 +397,9 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     rail,
     train,
     coach,
+    access,
+    stationStart,
+    kind,
   ]);
   const trip = result?.mode === mode ? result.trip : null,
     option = trip && result.options[slot],
@@ -388,13 +438,15 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       if (token.current?.signature !== signature)
         token.current = { signature, id: crypto.randomUUID() };
       await api(
-        result.row
-          ? "rail/bookings"
-          : result.request
-            ? "taxi/bookings"
-            : mode
-              ? "bookings"
-              : "city/bookings",
+        result.link
+          ? "connections/bookings"
+          : result.row
+            ? "rail/bookings"
+            : result.request
+              ? "taxi/bookings"
+              : mode
+                ? "bookings"
+                : "city/bookings",
         {
           ...body,
           checkout_id: token.current.id,
@@ -408,7 +460,12 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   }
   const iconFor = (l) =>
     mode ? ["BUS", "TAXI", "TRAIN"].indexOf(l.number.toUpperCase()) : 0;
-  const labelFor = (l) => (mode ? types[iconFor(l)] : "№ " + l.number);
+  const labelFor = (l) =>
+    l.line && l.number === "BUS"
+      ? "№ " + l.line
+      : mode
+        ? types[iconFor(l)]
+        : "№ " + l.number;
   const segmentsView = trip?.legs.map((l, i) => {
     const Icon = icons[iconFor(l)];
     return (
@@ -579,10 +636,93 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                     </button>
                   ))}
                 </div>
-                <small>
-                  {shortDay(first)} {first.slice(-5)} → {shortDay(last)}{" "}
-                  {last.slice(-5)} · {format(duration)}
-                </small>
+                <button
+                  className="rail-access"
+                  aria-pressed={access}
+                  onClick={() => {
+                    setKind("");
+                    setAccess(!access);
+                  }}
+                >
+                  <Ticket size={19} />
+                  {t(
+                    "С дорогой до вокзала",
+                    "Вокзалға дейінгі жолмен",
+                    "Include station transfer",
+                  )}
+                </button>
+                {access && (
+                  <>
+                    <label>
+                      {t("Откуда", "Қайдан", "From")}
+                      <select
+                        value={stationStart}
+                        onChange={(e) => {
+                          setKind("");
+                          setStationStart(e.target.value);
+                        }}
+                      >
+                        {names
+                          .filter((n) => n !== "Железнодорожный вокзал")
+                          .map((n) => (
+                            <option key={n}>{n}</option>
+                          ))}
+                      </select>
+                    </label>
+                    <div className="rail-tabs">
+                      {Object.entries(fares).map(([key, value]) => (
+                        <button
+                          key={key}
+                          aria-pressed={tariff === key}
+                          onClick={() => choose(key)}
+                        >
+                          {types[1]} · {value}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="departures connections">
+                      {result.links?.map((l) => (
+                        <button
+                          key={l.kind}
+                          data-kind={l.kind}
+                          aria-pressed={result.link?.choice === l.choice}
+                          onClick={() => setKind(l.kind)}
+                        >
+                          <span>
+                            {l.legs
+                              .map((x) =>
+                                x.mode === "BUS"
+                                  ? "№ " + x.number
+                                  : x.mode === "TAXI"
+                                    ? types[1]
+                                    : types[2],
+                              )
+                              .join(" → ")}
+                            <small>
+                              {l.legs[0].departure.slice(-5)} ·{" "}
+                              {t("на вокзале", "вокзалда", "at station")}{" "}
+                              {l.legs.at(-2).arrival.slice(-5)}
+                            </small>
+                          </span>
+                          <b>{l.total} ₸</b>
+                        </button>
+                      ))}
+                    </div>
+                    <small>
+                      {t(
+                        "Цена за всю поездку · один QR-билет",
+                        "Толық жол ақысы · бір QR-билет",
+                        "Total fare · one QR pass",
+                      )}
+                    </small>
+                  </>
+                )}
+                {first && (
+                  <small>
+                    {shortDay(first)} {first.slice(-5)} → {shortDay(last)}{" "}
+                    {last.slice(-5)} · {format(duration)}
+                  </small>
+                )}
               </>
             )}
             {!combined && !taxi && !rail && (
@@ -613,14 +753,16 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 ))}
               </div>
             )}
-            <label>
-              <input
-                type="checkbox"
-                checked={combined}
-                onChange={(e) => K(e.target.checked)}
-              />
-              {[types[0], types[2], types[1]].join(" + ")}
-            </label>
+            {!(rail && access) && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={combined}
+                  onChange={(e) => K(e.target.checked)}
+                />
+                {[types[0], types[2], types[1]].join(" + ")}
+              </label>
+            )}
             {combined && (
               <>
                 <label>
@@ -840,13 +982,16 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                   <p className="walk">
                     <Footprints />
                     {t("Пересадка", "Ауысу", "Transfer")} · {l.stops[0]}{" "}
+                    {l.gap > 0 && " · " + l.gap + " " + minute}
                     {trip.walks?.[i - 1]?.meters > 0 &&
                       " · " + trip.walks[i - 1].meters + " м"}
                   </p>
                 )}
                 <div className="leg">
                   <b>
-                    {labelFor(l)} · {l.estimate_kzt} ₸
+                    {labelFor(l)}{" "}
+                    {result.link && l.number === "TAXI" && fares[tariff]} ·{" "}
+                    {l.estimate_kzt} ₸
                   </b>
                   <p>
                     {option.legs[i].times[0].slice(-5)}　{translate(l.stops[0])}

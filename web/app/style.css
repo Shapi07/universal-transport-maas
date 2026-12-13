@@ -1117,3 +1117,25 @@ summary,
     padding: 9px;
   }
 }
+
+.rail-access {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 14px;
+  gap: 8px;
+}
+.rail-access[aria-pressed="true"] {
+  background: #eaf1ff;
+  color: #1547a5;
+  border-color: #4275ca;
+}
+.connections button {
+  padding: 12px;
+  gap: 8px;
+}
+.connections button span {
+  font-weight: 700;
+}
+.connections button small {
+  font-weight: 500;
+}
