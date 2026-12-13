@@ -13,6 +13,7 @@ from app.config import settings
 from app.models import RouteSegment
 
 ROUTING_URL = "https://router.project-osrm.org/route/v1/foot"
+INTERCITY_BOARDING_MINUTES = 30
 MAX_REQUESTS_PER_SEARCH = 4
 WALKING_SPEED_METERS_PER_MIN = 75.0
 DETOUR_FACTOR = 1.3
@@ -142,6 +143,8 @@ class WalkingTransfers:
         origin = self._resolve_point(arrival.destination, arrival.route_name)
         destination = self._resolve_point(departure.origin, departure.route_name)
         floor = settings.default_connection_buffer_minutes
+        if departure.operator_name == "Aktobe Intercity Demo":
+            floor = max(floor, INTERCITY_BOARDING_MINUTES)
         if origin is None or destination is None or origin == destination:
             return WalkEstimate(math.ceil(floor * self._pace), "timetable estimate", 0 if origin == destination and origin is not None else None)
 

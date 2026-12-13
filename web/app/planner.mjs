@@ -54,3 +54,35 @@ export async function api(path, body, method, signal) {
     );
   return data;
 }
+
+export function changeKey(b) {
+  return JSON.stringify([
+    b.status,
+    ...b.legs.map((l) => [
+      l.route_segment_id,
+      l.scheduled_pickup_time,
+      l.arrival_time,
+      l.segment_status,
+      l.route_segment?.status,
+    ]),
+  ]);
+}
+
+export function tripProgress(b, now) {
+  if (b.status.toLowerCase() === "cancelled") return { phase: "cancelled" };
+  const missed = b.legs.findIndex(
+    (l) => l.segment_status === "missed_connection",
+  );
+  if (missed >= 0) return { phase: "help", index: missed };
+  const index = b.legs.findIndex((l) => +utc(l.arrival_time) > now);
+  if (index === -1) return { phase: "complete" };
+  const leg = b.legs[index],
+    start = +utc(leg.scheduled_pickup_time);
+  const riding = now >= start;
+  const until = riding ? +utc(leg.arrival_time) : start;
+  return {
+    index,
+    phase: riding ? "riding" : index ? "transfer" : "waiting",
+    minutes: Math.ceil((until - now) / 60000),
+  };
+}

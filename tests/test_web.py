@@ -121,3 +121,28 @@ def test_multimodal_pass(client, search_db):
             fallback = next(o for o in fresh if o["kind"] == "bus")
             assert fallback["choice"] != item["choice"]
             assert buy(checkout_id=str(uuid4())).status_code == 400
+
+
+def test_intercity_disruption_keeps_boarding_margin(client):
+    from uuid import uuid4
+    from datetime import datetime
+    from test_rest_foundation import login
+    passenger, operator = login(client, "passenger"), login(client, "operator")
+    train = client.get("/api/rail").json()[0]
+    query = dict(start="ЖК Сункар", number=train["number"], day=train["day"], coach="open")
+    plans = client.post("/api/connections", json=query).json()
+    plan = next(p for p in plans if p["kind"] == "mixed")
+    ticket = client.post("/api/connections/bookings", headers=passenger,
+                         json=dict(query, choice=plan["choice"], expected_total=plan["total"],
+                                   checkout_id=str(uuid4()))).json()
+    bus, cab, rail = ticket["legs"]
+    wait = datetime.fromisoformat(cab["scheduled_pickup_time"]) - datetime.fromisoformat(bus["arrival_time"])
+    delay = int(wait.total_seconds()/60) - 5
+    response = client.post(f"/api/segments/{bus['route_segment_id']}/disruption",
+                           headers=operator, json={"delay_minutes": delay})
+    assert response.status_code == 200
+    updated = client.get("/api/bookings", headers=passenger).json()[0]
+    assert updated["legs"][1]["segment_status"] == "rescheduled"
+    assert updated["legs"][2]["segment_status"] == "missed_connection"
+    assert updated["total_price"] == ticket["total_price"]
+    assert response.json()["impacted_details"][0]["requires_assistance"]

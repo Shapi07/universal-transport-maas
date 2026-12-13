@@ -158,3 +158,6 @@ app/services/rail.py and web/app/RailBoard.jsx provide demo intercity departures
 
 ## Sprint 2.7.3
 connections.py plans city stop to intercity rail via bus, taxi or both. ConnectionReceipt binds retries to the original checkout. Booking validates station aliases only in combined checkout. Keep preview read-only and materialize all segments in one transaction. Verified 57 pytest cases, two Node tests, Next build and Edge mixed checkout. Demo only.
+
+## Sprint 2.8
+TripUpdates.jsx polls bookings every 15 seconds while the passenger tab is visible. Progress is timetable-based. Disruption recovery enforces intercity boarding margin and same-day same-class replacement. Verified 58 pytest cases, three Node tests, Next production build and Edge with an operator delay, alert, taxi reassignment and cancellation.

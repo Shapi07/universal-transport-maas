@@ -1139,3 +1139,79 @@ summary,
 .connections button small {
   font-weight: 500;
 }
+
+.trip-alert {
+  margin: 12px auto 0;
+  padding: 10px 20px;
+  border-radius: 24px;
+  background: #fff0c2;
+  color: #663700;
+  gap: 10px;
+}
+.journey-state {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #eef2ff;
+  color: #243d89;
+}
+.journey-state p {
+  grid-column: 1/-1;
+  font-size: 13px;
+}
+.journey-state.help {
+  background: #fff0db;
+  color: #73320e;
+}
+.journey-state.cancelled,
+.journey-state.complete {
+  background: #f0f1f6;
+  color: #374151;
+}
+.trip-steps {
+  list-style: none;
+  padding: 0 0 0 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.trip-steps li {
+  position: relative;
+  padding: 0 0 16px 19px;
+  border-left: 2px solid #dce0ee;
+}
+.trip-steps li:last-child {
+  border-color: transparent;
+  padding-bottom: 0;
+}
+.trip-steps li:before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: -7px;
+  top: 4px;
+  background: #fff;
+  border: 3px solid #717c9b;
+  border-radius: 50%;
+}
+.trip-steps li[aria-current="step"]:before {
+  background: var(--purple);
+  border-color: var(--purple);
+  box-shadow: 0 0 0 4px #ebe5ff;
+}
+.trip-steps li.missed:before {
+  border-color: #a33114;
+  background: #ffdbc6;
+}
+.trip-steps strong {
+  display: block;
+  color: #933318;
+}
+.trip-steps del {
+  color: #6d5664;
+}
+.trip-steps p {
+  overflow-wrap: anywhere;
+}

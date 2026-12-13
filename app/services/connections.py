@@ -11,10 +11,11 @@ from app.models import (Booking, BookingSegment, BookingSettlement, CityRide, Co
                         RouteSegment, Trip, User)
 from app.services import booking, rail, taxi, timetable
 from app.services.city import PLATFORMS, network
+from app.services.walking_transfers import INTERCITY_BOARDING_MINUTES
 from app.timeutils import local_time, utc_from_local
 
 STATION = "Железнодорожный вокзал"
-BOARD = timedelta(minutes=30)
+BOARD = timedelta(minutes=INTERCITY_BOARDING_MINUTES)
 CHANGE = timedelta(minutes=10)
 
 

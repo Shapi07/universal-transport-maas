@@ -51,7 +51,21 @@ def check(page):
     page.locator(".demo input").first.check()
     page.locator(".result .badges").filter(has_text="Такси").filter(has_text="Поезд").wait_for()
     pay(4)
-    click("Мои билеты")
+    # Operator changes the published demo train while the passenger is on the planner.
+    from app.database import DEMO_PASSWORD
+    operator = client.post("/api/auth/login", json={
+        "email":"operator@demo.lezdezhet.test", "password":DEMO_PASSWORD
+    }).json()["token"]
+    train = next(s for s in client.get("/api/segments").json()
+                 if s["transport_type"].upper()=="TRAIN" and s["route_name"].startswith("Demo "))
+    changed = client.post(f"/api/segments/{train['id']}/disruption",
+                          headers={"Authorization":"Bearer "+operator},
+                          json={"delay_minutes":25})
+    assert changed.json()["rescheduled_taxis_count"] >= 1
+    page.locator(".trip-alert").click(timeout=23000)
+    page.locator(".trip-steps").get_by_text("Перенесено",exact=True).first.wait_for()
+    page.locator(".journey-state").filter(has_text="0 ₸").first.wait_for()
+    page.locator(".trip-steps del").first.wait_for()
     page.locator(".pass svg").nth(3).wait_for()
     page.get_by_text("Отменить билет", exact=True).first.click()
     page.get_by_role("button", name="Подтвердить отмену").first.click()

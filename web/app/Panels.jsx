@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Timeline, TripStatus } from "./TripUpdates";
+import { tripProgress } from "./planner.mjs";
 import { QRCodeSVG } from "qrcode.react";
 import { api, local, utc, departure } from "./planner.mjs";
 function useData(path) {
@@ -73,8 +75,37 @@ export function Board({ t }) {
     </div>
   );
 }
-export function Passes({ t, run, busy, user }) {
-  const [rows, refresh, status] = useData("bookings");
+export function Passes({ t, run, busy, user, trips }) {
+  const { rows, refresh, updated, offline } = trips;
+  const now = Date.now();
+  const status = (
+    <>
+      <div className="row justify-between">
+        <small>
+          {t(
+            "По расписанию · Актобе",
+            "Кесте бойынша · Ақтөбе",
+            "Schedule · Aktobe",
+          )}{" "}
+          {updated && local(new Date(updated)).slice(-5)}
+        </small>
+        <button className="secondary" onClick={refresh}>
+          {t("Обновить", "Жаңарту", "Refresh")}
+        </button>
+      </div>
+      {offline ? (
+        <p role="alert">
+          {t(
+            "Нет обновлений. Данные могут устареть.",
+            "Деректер ескірген болуы мүмкін.",
+            "Updates unavailable. Data may be stale.",
+          )}
+        </p>
+      ) : (
+        !rows && <p>…</p>
+      )}
+    </>
+  );
   return (
     <div className="stack">
       {status}
@@ -82,12 +113,17 @@ export function Passes({ t, run, busy, user }) {
         <p>{t("Билетов пока нет", "Билет жоқ", "No passes yet")}</p>
       )}
       {rows?.map((b) => {
+        const progress = tripProgress(b, now);
         const current =
           ["confirmed", "rescheduled"].includes(b.status.toLowerCase()) &&
-          utc(b.legs.at(-1).arrival_time) > new Date();
+          b.legs.some((l) => +utc(l.arrival_time) > now);
         const valid =
           current &&
-          !b.legs.some((l) => l.segment_status === "missed_connection");
+          b.legs.some(
+            (l) =>
+              !["missed_connection", "cancelled"].includes(l.segment_status) &&
+              +utc(l.arrival_time) > now,
+          );
         const paid = b.receipt;
         return (
           <article className="pass stack" key={b.id}>
@@ -95,34 +131,8 @@ export function Passes({ t, run, busy, user }) {
               <strong>{b.booking_reference}</strong>
               <b>{b.total_price} ₸</b>
             </div>
-            <p>
-              {b.status.toLowerCase() === "cancelled"
-                ? t("Отменён", "Бас тартылды", "Cancelled")
-                : !current
-                  ? t("Завершён", "Аяқталды", "Completed")
-                  : valid
-                    ? t("Активен", "Белсенді", "Active")
-                    : t("Нужна пересадка", "Ауысу қажет", "Missed connection")}
-            </p>
-            {b.status.toLowerCase() === "rescheduled" && (
-              <p role="status">
-                {t("Перенос без доплаты", "Қосымша төлемсіз", "No extra fee")} ·
-                0 ₸
-              </p>
-            )}
-            {b.legs.map((l) => (
-              <div key={l.segment_link_id}>
-                <b>{l.route_segment.route_name}</b>
-                <p>
-                  {l.route_segment.origin} → {l.route_segment.destination}
-                </p>
-                {l.scheduled_pickup_time !== l.route_segment.departure_time && (
-                  <del>{local(utc(l.route_segment.departure_time))} </del>
-                )}
-                {local(utc(l.scheduled_pickup_time))} –{" "}
-                {local(utc(l.arrival_time)).slice(-5)}
-              </div>
-            ))}
+            <TripStatus t={t} b={b} progress={progress} />
+            <Timeline t={t} b={b} progress={progress} />
             {paid?.refund_cents != null && (
               <p>
                 {t("Возврат", "Қайтарым", "Refund")} · {paid.refund_cents / 100}{" "}

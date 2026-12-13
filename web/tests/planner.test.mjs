@@ -25,3 +25,29 @@ test("Aktobe civil day and delays", () => {
     "2026-12-13T21:07:00.000Z",
   );
 });
+
+import { tripProgress, changeKey } from "../app/planner.mjs";
+test("trip progress follows corrected UTC times, breaks and terminal states", () => {
+  const legs = [
+    ["08:00", "08:20"],
+    ["08:30", "09:00"],
+  ].map(([a, b]) => ({
+    scheduled_pickup_time: "2026-12-13T" + a,
+    arrival_time: "2026-12-13T" + b,
+    segment_status: "confirmed",
+  }));
+  const trip = { status: "confirmed", legs };
+  const at = (time) =>
+    tripProgress(trip, Date.parse("2026-12-13T" + time + "Z"));
+  assert.equal(at("07:55").minutes, 5);
+  assert.equal(at("08:00").phase, "riding");
+  assert.equal(at("08:20").phase, "transfer");
+  assert.equal(at("08:25").index, 1);
+  assert.equal(at("09:00").phase, "complete");
+  const old = changeKey(trip);
+  legs[1].segment_status = "missed_connection";
+  assert.notEqual(changeKey(trip), old);
+  assert.equal(at("08:25").phase, "help");
+  trip.status = "cancelled";
+  assert.equal(at("08:25").phase, "cancelled");
+});

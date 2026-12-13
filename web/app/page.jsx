@@ -13,6 +13,7 @@ import {
   X,
   LogOut,
 } from "lucide-react";
+import { useTrips } from "./TripUpdates";
 import Planner from "./Planner.jsx";
 import { api } from "./planner.mjs";
 import { Board, Passes, Staff } from "./Panels";
@@ -25,6 +26,7 @@ export default function Home() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [reg, R] = useState(false);
+  const trips = useTrips(user, modal === "passes");
   const dialog = useRef(null);
   const t = (...s) => s[lang] || s[0];
   const resume = useRef("");
@@ -171,6 +173,20 @@ export default function Home() {
           </div>
         </div>
       </header>
+      <div role="status" aria-live="polite">
+        {user?.role === "PASSENGER" && !modal && !!trips.unread?.length && (
+          <button className="trip-alert" onClick={() => open("passes")}>
+            <Ticket size={18} />
+            {t(
+              "Изменения в поездках",
+              "Сапардағы өзгерістер",
+              "Trip updates",
+            )}{" "}
+            · {trips.unread.length}
+            <ArrowRight size={16} />
+          </button>
+        )}
+      </div>
       <main>
         <Planner {...props} dialog={modal === "route" ? dialog : null} />
       </main>
@@ -287,7 +303,7 @@ export default function Home() {
             </div>
           )}
           {modal === "board" && <Board {...props} />}
-          {modal === "passes" && user && <Passes {...props} />}
+          {modal === "passes" && user && <Passes {...props} trips={trips} />}
           {modal === "staff" && user && <Staff {...props} />}
           <div id="details" />
         </div>

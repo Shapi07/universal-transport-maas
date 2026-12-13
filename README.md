@@ -290,3 +290,7 @@ POST /api/rail/bookings accepts number, day, coach (open or coupe), expected_tot
 In Train → Intercity select a train and coach, then enable “Include station transfer”. Choose a city stop and taxi class. POST /api/connections plans backwards from the selected departure, allowing 30 minutes for boarding and at least 10 minutes between a bus and a taxi. Options cover direct buses to the station, direct taxis, and one feeder bus plus taxi. They are ordered by total simulated fare. Within a mode the planner favours later starts, preferring a mixed journey cheaper than the direct taxi when possible.
 
 POST /api/connections/bookings rechecks the choice and fare before committing all legs under one QR pass. Restart FastAPI to create connection_receipts. Timetables, taxi availability and fares remain demo estimates.
+
+## Sprint 2.8 — passenger updates
+
+With a passenger signed in, the visible Next.js tab checks bookings every 15 seconds and on return to the tab. Open My passes for a schedule-based countdown, transfer status and changed times. Refresh manually after a network error. These are in-app updates only, without GPS tracking or background push. For an intercity connection, recovery keeps the 30-minute boarding margin and does not automatically change travel day or coach class. If no replacement is available, contact the operator. QR validation remains per confirmed leg.
