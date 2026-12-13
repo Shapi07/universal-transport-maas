@@ -10,3 +10,4 @@ requests>=2.31.0
 pandas>=2.2.1
 pwdlib[argon2]>=0.2,<1
 httpx>=0.27,<1
+pydeck>=0.9.1,<1

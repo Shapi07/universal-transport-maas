@@ -319,6 +319,7 @@ def _city_search(db):
     end = st.selectbox(tr("To"), names, index=names.index("Аэропорт") if "Аэропорт" in names else 1,
                        key="city_to")
     limit = st.selectbox(tr("Maximum transfers"), [0, 1, 2], index=2, key="city_limit")
+    trip = None
     if start == end:
         st.warning(tr("Select different stops for departure and arrival."))
     else:
@@ -335,6 +336,8 @@ def _city_search(db):
             st.markdown(f"[{tr('Fare estimate source')}]({routes[0]['fare_source']})")
         else:
             st.info(tr("No routes match these stops and transfer options."))
+    from app.views.city_map import render_map
+    render_map(routes, trip)
     for route in routes:
         with st.expander(f"№ {route['number']} · {route['stops'][0]}"):
             st.write(" → ".join(route["stops"]))

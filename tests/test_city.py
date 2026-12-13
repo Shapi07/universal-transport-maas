@@ -31,3 +31,25 @@ def test_city_transfer_and_direction(client):
     assert direct["estimate_kzt"] == 80
     assert search("Актобе-2", "Аэропорт").status_code == 422
     assert search("Аэропорт", "Аэропорт").status_code == 422
+
+
+def test_osm_map_and_transfer(client):
+    from app.views.city_map import POINTS, map_data
+    from app.services.city import plan
+
+    routes = client.get("/api/city/routes").json()
+    assert POINTS.keys() <= {s for r in routes for s in r["stops"]}
+    for point in POINTS.values():
+        assert 50.22 < point["lat"] < 50.38 and 57.10 < point["lon"] < 57.26
+        assert point["osm"].startswith(("node/", "way/"))
+    for route in routes:
+        markers, links, missing = map_data([route])
+        assert links and markers
+        assert set(missing) == set(route["stops"]) - POINTS.keys()
+    trip = plan(routes, "ЖК Сункар", "Аэропорт", 1)
+    markers, links, missing = map_data(trip["legs"])
+    changes = [m for m in markers if m["transfer"]]
+    assert len(changes) == 1 and changes[0]["name"] == "Автовокзал Сапар"
+    assert changes[0]["numbers"] == ["46", "8"]
+    assert markers[-1]["name"] == "Аэропорт"
+    assert map_data([dict(number="8", stops=["Мечеть", "?", "Аэропорт"])])[1] == []

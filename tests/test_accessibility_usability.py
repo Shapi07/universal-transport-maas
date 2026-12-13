@@ -48,6 +48,11 @@ def test_wcag_and_stage1_usability_findings_in_passenger_ui(tmp_path, monkeypatc
     assert app.selectbox(key="city_from").value == "ЖК Сункар"
     assert app.selectbox(key="city_to").value == "Аэропорт"
     assert any("Автовокзал Сапар" in note.value for note in app.info)
+    assert app.selectbox(key="city_map").value == "trip"
+    assert app.get("deck_gl_json_chart")
+    app.selectbox(key="city_map").select("24").run()
+    assert not app.exception
+    assert app.selectbox(key="city_map").value == "24"
     app.selectbox(key="city_limit").select(0).run()
     assert not app.exception
     assert any("No routes match" in note.value for note in app.info)

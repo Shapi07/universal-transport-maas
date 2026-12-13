@@ -121,3 +121,9 @@ Keep accepted decisions and pending work here; verify graph results in source.
   proximity. Check 15 and 22 termini with the operator before publishing.
 - Test city planning through tests/test_city.py and the passenger AppTest.
   Verified timetables and stop IDs are still needed for timed connections.
+
+## Sprint 2.2 — 2026-12-13
+- app/views/city_map.py uses the local OSM snapshot for display only.
+  64 representative stops plus airport landmark, 41 unmapped. Do not infer
+  walking transfers or bus tracks from these points. Preserve ODbL attribution.
+- Capture translated selectbox labels at render time for language switching.

@@ -144,3 +144,21 @@ and АЗХС for 22 where other listings disagree. The 106 distinct names are
 transfer hubs by name only. Platforms and walking distances are unverified.
 80 KZT per boarding is an estimate. No scheduled departures, seat inventory
 or valid tickets are inferred from the patterns. Checkout remains in Demo trips.
+
+## Sprint 2.2 — bus map
+
+Under Aktobe buses, choose Your journey or a route number. Pan, zoom and
+hover over markers. Orange markers indicate changes on the selected journey.
+CARTO background tiles require internet and WebGL. The text itinerary,
+unmapped stop list and source links are available separately.
+
+[app/aktobe_osm.json](app/aktobe_osm.json) is a local reference dataset
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Extracted via OSM API 0.6 on 2026-12-13 within 57.10–57.26 E, 50.22–50.38 N.
+Each entry retains its OSM object and label. Matching includes local aliases.
+64 named hubs use one representative transit node, not a guaranteed boarding
+side. The airport uses a terminal outline vertex (way 150023603, node
+1629634090). Lines join consecutive mapped stops only, not road geometry.
+41 names lack a match. Review aliases and direction-specific platforms before
+using these coordinates for walking estimates.
