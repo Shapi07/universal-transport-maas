@@ -140,3 +140,9 @@ Keep accepted decisions and pending work here; verify graph results in source.
   Test browser permissions with synthetic coordinates in an isolated context.
 - Test ЖК Сункар → Пятак for different priorities, and Абилкайыр Хана 10 →
   101А for Cyrillic house suffixes. Costs, timings and walking are estimates.
+
+## Sprint 2.5 — 2026-12-13
+- Daily 24kz intervals are estimates. Preserve demo warnings and explicit
+  source links. City checkout uses local run timestamps and ordered indexes.
+- Test idempotency, overlapping seat loads, role checks, refunds by cutoff
+  and QR revocation in tests/test_timetable.py. Preview must not create rows.

@@ -87,3 +87,23 @@ def test_wcag_and_stage1_usability_findings_in_passenger_ui(tmp_path, monkeypatc
     assert "min-height: 44px; min-width: 44px;" in theme_css
 
     engine.dispose()
+
+
+def test_city_checkout_ui(tmp_path, monkeypatch):
+    engine = create_engine(f"sqlite:///{tmp_path / 'city.db'}")
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine, autoflush=False))
+    database.init_db()
+    app = AppTest.from_file(str(APP), default_timeout=30).run()
+    app.text_input[0].set_value("passenger@demo.lezdezhet.test")
+    app.text_input[1].set_value(DEMO_PASSWORD)
+    next(b for b in app.button if b.label == "Sign in").click().run()
+    assert not app.exception
+    assert len(app.selectbox(key="city_departure").options) == 3
+    next(b for b in app.button if b.label.startswith("Simulate payment and get QR")).click().run()
+    assert not app.exception
+    assert any("Your QR is in My passes" in el.value for el in app.success)
+    html = " ".join(el.value for el in app.get("html"))
+    assert "Single Journey Pass QR code" in html
+    assert "№ 46" in html and "№ 8" in html
+    assert not any(b.label.startswith("Simulate payment and get QR") for b in app.button)

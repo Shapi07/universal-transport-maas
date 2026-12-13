@@ -117,7 +117,7 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
 from app import schemas as dto
 from app.config import UserRole
 from app.models import User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
-from app.services import auth, booking, operations, disruption_engine
+from app.services import auth, booking, operations, disruption_engine, timetable
 
 security = HTTPBearer(auto_error=False)
 DB = Annotated[Session, Depends(get_db)]
@@ -293,3 +293,25 @@ def city_journey(query: CityJourney, db: DB):
     trip = ranked_plan(routes, {s["name"] for s in starts}, {s["name"] for s in ends},
                        query.max_transfers, query.priority, query.origin, query.destination)
     return dict(journey=trip, starts=starts, ends=ends, estimated=True)
+
+
+@app.post("/api/city/timetable")
+def city_timetable(body: timetable.Request, db: DB):
+    from app.services.city import network
+    return dict(options=timetable.preview(network(db), body, datetime.utcnow()),
+                rules=timetable.rules(), timezone="Asia/Aqtobe", estimated=True)
+
+
+@app.post("/api/city/bookings", response_model=dto.BookingView, status_code=201)
+def city_checkout(body: timetable.Purchase, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return booking_view(db, timetable.purchase(db, user.id, body))
+
+
+@app.get("/api/city/arrivals")
+def city_arrivals(number: str, db: DB):
+    from app.services.city import network
+    route = next((r for r in network(db) if r["number"] == number), None)
+    if not route or number not in timetable.SERVICE:
+        raise HTTPException(404, "Unknown bus.")
+    return timetable.arrivals(route, datetime.utcnow())

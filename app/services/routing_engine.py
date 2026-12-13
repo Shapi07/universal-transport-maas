@@ -7,21 +7,25 @@ Calculates connection buffer times, total fares, and interchange stations.
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional
-from sqlalchemy import func
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.timeutils import departure_at, arrival_at, local_time
-from app.models import RouteSegment
+from app.models import CityRide, RouteSegment
+
 from app.services.booking import create_passenger_booking as create_passenger_booking
 from app.services.booking import _seat_counts, _capacity
 from app.services.walking_transfers import WalkEstimate, WalkingTransfers
 
 
+DEMO_ONLY = ~RouteSegment.id.in_(select(CityRide.segment_id))
+
+
 def get_all_locations(db: Session) -> List[str]:
     """Returns sorted list of distinct origin and destination stops."""
-    origins = [r[0] for r in db.query(RouteSegment.origin).distinct().all()]
-    destinations = [r[0] for r in db.query(RouteSegment.destination).distinct().all()]
+    origins = [r[0] for r in db.query(RouteSegment.origin).filter(DEMO_ONLY).distinct().all()]
+    destinations = [r[0] for r in db.query(RouteSegment.destination).filter(DEMO_ONLY).distinct().all()]
     all_locs = sorted(list(set(origins + destinations)))
     return all_locs
 
@@ -52,6 +56,7 @@ def find_multimodal_routes(
         earliest_departure = datetime.utcnow()
 
     query = db.query(RouteSegment).filter(
+        DEMO_ONLY,
         func.lower(RouteSegment.status) != "cancelled",
         RouteSegment.arrival_time > RouteSegment.departure_time,
     )

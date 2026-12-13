@@ -224,6 +224,9 @@ def render_passenger_ui(db, current_user) -> None:
                     qr_column = None
                 with details:
                     st.markdown(f"### {booking.booking_reference}\n{tr(status.title())}")
+                    city_ticket = any(leg.route_segment.route_name.endswith("· DEMO") for leg in ordered)
+                    if city_ticket:
+                        st.warning(tr("Demo QR only. Not valid for travel or real payment."))
                     if receipt:
                         st.write(tr("Simulated payment: {amount}", amount=money(receipt.paid_cents / 100)))
                     if receipt and receipt.refund_cents is not None:
@@ -252,6 +255,8 @@ def render_passenger_ui(db, current_user) -> None:
                                 local_time(segment.arrival_time),
                                 segment.route_segment.destination,
                             )
+                            if city_ticket:
+                                step_text = segment.route_segment.route_name + " · " + step_text
                             seg_status_label = tr(segment.segment_status.replace("_", " ").title())
                             # F02: Show strikethrough old pickup time beside the new time when rescheduled/delayed
                             if segment.scheduled_pickup_time != segment.route_segment.departure_time:
@@ -293,13 +298,15 @@ def render_passenger_ui(db, current_user) -> None:
                 if status in ACTIVE and ordered and ordered[0].scheduled_pickup_time > datetime.utcnow():
                     with st.expander(tr("Cancel booking")):
                         # F05: Clear passenger copy instead of technical rollback wording
-                        st.caption(tr("Cancel trip and return full simulated fare"))
+                        st.caption(tr("Simulated refund · 100% at 24h or more, 50% at 2–24h, 0% under 2h." if city_ticket else "Cancel trip and return full simulated fare"))
                         if st.button(tr("Confirm cancellation"), key=f"cancel_{booking.id}"):
                             try:
                                 cents = cancel_booking(db, current_user.id, booking.id)
                             except ValueError as error:
                                 st.error(booking_error(error))
                             else:
+                                if st.session_state.get("city_receipt") == booking.booking_reference:
+                                    st.session_state.pop("city_order", None)
                                 st.session_state["refund_message"] = (
                                     tr("Booking cancelled. Simulated refund: {amount}.", amount=money(cents / 100))
                                 )
@@ -315,9 +322,13 @@ def _city_search(db):
         st.info(tr("Add at least two stops to the timetable to search for trips."))
         return
     from app.views.city_search import selection, timing
+    from app.views.timetable import board, schedule
+    board(db, routes)
     trip, searched = selection(db, names)
     if searched:
         if trip:
+            schedule(db, trip)
+            st.caption(tr("Route comparison before choosing a departure"))
             timing(trip)
             st.subheader(tr("Estimated fare per journey") + " ≈ " + money(trip["estimate_kzt"]))
             for i, leg in enumerate(trip["legs"]):

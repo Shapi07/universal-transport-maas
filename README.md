@@ -217,3 +217,31 @@ Estimates assume 18 km/h, 25 seconds per stop, 500 m where a road section is
 missing, 5 minutes waiting per boarding and 5 minutes per unknown transfer.
 Initial and final walking use 1.3 times straight-line distance at 75 m/min.
 Times do not reflect real departures, traffic or verified accessible paths.
+
+## Sprint 2.5 — estimated bus timetable and demo passes
+
+In Aktobe buses open All bus schedules and upcoming arrivals. Select a route
+for three upcoming estimates per stop. Search a journey, choose a boarding
+time, expand each leg for its stop times and confirm simulated payment.
+Open My passes for the QR. Only this demo's assigned operator can validate it.
+No tickets are issued by operators, no money moves and there is no GPS feed.
+
+24kz approximate daily windows and ranges (not verified operator GTFS):
+[8](https://www.24kz.ru/aktobe/route/319/),
+[15](https://www.24kz.ru/aktobe/route/304/),
+[22](https://www.24kz.ru/aktobe/route/331/),
+[24](https://www.24kz.ru/aktobe/route/309/),
+[46](https://www.24kz.ru/aktobe/route/332/).
+Termini differ especially on 15, 22 and 46. Apply only the approximate
+service window to the local ordered stop patterns. The model uses 15, 20 or
+30 minute headways, travel estimates from Sprint 2.4, and at least ten
+minutes to transfer. The latest origin departure is bounded by the published
+window. Stop times may extend beyond it. No holiday exceptions are known.
+The route ranking precedes schedule selection. Times use Asia/Aqtobe.
+
+GET /api/city/arrivals?number=8 and POST /api/city/timetable are read-only.
+POST /api/city/bookings requires passenger authentication and a checkout UUID.
+Startup creates city_rides. Trip and StopTime are populated lazily when booking.
+A city ride maps a trip and ordered position range to a standard route segment.
+The standard settlement, booking legs, QR checking, cancellation and refund
+policy apply. Seat loads count overlapping sections of a simulated departure.

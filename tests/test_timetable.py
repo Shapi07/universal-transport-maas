@@ -1,0 +1,80 @@
+from datetime import datetime, timedelta
+from uuid import uuid4
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.models import CityRide, StopTime, Trip
+from app.services.booking import _seat_counts
+from app.services.timetable import SERVICE, departures
+from app.timeutils import AKTOBE_TZ, local_time
+from test_rest_foundation import login
+from test_search_api import client, search_db
+
+
+def preview(client):
+    trip = client.post("/api/city/journey", json=dict(start="ЖК Сункар", end="Пятак",
+                       priority="cheapest")).json()["journey"]
+    rides = [dict(number=l["number"], start_index=l["start_index"],
+                  end_index=l["start_index"]+len(l["stops"])-1) for l in trip["legs"]]
+    response = client.post("/api/city/timetable", json=dict(rides=rides))
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["estimated"] and len(data["options"]) == 3
+    assert set(data["rules"]) == {"8", "15", "22", "24", "46"}
+    first = data["options"][0]
+    a, b = first["legs"]
+    assert len(a["times"]) == len(trip["legs"][0]["stops"])
+    assert datetime.fromisoformat(b["times"][0]) - datetime.fromisoformat(a["times"][-1]) >= timedelta(minutes=10)
+    assert a["times"][0] > local_time(datetime.utcnow())
+    return dict(rides=rides, departures=[leg["run"] for leg in first["legs"]],
+                expected_total=first["total"], checkout_id=str(uuid4()))
+
+
+def test_service_windows_and_positions(client):
+    today = datetime.now(AKTOBE_TZ).date()
+    for n in SERVICE:
+        board = client.get("/api/city/arrivals", params={"number": n}).json()
+        assert board["estimated"] and board["timezone"] == "Asia/Aqtobe"
+        for row in board["stops"]:
+            assert len(row["times"]) == 3 and row["times"] == sorted(set(row["times"]))
+        runs = departures(n, today)
+        assert local_time(runs[0], "%H:%M") == "06:30"
+        assert local_time(runs[-1], "%H:%M") == SERVICE[n][0]
+    assert client.post("/api/city/timetable", json={"rides":[dict(number="8", start_index=1, end_index=999)]}).status_code == 400
+
+
+def test_city_pass(client, search_db):
+    passenger, operator = login(client, "passenger"), login(client, "operator")
+    body = preview(client)
+    url = "/api/city/bookings"
+    assert client.post(url, headers=operator, json=body).status_code == 403
+    assert client.post(url, headers=passenger, json=dict(body, expected_total=1)).status_code == 400
+    with Session(search_db) as db:
+        assert not db.scalar(select(func.count()).select_from(Trip))
+    result = client.post(url, headers=passenger, json=body)
+    assert result.status_code == 201, result.text
+    ticket = result.json()
+    assert ticket["receipt"]["paid_cents"] == 16000
+    assert client.post(url, headers=passenger, json=body).json()["id"] == ticket["id"]
+    assert len(ticket["legs"]) == 2
+    qr = {"payload": ticket["qr_code_payload"]}
+    for leg in ticket["legs"]:
+        verify = f"/api/segments/{leg['route_segment']['id']}/validate"
+        assert client.post(verify, headers=operator, json=qr).json()["valid"]
+    with Session(search_db) as db:
+        assert db.scalar(select(func.count()).select_from(Trip)) == 2
+        assert db.scalar(select(func.count()).select_from(StopTime)) == 107
+    smaller = dict(body, rides=[dict(body["rides"][0], start_index=1)],
+                   departures=body["departures"][:1], expected_total=80, checkout_id=str(uuid4()))
+    assert client.post(url, headers=passenger, json=smaller).status_code == 201
+    with Session(search_db) as db:
+        counts = _seat_counts(db, set(db.scalars(select(CityRide.segment_id))))
+        assert sorted(counts.values()) == [1, 2, 2]
+    pickup = datetime.fromisoformat(ticket["legs"][0]["scheduled_pickup_time"]).replace(tzinfo=None)
+    hours = (pickup - datetime.utcnow()).total_seconds()/3600
+    refund = 16000 if hours >= 24 else 8000 if hours >= 2 else 0
+    assert client.post(f"/api/bookings/{ticket['id']}/cancel", headers=passenger).json()["refund_cents"] == refund
+    for leg in ticket["legs"]:
+        verify = f"/api/segments/{leg['route_segment_id']}/validate"
+        assert not client.post(verify, headers=operator, json=qr).json()["valid"]

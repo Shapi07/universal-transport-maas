@@ -9,7 +9,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import UserRole, settings
-from app.models import Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
+from app.models import CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
 from app.services.auth import session_user
 from app.services.audit import record
 from app.timeutils import departure_at
@@ -43,6 +43,19 @@ def _seat_counts(db: Session, ids: set[int]) -> dict[int, int]:
         .group_by(BookingSegment.route_segment_id)
     ):
         counts[route_id] = count
+    # Overlapping sections of the same bus share its seats.
+    for ride in db.scalars(select(CityRide).where(CityRide.segment_id.in_(ids))):
+        loads = [0] * ride.end_index
+        for a, b in db.execute(
+            select(CityRide.start_index, CityRide.end_index)
+            .join(BookingSegment, BookingSegment.route_segment_id == CityRide.segment_id)
+            .join(Booking, Booking.id == BookingSegment.booking_id)
+            .where(CityRide.trip_id == ride.trip_id, func.lower(Booking.status).in_(ACTIVE),
+                   BookingSegment.segment_status.notin_(["cancelled", "missed_connection"]))
+        ):
+            for i in range(max(a, ride.start_index), min(b, ride.end_index)):
+                loads[i] += 1
+        counts[ride.segment_id] = max(loads)
     return counts
 
 
@@ -58,7 +71,7 @@ def _cents(amount: float) -> int:
 def create_passenger_booking(
     db: Session, user_id: int, segment_ids: list[int], payment_method: str = "mock_credit_card",
     *, checkout_id: str | None = None, expected_total: float | None = None,
-    heavy_luggage: bool = False, reduced_mobility: bool = False,
+    heavy_luggage: bool = False, reduced_mobility: bool = False, city: bool = False,
 ) -> Booking:
     if not segment_ids or len(segment_ids) != len(set(segment_ids)):
         raise ValueError("Select existing, distinct segments to book.")
@@ -67,6 +80,8 @@ def create_passenger_booking(
     request_id = checkout_id or str(uuid4())
     try:
         segments = _lock_segments(db, segment_ids)
+        if not city and db.scalar(select(CityRide.segment_id).where(CityRide.segment_id.in_(segment_ids))):
+            raise ValueError("Use city checkout for scheduled buses.")
         receipt = db.scalar(select(BookingSettlement).where(BookingSettlement.checkout_id == request_id))
         if receipt:
             existing = db.get(Booking, receipt.booking_id)

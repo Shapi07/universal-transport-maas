@@ -252,3 +252,22 @@ MESSAGES.update({
     "Walk to {first} ≈ {a} m · From {last} ≈ {b} m": ("{first} аялдамасына дейін ≈ {a} м · {last} аялдамасынан ≈ {b} м", "До остановки «{first}» ≈ {a} м · От остановки «{last}» ≈ {b} м"),
     "Estimates only. Wait 5 min per bus, unknown transfers 5 min. No live timetable.": ("Болжам. Әр автобусты күтуге 5 мин, белгісіз ауысуға 5 мин. Нақты кесте жоқ.", "Расчёт без онлайн-расписания. На ожидание каждого автобуса и на переход неизвестной длины заложено по 5 минут."),
 })
+
+MESSAGES.update({
+    "Estimated departures · Aktobe time": ("Болжамды жөнелту · Ақтөбе уақыты", "Расчётные отправления · Время Актобе"),
+    "Demo timetable, not live tracking. Allow at least 10 minutes between buses.": ("Демо кесте. Автобустар арасында кемінде 10 минут қарастырылған.", "Деморасписание без GPS. На пересадку заложено минимум 10 минут."),
+    "No connecting departures found.": ("Үйлесімді рейстер табылмады.", "Нет подходящих отправлений с пересадкой."),
+    "Board first bus": ("Бірінші автобусқа отыру", "Посадка в первый автобус"),
+    "Estimated arrival at destination: {time}": ("Межелі жерге келу шамамен {time}", "Прибытие к месту назначения примерно в {time}"),
+    "Demo QR only. Not valid for travel or real payment.": ("Демо QR. Жол жүруге және нақты төлемге жарамсыз.", "Демо-QR. Не даёт права на проезд. Деньги не списываются."),
+    "Simulate payment and get QR · {fare}": ("Сынақ төлемі және QR алу · {fare}", "Имитировать оплату и получить QR · {fare}"),
+    "Booking unavailable. Refresh the schedule and check the fare.": ("Брондау қолжетімсіз. Кестені жаңартып, тарифті тексеріңіз.", "Бронь недоступна. Обновите расписание и проверьте тариф."),
+    "Refresh departures": ("Рейстерді жаңарту", "Обновить отправления"),
+    "All bus schedules and upcoming arrivals": ("Автобус кестесі және келесі рейстер", "Расписания автобусов и ближайшие прибытия"),
+    "Daily service estimates. Terminals may differ from the directory.": ("Күнделікті болжам. Соңғы аялдамалар анықтамалықтан өзгеше болуы мүмкін.", "Ежедневное расчётное расписание. Конечные могут отличаться от справочника."),
+    "Bus number": ("Автобус нөмірі", "Номер автобуса"),
+    "First {first} · Last {last} · Every {low}–{high} min · Model {interval} min": ("Алғашқы {first} · Соңғы {last} · Аралық {low}–{high} мин · Есепте {interval} мин", "Первый {first} · Последний {last} · Интервал {low}–{high} мин · В расчёте {interval} мин"),
+    "Next three estimated arrivals · Aktobe time": ("Келесі үш болжамды рейс · Ақтөбе уақыты", "Три ближайших расчётных прибытия · Время Актобе"),
+    "Route comparison before choosing a departure": ("Рейсті таңдау алдындағы бағалау", "Предварительная оценка для сравнения маршрутов"),
+    "Simulated refund · 100% at 24h or more, 50% at 2–24h, 0% under 2h.": ("Сынақ қайтарымы · 24 сағаттан бастап 100%, 2–24 сағат 50%, 2 сағаттан аз 0%.", "Демовозврат · от 24 ч — 100%, от 2 до 24 ч — 50%, менее 2 ч — 0%."),
+})

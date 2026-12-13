@@ -376,3 +376,13 @@ class StopTime(Base):
     position = Column(Integer, primary_key=True)
     stop_id = Column(ForeignKey("city_stops.id"), nullable=False)
     departure_time = Column(DateTime, nullable=False)
+
+
+class CityRide(Base):
+    __tablename__ = "city_rides"
+    __table_args__ = (UniqueConstraint("trip_id", "start_index", "end_index"),
+                      CheckConstraint("end_index > start_index AND start_index >= 0"))
+    segment_id = Column(ForeignKey("route_segments.id"), primary_key=True)
+    trip_id = Column(ForeignKey("city_trips.id"), nullable=False)
+    start_index = Column(Integer, nullable=False)
+    end_index = Column(Integer, nullable=False)
