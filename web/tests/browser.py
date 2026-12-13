@@ -73,6 +73,11 @@ def check(page):
     assert page.locator(".pass svg").count() == 3
     click("Закрыть")
     click("Расписание")
+    search=page.get_by_role("searchbox")
+    search.fill("51")
+    page.locator(".route-reference").wait_for()
+    assert not page.locator(".arrival").count()
+    search.fill("Сункар")
     click("№ 46")
     page.locator(".arrival").first.wait_for()
     click("Закрыть")

@@ -51,3 +51,14 @@ test("trip progress follows corrected UTC times, breaks and terminal states", ()
   trip.status = "cancelled";
   assert.equal(at("08:25").phase, "cancelled");
 });
+
+import { filterRoutes } from "../app/planner.mjs";
+test("route directory matches bus number or a stop without confusing 51 and 51а", () => {
+  const rows = [
+    { number: "51", stops: ["Фархад"] },
+    { number: "51а", stops: ["Анвар"] },
+  ];
+  assert.deepEqual(filterRoutes(rows, "№ 51"), [rows[0]]);
+  assert.deepEqual(filterRoutes(rows, "фарх"), [rows[0]]);
+  assert.deepEqual(filterRoutes(rows, ""), rows);
+});

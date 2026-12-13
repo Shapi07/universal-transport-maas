@@ -1215,3 +1215,23 @@ summary,
 .trip-steps p {
   overflow-wrap: anywhere;
 }
+
+.route-filter {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+.route-reference {
+  padding: 18px;
+  background: #f0f4ff;
+  color: #18305d;
+  border-radius: 16px;
+}
+.route-reference a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}

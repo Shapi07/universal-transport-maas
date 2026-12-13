@@ -86,3 +86,13 @@ export function tripProgress(b, now) {
     minutes: Math.ceil((until - now) / 60000),
   };
 }
+
+export function filterRoutes(routes, query) {
+  const q = query.trim().replace(/^№\s*/, "").toLowerCase();
+  if (!q) return routes;
+  return routes.filter((r) =>
+    /^\d/.test(q)
+      ? r.number.toLowerCase() === q
+      : r.stops.some((s) => s.toLowerCase().includes(q)),
+  );
+}

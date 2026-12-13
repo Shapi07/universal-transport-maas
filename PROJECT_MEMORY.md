@@ -161,3 +161,6 @@ connections.py plans city stop to intercity rail via bus, taxi or both. Connecti
 
 ## Sprint 2.8
 TripUpdates.jsx polls bookings every 15 seconds while the passenger tab is visible. Progress is timetable-based. Disruption recovery enforces intercity boarding margin and same-day same-class replacement. Verified 58 pytest cases, three Node tests, Next production build and Edge with an operator delay, alert, taxi reassignment and cancellation.
+
+## Sprint 2.9.1 in progress
+Next timetable reads city/routes and filters by number or stop. 51 is reference-only because Yandex lists Farhad to Regional Hospital while 24kz route 336 describes a loop. Verify before seeding. Four Node tests, Next build and focused Edge 375px search check passed.

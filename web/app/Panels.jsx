@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Timeline, TripStatus } from "./TripUpdates";
-import { tripProgress } from "./planner.mjs";
+import { filterRoutes, tripProgress } from "./planner.mjs";
 import { QRCodeSVG } from "qrcode.react";
 import { api, local, utc, departure } from "./planner.mjs";
 function useData(path) {
@@ -25,18 +25,90 @@ function useData(path) {
     err ? <p role="alert">{err}</p> : !rows ? <p>…</p> : null,
   ];
 }
+const reference51 = {
+  number: "51",
+  stops: ["Фархад", "Областная больница"],
+  source:
+    "https://yandex.kz/maps/ru/20273/aktobe/routes/bus_51/796d617073626d313a2f2f7472616e7369742f6c696e653f69643d32303436333636333439266c6c3d35372e31393435303925324335302e323837363930266e616d653d353126723d313530303026747970653d627573/",
+  reference: true,
+};
 export function Board({ t }) {
-  const [n, N] = useState("8");
-  const [data, refresh, status] = useData("city/arrivals?number=" + n);
+  const [routes, reload, status] = useData("city/routes");
+  const [query, setQuery] = useState("");
+  const [selected, select] = useState("");
+  const directory = routes || [];
+  const matches = filterRoutes(
+    directory.some((r) => r.number === "51")
+      ? directory
+      : [...directory, reference51],
+    query,
+  );
+  const current = matches.find((r) => r.number === selected) || matches[0];
+  const label = t(
+    "Номер автобуса или остановка",
+    "Автобус нөмірі немесе аялдама",
+    "Bus number or stop",
+  );
   return (
     <div className="stack">
+      <input
+        type="search"
+        className="route-filter"
+        aria-label={label}
+        placeholder={label}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      {status}
+      {!routes && (
+        <button onClick={reload}>{t("Обновить", "Жаңарту", "Refresh")}</button>
+      )}
       <div className="chips">
-        {["8", "15", "22", "24", "46"].map((x) => (
-          <button key={x} aria-pressed={x === n} onClick={() => N(x)}>
-            № {x}
+        {matches.map((r) => (
+          <button
+            key={r.number}
+            aria-pressed={current === r}
+            onClick={() => select(r.number)}
+          >
+            № {r.number}
           </button>
         ))}
       </div>
+      {current?.reference ? (
+        <section className="route-reference stack" aria-live="polite">
+          <b>№ 51 · Фархад → Областная больница</b>
+          <p>
+            {t(
+              "Справочно. Остановки и интервалы уточняются. Бронирование недоступно.",
+              "Анықтама. Аялдамалар мен аралықтар тексерілуде. Брондау қолжетімсіз.",
+              "Reference only. Stops and intervals are under review. Booking unavailable.",
+            )}
+          </p>
+          <a href={current.source} target="_blank" rel="noreferrer">
+            {t(
+              "Открыть в Яндекс Картах",
+              "Яндекс Карталарда ашу",
+              "Open in Yandex Maps",
+            )}{" "}
+            ↗
+          </a>
+        </section>
+      ) : current ? (
+        <Arrivals key={current.number} n={current.number} t={t} />
+      ) : (
+        routes && (
+          <p role="status">
+            {t("Маршруты не найдены", "Бағыттар табылмады", "No routes found")}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+function Arrivals({ n, t }) {
+  const [data, refresh, status] = useData("city/arrivals?number=" + n);
+  return (
+    <div className="stack">
       {status}
       {data && (
         <>
