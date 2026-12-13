@@ -157,6 +157,12 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   const [combined, K] = useState(false),
     [bag, B] = useState(false),
     [slow, A] = useState(false);
+  const taxi = mode === 1 && !combined;
+  const [tariff, choose] = useState("economy");
+  const fares = {
+    economy: t("Эконом", "Үнем", "Economy"),
+    comfort: t("Комфорт", "Жайлылық", "Comfort"),
+  };
   const token = useRef(null);
   const translate = (s) => (place[s] ? t(...place[s]) : s);
   const types = [
@@ -185,6 +191,30 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     R(null);
     D(0);
     async function search() {
+      if (taxi) {
+        const request = { start: from, end: to };
+        const q = await get("taxi/quote", request);
+        const price = q.fares[tariff];
+        return {
+          request: { ...request, tariff },
+          quote: q,
+          trip: {
+            legs: [
+              {
+                number: "TAXI",
+                stops: [from.name, to.name],
+                points: q.points,
+                estimate_kzt: price,
+              },
+            ],
+            estimate_kzt: price,
+            minutes: q.minutes,
+          },
+          options: [
+            { legs: [{ times: [q.pickup, q.arrival] }], arrival: q.arrival },
+          ],
+        };
+      }
       if (!mode) {
         if (from.name === to.name)
           throw Error(
@@ -269,7 +299,19 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         if (!ctrl.signal.aborted) W(false);
       });
     return () => ctrl.abort();
-  }, [mode, pick, from, to, priority, limit, revision, combined, bag, slow]);
+  }, [
+    mode,
+    pick,
+    from,
+    to,
+    priority,
+    limit,
+    revision,
+    combined,
+    bag,
+    slow,
+    tariff,
+  ]);
   const trip = result?.mode === mode ? result.trip : null,
     option = trip && result.options[slot],
     minute = t("мин", "мин", "min");
@@ -294,21 +336,26 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       return;
     }
     run(async () => {
-      const body = mode
-        ? {
-            segment_ids: result.journey.segment_ids,
-            heavy_luggage: bag,
-            reduced_mobility: slow,
-          }
-        : { ...requestFor(trip), departures: option.legs.map((l) => l.run) };
+      const body =
+        result.request ??
+        (mode
+          ? {
+              segment_ids: result.journey.segment_ids,
+              heavy_luggage: bag,
+              reduced_mobility: slow,
+            }
+          : { ...requestFor(trip), departures: option.legs.map((l) => l.run) });
       const signature = JSON.stringify([user.id, body]);
       if (token.current?.signature !== signature)
         token.current = { signature, id: crypto.randomUUID() };
-      await api(mode ? "bookings" : "city/bookings", {
-        ...body,
-        checkout_id: token.current.id,
-        expected_total: trip.estimate_kzt,
-      });
+      await api(
+        result.request ? "taxi/bookings" : mode ? "bookings" : "city/bookings",
+        {
+          ...body,
+          checkout_id: token.current.id,
+          expected_total: trip.estimate_kzt,
+        },
+      );
       token.current = null;
       open("passes");
     });
@@ -348,7 +395,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             </button>
           ))}
         </div>
-        {mode === 0 ? (
+        {(mode === 0 || taxi) && (
           <>
             <div className="points">
               <Point point={from} update={F} names={names} t={t} start />
@@ -364,42 +411,44 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 <ArrowDownUp />
               </button>
             </div>
-            <div className="row controls">
-              <label className="pref">
-                <SlidersHorizontal />
-                <select
-                  aria-label={t("Приоритет", "Басымдық", "Priority")}
-                  value={priority}
-                  onChange={(e) => Y(e.target.value)}
-                >
-                  {Object.entries(prefs).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <label className="pref">
-                <select
-                  aria-label={t("Пересадки", "Ауысу", "Transfers")}
-                  value={limit}
-                  onChange={(e) => L(+e.target.value)}
-                >
-                  {[
-                    t("Без пересадок", "Тікелей", "Direct"),
-                    t("До 1 пересадки", "1 ауысуға дейін", "Up to 1 change"),
-                    t("До 2 пересадок", "2 ауысуға дейін", "Up to 2 changes"),
-                  ].map((s, i) => (
-                    <option key={i} value={i}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-            </div>
           </>
+        )}
+        {mode === 0 ? (
+          <div className="row controls">
+            <label className="pref">
+              <SlidersHorizontal />
+              <select
+                aria-label={t("Приоритет", "Басымдық", "Priority")}
+                value={priority}
+                onChange={(e) => Y(e.target.value)}
+              >
+                {Object.entries(prefs).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
+            <label className="pref">
+              <select
+                aria-label={t("Пересадки", "Ауысу", "Transfers")}
+                value={limit}
+                onChange={(e) => L(+e.target.value)}
+              >
+                {[
+                  t("Без пересадок", "Тікелей", "Direct"),
+                  t("До 1 пересадки", "1 ауысуға дейін", "Up to 1 change"),
+                  t("До 2 пересадок", "2 ауысуға дейін", "Up to 2 changes"),
+                ].map((s, i) => (
+                  <option key={i} value={i}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
+          </div>
         ) : (
           <div className="stack demo">
             <p>
@@ -409,7 +458,34 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 "Demo departures only",
               )}
             </p>
-            {!combined && (
+            {taxi && result?.quote && (
+              <>
+                <div className="departures taxi-fares">
+                  {Object.entries(fares).map(([key, title]) => (
+                    <button
+                      key={key}
+                      aria-pressed={tariff === key}
+                      onClick={() => choose(key)}
+                    >
+                      <CarFront aria-hidden="true" />
+                      <span>{title}</span>
+                      <b>{result.quote.fares[key]} ₸</b>
+                    </button>
+                  ))}
+                </div>
+                <small>
+                  ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
+                  {t(
+                    "Подача через ~5 мин",
+                    "Көлік ~5 мин ішінде",
+                    "Pickup in ~5 min",
+                  )}{" "}
+                  · {result.quote.minutes} {minute}{" "}
+                  {t("в пути", "жолда", "drive")}
+                </small>
+              </>
+            )}
+            {!combined && !taxi && (
               <div className="departures">
                 {segments.map((s) => (
                   <button
@@ -553,7 +629,18 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
           )}
         </div>
       </aside>
-      <MapView {...{ geo, trip, mode, t, from, to }} />
+      <MapView
+        {...{ geo, trip, mode, t, from, to }}
+        onPickup={
+          taxi
+            ? (pos) =>
+                F({
+                  name: t("Точка подачи", "Алып кету орны", "Pickup pin"),
+                  pos,
+                })
+            : null
+        }
+      />
 
       {dialog &&
         trip &&
@@ -564,6 +651,12 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               {segmentsView}
               <strong className="ml-auto">{format(duration)}</strong>
             </div>
+            {result.quote && (
+              <b>
+                {fares[tariff]} · ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
+                {trip.estimate_kzt} ₸
+              </b>
+            )}
             {!mode && (
               <label>
                 {t(

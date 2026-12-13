@@ -149,3 +149,6 @@ Keep accepted decisions and pending work here; verify graph results in source.
 
 ## Sprint 2.6
 Next.js client lives in web/ and proxies /api to FastAPI. Keep the Streamlit fallback. City times are estimates and taxi/rail are simulations. Run web/tests/browser.py with Playwright Edge and WEB_TEST_PORT set to the running Next port. It uses TestClient with temporary SQLite to avoid exhausting the four taxi seats on repeated runs. Verified 54 pytest cases, two Node tests, Next production build and Edge smoke.
+
+## Sprint 2.7.1
+On-demand taxi estimates and checkout live in app/services/taxi.py. Keep private TaxiRide segments out of public search, generic checkout and disruption replacements. Combined trips use seeded departures. Verified 55 pytest, 2 Node tests, Next build, Edge smoke with map pickup and Comfort, 375px live layout. Synthetic pricing and schematic distance only.

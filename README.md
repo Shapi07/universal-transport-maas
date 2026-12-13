@@ -272,3 +272,9 @@ The API creates future demo departures on restart if the previous ones have elap
 Bookings use the existing user account. The browser stores its token in sessionStorage.
 The header opens timetables and tickets. Staff sign-in opens the corresponding workspace.
 Use a private local instance for demo accounts. Do not publish demo credentials or test bookings.
+
+## Sprint 2.7.1 — on-demand taxi demo
+
+Choose Taxi, then a stop, address, browser location or pickup pin. The dashed line is schematic. POST /api/taxi/quote estimates distance from local coordinates with a 1.3 detour factor, rounded up to 0.1 km. Allow five minutes for pickup and 30 km/h for travel. Economy is 350 + 90 KZT/km and Comfort is 500 + 120 KZT/km, rounded up to 10 KZT. These are synthetic rates without live traffic or driver dispatch.
+
+POST /api/taxi/bookings requires a passenger token, tariff, expected_total and unique checkout_id. Pickup is calculated again at checkout. The ticket keeps endpoint labels, not precise GPS coordinates. The combined itinerary still uses scheduled demo departures. Restart FastAPI to create the taxi_rides table.

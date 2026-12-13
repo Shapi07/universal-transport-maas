@@ -378,6 +378,12 @@ class StopTime(Base):
     departure_time = Column(DateTime, nullable=False)
 
 
+class TaxiRide(Base):
+    __tablename__ = "taxi_rides"
+    segment_id = Column(ForeignKey("route_segments.id"), primary_key=True)
+    digest = Column(String(64), nullable=False)
+
+
 class CityRide(Base):
     __tablename__ = "city_rides"
     __table_args__ = (UniqueConstraint("trip_id", "start_index", "end_index"),

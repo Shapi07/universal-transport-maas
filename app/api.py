@@ -117,7 +117,7 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
 from app import schemas as dto
 from app.config import UserRole
 from app.models import User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
-from app.services import auth, booking, operations, disruption_engine, timetable
+from app.services import taxi, auth, booking, operations, disruption_engine, timetable
 
 security = HTTPBearer(auto_error=False)
 DB = Annotated[Session, Depends(get_db)]
@@ -176,7 +176,7 @@ def booking_view(db, item):
 
 @app.get("/api/segments", response_model=list[dto.RouteView])
 def segments(db: DB):
-    return [route_view(db, item) for item in db.query(RouteSegment).order_by(RouteSegment.departure_time, RouteSegment.id)]
+    return [route_view(db, item) for item in db.query(RouteSegment).filter(~RouteSegment.id.in_(db.query(taxi.TaxiRide.segment_id))).order_by(RouteSegment.departure_time, RouteSegment.id)]
 
 @app.get("/api/bookings", response_model=list[dto.BookingView])
 def bookings(db: DB, identity: Identity):
@@ -331,3 +331,14 @@ class AddressQuery(BaseModel):
 def city_addresses(body: AddressQuery):
     from app.services.mobility import addresses
     return addresses(body.q)
+
+
+@app.post("/api/taxi/quote")
+def taxi_quote(body: taxi.Route):
+    return taxi.quote(body)
+
+
+@app.post("/api/taxi/bookings", response_model=dto.BookingView, status_code=201)
+def taxi_checkout(body: taxi.Purchase, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return booking_view(db, taxi.purchase(db, user.id, body))

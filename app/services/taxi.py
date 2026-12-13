@@ -1,0 +1,89 @@
+"""On-demand demo rides. Only an estimate, never a dispatch request."""
+from datetime import datetime, timedelta
+from hashlib import sha256
+from math import ceil
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+from sqlalchemy import select, update
+
+from app.models import (Booking, BookingSettlement, OperatorSegmentGrant,
+                        RouteSegment, SegmentCapacity, TaxiRide, User)
+from app.services.booking import create_passenger_booking
+from app.services.mobility import PLATFORMS, distance
+from app.timeutils import local_time
+
+
+class Point(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    pos: tuple[float, float] | None = None
+
+    def resolve(self):
+        pos = self.pos or next((p["pos"] for p in PLATFORMS.values() if p["name"] == self.name), None)
+        if not pos or not (56.85 <= pos[0] <= 57.5 and 50.05 <= pos[1] <= 50.5):
+            raise ValueError("Choose a mapped location in Aktobe.")
+        return pos
+
+
+class Route(BaseModel):
+    start: Point
+    end: Point
+
+
+class Purchase(Route):
+    tariff: Literal["economy", "comfort"]
+    checkout_id: UUID
+    expected_total: int = Field(gt=0)
+
+
+def quote(body: Route):
+    points = [body.start.resolve(), body.end.resolve()]
+    meters = distance(*points)
+    if meters < 100:
+        raise ValueError("Choose locations at least 100 m apart.")
+    # Synthetic city model: 30% detour, 30 km/h, 5 minutes for pickup.
+    km = ceil(meters * 1.3 / 100) / 10
+    minutes = ceil(km * 2)
+    pickup = datetime.utcnow().replace(second=0, microsecond=0) + timedelta(minutes=5)
+    return dict(points=points, km=km, minutes=minutes, pickup=local_time(pickup),
+                arrival=local_time(pickup + timedelta(minutes=minutes)),
+                fares={"economy": ceil(35 + km * 9) * 10, "comfort": ceil(50 + km * 12) * 10})
+
+
+def purchase(db, user_id, body):
+    estimate = quote(body)
+    price = estimate["fares"][body.tariff]
+    if price != body.expected_total:
+        raise ValueError("Fare changed. Refresh the estimate.")
+    key = str(body.checkout_id)
+    digest = sha256(body.model_dump_json().encode()).hexdigest()
+    try:
+        # Serialize retries before looking up the checkout in SQLite.
+        db.execute(update(User).where(User.id == user_id).values(id=User.id))
+        receipt = db.scalar(select(BookingSettlement).filter_by(checkout_id=key))
+        if receipt:
+            item = db.get(Booking, receipt.booking_id)
+            ride = db.get(TaxiRide, item.segment_ids[0])
+            if item.user_id != user_id or not ride or ride.digest != digest:
+                raise ValueError("Checkout reference already used.")
+            db.commit()
+            return item
+        pickup = datetime.utcnow().replace(second=0, microsecond=0) + timedelta(minutes=5)
+        segment = RouteSegment(transport_type="TAXI", route_name="Taxi · " + body.tariff.title(),
+                               operator_name="Aktobe Taxi Demo", origin=body.start.name,
+                               destination=body.end.name, departure_time=pickup,
+                               arrival_time=pickup + timedelta(minutes=estimate["minutes"]), price=price)
+        db.add(segment)
+        db.flush()
+        db.add(TaxiRide(segment_id=segment.id, digest=digest))
+        db.add(SegmentCapacity(segment_id=segment.id, seats=1))
+        operator = db.scalar(select(User).filter_by(email="operator@demo.lezdezhet.test", role="OPERATOR"))
+        if operator:
+            db.add(OperatorSegmentGrant(user_id=operator.id, segment_id=segment.id))
+        db.flush()
+        return create_passenger_booking(db, user_id, [segment.id], checkout_id=key,
+                                        expected_total=price, taxi=True)
+    except Exception:
+        db.rollback()
+        raise

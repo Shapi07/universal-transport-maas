@@ -979,3 +979,32 @@ summary,
     transform: translate(-50%, -145%);
   }
 }
+
+.taxi-fares {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.taxi-fares button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  font-weight: 700;
+}
+.taxi-fares button b {
+  grid-column: 1/-1;
+  font-size: 18px;
+}
+.taxi-fares svg {
+  color: #965000;
+}
+.pin-picker {
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 18px;
+  font-size: 13px;
+}
+.pin-picker[aria-pressed="true"] {
+  background: var(--purple);
+  color: white;
+}

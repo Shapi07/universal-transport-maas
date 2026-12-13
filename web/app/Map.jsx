@@ -33,7 +33,7 @@ function tag(text, kind, color) {
   e.style.setProperty("--pin", color);
   return L.divIcon({ className: "marker-wrap", html: e, iconSize: [0, 0] });
 }
-export default function Map({ geo, trip, mode, t, from, to, onLocate }) {
+export default function Map({ geo, trip, mode, t, from, to, onPickup }) {
   const node = useRef(),
     ref = useRef(),
     fit = useRef(() => {});
@@ -114,7 +114,9 @@ export default function Map({ geo, trip, mode, t, from, to, onLocate }) {
                   p = geo.points[key];
                 return p && p.name === name ? flip(p.pos) : null;
               })
-            : leg.stops.map((s) => geo.demo[s.toLowerCase()]);
+            : leg.points
+              ? leg.points.map(flip)
+              : leg.stops.map((s) => geo.demo[s.toLowerCase()]);
         let part = [];
         for (let j = 0; j < stops.length; j++) {
           const p = stops[j];
@@ -193,12 +195,48 @@ export default function Map({ geo, trip, mode, t, from, to, onLocate }) {
       m.removeLayer(g);
     };
   }, [geo, trip, mode, detail, from, to, t("ru", "kk", "en")]);
+  const [placing, setPlacing] = useState(false);
+  useEffect(() => {
+    if (!onPickup) {
+      setPlacing(false);
+      return;
+    }
+    if (!placing) return;
+    const m = ref.current;
+    function pick({ latlng }) {
+      onPickup([latlng.lng, latlng.lat]);
+      setPlacing(false);
+    }
+    m.on("click", pick);
+    return () => {
+      m.off("click", pick);
+    };
+  }, [placing, onPickup]);
   return (
     <section
       className={"mapbox " + (full ? "fullscreen" : "")}
       aria-label={t("Карта", "Карта", "Map")}
     >
-      <div className="map" ref={node} />
+      <div
+        className="map"
+        ref={node}
+        style={placing ? { cursor: "crosshair" } : undefined}
+      />
+      {onPickup && (
+        <button
+          className="float pin-picker"
+          aria-pressed={placing}
+          onClick={() => setPlacing(!placing)}
+        >
+          {placing
+            ? t("Нажмите на карту", "Картаны басыңыз", "Tap the map")
+            : t(
+                "Выбрать точку подачи",
+                "Алып кету орнын таңдау",
+                "Set pickup pin",
+              )}
+        </button>
+      )}
       <button
         className="layers float"
         aria-pressed={detail}

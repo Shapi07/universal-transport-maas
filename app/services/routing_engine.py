@@ -12,14 +12,14 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.timeutils import departure_at, arrival_at, local_time
-from app.models import CityRide, RouteSegment
+from app.models import TaxiRide, CityRide, RouteSegment
 
 from app.services.booking import create_passenger_booking as create_passenger_booking
 from app.services.booking import _seat_counts, _capacity
 from app.services.walking_transfers import WalkEstimate, WalkingTransfers
 
 
-DEMO_ONLY = ~RouteSegment.id.in_(select(CityRide.segment_id))
+DEMO_ONLY = ~RouteSegment.id.in_(select(TaxiRide.segment_id)) & ~RouteSegment.id.in_(select(CityRide.segment_id))
 
 
 def get_all_locations(db: Session) -> List[str]:

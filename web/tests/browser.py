@@ -29,6 +29,11 @@ def check(page):
     for count, mode in enumerate(["Такси", "Поезд"], 2):
         click(mode)
         page.locator(".result").filter(has_text=mode).wait_for()
+        if mode == "Такси":
+            click("Выбрать точку подачи")
+            page.locator(".map").click(position={"x": 160, "y": 200}, force=True)
+            page.locator(".taxi-fares button").last.click()
+            page.locator(".taxi-fares button[aria-pressed=true]").filter(has_text="Комфорт").wait_for()
         pay(count)
     page.locator(".demo input").first.check()
     page.locator(".result .badges").filter(has_text="Такси").filter(has_text="Поезд").wait_for()

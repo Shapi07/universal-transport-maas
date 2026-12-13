@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import func, select
 
-from app.models import Booking, BookingSegment, DisruptionLog, RouteSegment
+from app.models import TaxiRide, Booking, BookingSegment, DisruptionLog, RouteSegment
 from app.services.audit import record
 from app.services.booking import ACTIVE, _lock_segments, _seat_counts, _capacity
 from app.services.operations import require_segment_actor
@@ -14,6 +14,7 @@ from app.timeutils import departure_at, local_time
 def _replacement(db, booking, leg, ready, previous, walking):
     route = leg.route_segment
     candidates = list(db.scalars(select(RouteSegment).where(
+        ~RouteSegment.id.in_(select(TaxiRide.segment_id)),
         RouteSegment.origin == route.origin, RouteSegment.destination == route.destination,
         func.lower(RouteSegment.transport_type) == route.transport_type.lower(),
         func.lower(RouteSegment.status) != "cancelled",
