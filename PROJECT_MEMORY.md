@@ -134,3 +134,9 @@ Keep accepted decisions and pending work here; verify graph results in source.
   Арай unresolved. The homonym on bus 42 is outside the route 8 corridor.
 - Regression pair from ЖК Сункар via Сапар to Пятак (184 m) vs Аэропорт
   (coincident coordinates). Keep unknown transfer distance distinct from zero.
+
+## Sprint 2.4 — 2026-12-13
+- Use POST /api/city/journey for ranked plans. Keep GPS out of URLs and DB.
+  Test browser permissions with synthetic coordinates in an isolated context.
+- Test ЖК Сункар → Пятак for different priorities, and Абилкайыр Хана 10 →
+  101А for Cyrillic house suffixes. Costs, timings and walking are estimates.

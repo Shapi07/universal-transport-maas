@@ -189,3 +189,31 @@ Select Автовокзал Сапар under Map view to zoom to the walking est
   A null distance means unknown, zero means coincident reference points.
   Minutes are rounded up at 75 m/min. The planner still prioritizes
   transfer count and stop count. There is no timetable feasibility check.
+
+## Sprint 2.4 — location, addresses and journey preferences
+
+Install the updated requirements (Streamlit components v2). In Aktobe buses
+choose a stop, address or a one-time browser position for departure. Location
+requires HTTPS or localhost and an explicit click. The app sends coordinates
+to the planning backend in a POST body and does not write them to the DB.
+Switch back to Stop or sign out to clear the selection. No external geocoder.
+
+Try Абилкайыр Хана 10 → Абилкайыр Хана 101А. The local index contains
+21,545 street / house entries with OSM aliases where available. Building
+centres are approximate. Rebuild with
+`python scripts/build_addresses.py INPUT_DIRECTORY` from the same OSM
+extracts as Sprint 2.3. The address database is derived from
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+and distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+POST /api/city/journey accepts start/end stop names or origin/destination
+coordinates [longitude, latitude], max_transfers (0–2) and priority.
+Each coordinate selects up to five distinct mapped stops within 2 km.
+Fastest minimizes elapsed time, cheapest (UI default) minimizes boarding
+fares then time, comfortable minimizes boardings then walking minutes then time.
+The original GET /api/city/plan retains its existing stop-count ranking.
+
+Estimates assume 18 km/h, 25 seconds per stop, 500 m where a road section is
+missing, 5 minutes waiting per boarding and 5 minutes per unknown transfer.
+Initial and final walking use 1.3 times straight-line distance at 75 m/min.
+Times do not reflect real departures, traffic or verified accessible paths.

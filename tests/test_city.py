@@ -80,3 +80,40 @@ def test_directional_road_and_walk_data(client):
     assert transfer_walks(legs)[0]["meters"] == 0
     legs[1]["start_index"] = 999
     assert transfer_walks(legs)[0]["meters"] is None
+
+
+def test_priorities_and_timing(client):
+    def choose(priority):
+        response = client.post("/api/city/journey", json=dict(
+            start="ЖК Сункар", end="Пятак", priority=priority))
+        assert response.status_code == 200
+        trip = response.json()["journey"]
+        assert trip["minutes"] == sum(trip[k] for k in ("ride_minutes", "walk_minutes", "wait_minutes"))
+        assert trip["wait_minutes"] == 5*len(trip["legs"])
+        return trip
+
+    fast, cheap, easy = map(choose, ["fastest", "cheapest", "comfortable"])
+    assert fast["minutes"] < cheap["minutes"] < easy["minutes"]
+    assert cheap["estimate_kzt"] < fast["estimate_kzt"]
+    assert len(easy["legs"]) == len(cheap["legs"]) == 2
+    assert easy["walk_minutes"] < cheap["walk_minutes"]
+    assert client.post("/api/city/journey", json=dict(start="ЖК Сункар", end="Пятак",
+                       max_transfers=0)).json()["journey"] is None
+
+
+def test_addresses_and_nearby(client):
+    from app.services.mobility import addresses
+
+    a = addresses("Абилкайыр Хана 10")[0]["pos"]
+    assert a == addresses("Әбілқайыр Хан 10")[0]["pos"]
+    assert not addresses("missingstreet 111")
+    b = addresses("Әбілқайыр Хан 101А")[0]["pos"]
+    data = client.post("/api/city/journey", json=dict(origin=a, destination=b)).json()
+    for side in ("starts", "ends"):
+        distances = [x["meters"] for x in data[side]]
+        assert 0 < len(distances) <= 5
+        assert sorted(distances) == distances and max(distances) <= 2000
+    assert data["journey"]["approach_m"] and data["journey"]["exit_m"]
+    for origin in ([0, 0], [50.3, 57.1], [57.2]):
+        assert client.post("/api/city/journey", json=dict(origin=origin, end="Пятак")).status_code == 422
+    assert client.post("/api/city/journey", json=dict(origin=[57.34, 50.39], end="Пятак")).json()["starts"] == []

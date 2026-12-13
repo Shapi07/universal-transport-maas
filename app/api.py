@@ -261,3 +261,35 @@ def city_plan(db: DB, origin: str, destination: str, max_transfers: int = Query(
     if origin == destination or not {origin, destination} <= names:
         raise HTTPException(422, "Choose two different city stops.")
     return {"journey": plan(routes, origin, destination, max_transfers), "estimated": True}
+
+
+class CityJourney(BaseModel):
+    start: str | None = None
+    end: str | None = None
+    origin: tuple[float, float] | None = None
+    destination: tuple[float, float] | None = None
+    priority: Literal["fastest", "cheapest", "comfortable"] = "fastest"
+    max_transfers: int = Field(default=2, ge=0, le=2)
+
+
+@app.post("/api/city/journey")
+def city_journey(query: CityJourney, db: DB):
+    from app.services.city import network
+    from app.services.mobility import nearby, ranked_plan
+    routes = network(db)
+    names = {s for route in routes for s in route["stops"]}
+
+    def options(name, point):
+        if point is None and name in names:
+            return [dict(name=name)]
+        if name is None and point and 57.05 <= point[0] <= 57.35 and 50.18 <= point[1] <= 50.40:
+            return nearby(point, routes)
+        raise HTTPException(422, "Choose a stop or coordinates in Aktobe.")
+
+    starts = options(query.start, query.origin)
+    ends = options(query.end, query.destination)
+    if query.start == query.end and query.origin == query.destination:
+        raise HTTPException(422, "Choose different locations.")
+    trip = ranked_plan(routes, {s["name"] for s in starts}, {s["name"] for s in ends},
+                       query.max_transfers, query.priority, query.origin, query.destination)
+    return dict(journey=trip, starts=starts, ends=ends, estimated=True)

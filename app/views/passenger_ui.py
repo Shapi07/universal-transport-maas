@@ -314,18 +314,11 @@ def _city_search(db):
     if len(names) < 2:
         st.info(tr("Add at least two stops to the timetable to search for trips."))
         return
-    start = st.selectbox(tr("From"), names, index=names.index("ЖК Сункар") if "ЖК Сункар" in names else 0,
-                         key="city_from")
-    end = st.selectbox(tr("To"), names, index=names.index("Аэропорт") if "Аэропорт" in names else 1,
-                       key="city_to")
-    limit = st.selectbox(tr("Maximum transfers"), [0, 1, 2], index=2, key="city_limit")
-    trip = None
-    if start == end:
-        st.warning(tr("Select different stops for departure and arrival."))
-    else:
-        trip = db.request("GET", "/api/city/plan", params=dict(origin=start, destination=end,
-                                                               max_transfers=limit))["journey"]
+    from app.views.city_search import selection, timing
+    trip, searched = selection(db, names)
+    if searched:
         if trip:
+            timing(trip)
             st.subheader(tr("Estimated fare per journey") + " ≈ " + money(trip["estimate_kzt"]))
             for i, leg in enumerate(trip["legs"]):
                 stops = leg["stops"]
