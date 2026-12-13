@@ -45,6 +45,12 @@ def test_wcag_and_stage1_usability_findings_in_passenger_ui(tmp_path, monkeypatc
     app.text_input[1].set_value(DEMO_PASSWORD)
     next(b for b in app.button if b.label == "Sign in").click().run()
     assert not app.exception
+    assert app.selectbox(key="city_from").value == "ЖК Сункар"
+    assert app.selectbox(key="city_to").value == "Аэропорт"
+    assert any("Автовокзал Сапар" in note.value for note in app.info)
+    app.selectbox(key="city_limit").select(0).run()
+    assert not app.exception
+    assert any("No routes match" in note.value for note in app.info)
 
     # F04: Explicit KZ / RU / EN labels in header language selector
     lang_options = app.selectbox(key="language").options

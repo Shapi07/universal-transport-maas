@@ -334,3 +334,45 @@ class DisruptionLog(Base):
             f"<DisruptionLog id={self.id} segment_id={self.segment_id} "
             f"delay=+{self.delay_minutes}m affected={self.affected_bookings_count}>"
         )
+
+
+class Stop(Base):
+    __tablename__ = "city_stops"
+    id = Column(Integer, primary_key=True)
+    name = Column(String(120), unique=True, nullable=False)
+
+
+class Route(Base):
+    __tablename__ = "city_routes"
+    number = Column(String(12), primary_key=True)
+    source = Column(Text, nullable=False)
+    checked = Column(String(10), nullable=False)
+
+
+class RouteStop(Base):
+    __tablename__ = "city_route_stops"
+    number = Column(ForeignKey("city_routes.number"), primary_key=True)
+    position = Column(Integer, primary_key=True)
+    stop_id = Column(ForeignKey("city_stops.id"), nullable=False)
+
+
+class Fare(Base):
+    __tablename__ = "city_fares"
+    number = Column(ForeignKey("city_routes.number"), primary_key=True)
+    estimate_kzt = Column(Integer, nullable=False)
+    source = Column(Text, nullable=False)
+
+
+class Trip(Base):
+    __tablename__ = "city_trips"
+    id = Column(Integer, primary_key=True)
+    number = Column(ForeignKey("city_routes.number"), nullable=False)
+    source = Column(Text, nullable=False)
+
+
+class StopTime(Base):
+    __tablename__ = "city_stop_times"
+    trip_id = Column(ForeignKey("city_trips.id"), primary_key=True)
+    position = Column(Integer, primary_key=True)
+    stop_id = Column(ForeignKey("city_stops.id"), nullable=False)
+    departure_time = Column(DateTime, nullable=False)

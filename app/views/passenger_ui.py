@@ -184,7 +184,9 @@ def render_passenger_ui(db, current_user) -> None:
         f'<ul class="maas-network" aria-label="{escape(tr("Supported transport modes"), quote=True)}">{modes}</ul></header>'
     )
     st.caption("Asia/Aqtobe · UTC+5")
-    tabs = st.tabs([tr("Trip planner"), tr("My passes")])
+    tabs = st.tabs([tr("Demo trips"), tr("My passes"), tr("Aktobe buses")])
+    with tabs[2]:
+        _city_search(db)
     with tabs[0]:
         if reference := st.session_state.pop("just_booked_ref", None):
             st.success(tr("Trip booked. Your QR is in My passes. Reference: {reference}.", reference=reference))
@@ -302,3 +304,38 @@ def render_passenger_ui(db, current_user) -> None:
                                     tr("Booking cancelled. Simulated refund: {amount}.", amount=money(cents / 100))
                                 )
                                 st.rerun()
+
+
+def _city_search(db):
+    st.subheader(tr("Aktobe buses"))
+    st.caption(tr("Route diagrams only. Times, platforms and fares are not verified."))
+    routes = db.request("GET", "/api/city/routes")
+    names = sorted({name for route in routes for name in route["stops"]})
+    if len(names) < 2:
+        st.info(tr("Add at least two stops to the timetable to search for trips."))
+        return
+    start = st.selectbox(tr("From"), names, index=names.index("ЖК Сункар") if "ЖК Сункар" in names else 0,
+                         key="city_from")
+    end = st.selectbox(tr("To"), names, index=names.index("Аэропорт") if "Аэропорт" in names else 1,
+                       key="city_to")
+    limit = st.selectbox(tr("Maximum transfers"), [0, 1, 2], index=2, key="city_limit")
+    if start == end:
+        st.warning(tr("Select different stops for departure and arrival."))
+    else:
+        trip = db.request("GET", "/api/city/plan", params=dict(origin=start, destination=end,
+                                                               max_transfers=limit))["journey"]
+        if trip:
+            st.subheader(tr("Estimated fare per journey") + " ≈ " + money(trip["estimate_kzt"]))
+            for i, leg in enumerate(trip["legs"]):
+                stops = leg["stops"]
+                if i:
+                    st.info(tr("Change buses at {stop}", stop=stops[0]))
+                st.write(f"**№ {leg['number']} · {stops[0]} → {stops[-1]}** · ≈ {money(leg['estimate_kzt'])}")
+                st.write(" → ".join(stops))
+            st.markdown(f"[{tr('Fare estimate source')}]({routes[0]['fare_source']})")
+        else:
+            st.info(tr("No routes match these stops and transfer options."))
+    for route in routes:
+        with st.expander(f"№ {route['number']} · {route['stops'][0]}"):
+            st.write(" → ".join(route["stops"]))
+            st.markdown(f"[2GIS · {route['checked']}]({route['source']})")

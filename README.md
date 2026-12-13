@@ -127,3 +127,20 @@ search and UI workflows through the real ASGI REST boundary.
 The local seeded core REST latency check requires <200ms for search, bookings,
 checkout, audit, validation, disruption and cancellation; it excludes password
 hashing and external routing. It is not a 100-concurrent-user load test.
+
+## Sprint 2.1 — Aktobe city buses
+
+Sign in as a passenger and open **Aktobe buses**. Try ЖК Сункар → Аэропорт
+with one transfer (46 → Автовокзал Сапар → 8). Set the limit to zero to
+check the direct-only result.
+
+Startup imports missing route patterns from `app/aktobe.json`. GET
+`/api/city/routes` lists the sources and ordered stops for 8, 15, 22, 24 and 46.
+GET `/api/city/plan` accepts exact stop names as origin and destination and
+max_transfers (0–2). It minimizes transfers, then stop count, not travel time.
+
+This snapshot follows the linked 2GIS patterns, including Тлеу батыр for 15
+and АЗХС for 22 where other listings disagree. The 106 distinct names are
+transfer hubs by name only. Platforms and walking distances are unverified.
+80 KZT per boarding is an estimate. No scheduled departures, seat inventory
+or valid tickets are inferred from the patterns. Checkout remains in Demo trips.

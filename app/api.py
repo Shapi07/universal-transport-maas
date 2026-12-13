@@ -245,3 +245,19 @@ def audit(db: DB, identity: Identity):
              "target_type": log.target_type, "target_id": log.target_id,
              "details": log.details, "timestamp": log.timestamp}
             for log in db.query(AuditLog).order_by(AuditLog.timestamp.desc(), AuditLog.id.desc()).limit(200)]
+
+
+@app.get("/api/city/routes")
+def city_routes(db: DB):
+    from app.services.city import network
+    return network(db)
+
+
+@app.get("/api/city/plan")
+def city_plan(db: DB, origin: str, destination: str, max_transfers: int = Query(2, ge=0, le=2)):
+    from app.services.city import network, plan
+    routes = network(db)
+    names = {name for route in routes for name in route["stops"]}
+    if origin == destination or not {origin, destination} <= names:
+        raise HTTPException(422, "Choose two different city stops.")
+    return {"journey": plan(routes, origin, destination, max_transfers), "estimated": True}

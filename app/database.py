@@ -94,6 +94,8 @@ def init_db(bind_engine: Optional[Engine] = None) -> None:
     target_engine = bind_engine or engine
     Base.metadata.create_all(bind=target_engine)
     with Session(target_engine) as db:
+        from app.services.city import seed_city
+        seed_city(db)
         migrate_booking_segments(db)
         if os.getenv("LEZDEZHET_DEMO_SEED", "1") == "1":
             _execute_seed(db)

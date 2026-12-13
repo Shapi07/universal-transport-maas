@@ -114,3 +114,10 @@ Keep accepted decisions and pending work here; verify graph results in source.
   Manual NVDA, mobile/contrast WCAG acceptance and surveyed walking paths remain
   unverified; automated semantics checks do not certify accessibility.
 - Graphify snapshot is pre-M2 and stale; source code is authoritative.
+
+## Sprint 2.1 — 2026-12-13
+- Keep the 2GIS patterns in app/aktobe.json separate from demo RouteSegments.
+  262 ordered entries, 106 distinct names. Shared names do not prove platform
+  proximity. Check 15 and 22 termini with the operator before publishing.
+- Test city planning through tests/test_city.py and the passenger AppTest.
+  Verified timetables and stop IDs are still needed for timed connections.
