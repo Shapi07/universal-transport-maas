@@ -1,0 +1,2793 @@
+{
+  "8/0": {
+    "name": "Пятак",
+    "pos": [
+      57.1491755,
+      50.3253029
+    ],
+    "label": "Пятак",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/1": {
+    "name": "Улпан",
+    "pos": [
+      57.1523481,
+      50.3210339
+    ],
+    "label": "Улпан",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/2": {
+    "name": "Жилгородок",
+    "pos": [
+      57.148073,
+      50.3193931
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/3": {
+    "name": "ФОК",
+    "pos": [
+      57.1408272,
+      50.3171813
+    ],
+    "label": "ФОК",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": false,
+    "estimate": false
+  },
+  "8/4": {
+    "name": "Поликлиника №1",
+    "pos": [
+      57.1384375,
+      50.3152491
+    ],
+    "label": "Поликлиника 1",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/5": {
+    "name": "Стадион",
+    "pos": [
+      57.1407641,
+      50.3122206
+    ],
+    "label": "Стадион",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/6": {
+    "name": "Школа №16",
+    "pos": [
+      57.1451849,
+      50.3126657
+    ],
+    "label": "Школа 16",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/7": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473218,
+      50.3101277
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/8": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1499548,
+      50.3066295
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/9": {
+    "name": "Электрон",
+    "pos": [
+      57.1528183,
+      50.3028121
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/10": {
+    "name": "Нурдаулет",
+    "pos": [
+      57.1572838,
+      50.2971262
+    ],
+    "source": "https://www.openstreetmap.org/node/1498813800",
+    "label": "Нурдаулет"
+  },
+  "8/11": {
+    "name": "Центральный стадион",
+    "pos": [
+      57.1604453,
+      50.2922485
+    ],
+    "label": "Центральный стадион",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/12": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1659306,
+      50.2914191
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/13": {
+    "name": "5-й микрорайон",
+    "pos": [
+      57.1725219,
+      50.2934853
+    ],
+    "label": "5-й м-н",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/14": {
+    "name": "Гипермаркет Анвар",
+    "pos": [
+      57.1935885,
+      50.2990117
+    ],
+    "label": "Гипермаркет Анвар",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/15": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1976055,
+      50.296091
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/16": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1996585,
+      50.292396
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/17": {
+    "name": "Карасай Батыра",
+    "pos": [
+      57.2053334,
+      50.2882469
+    ],
+    "label": "Карасай Батыра",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/18": {
+    "name": "Байганина",
+    "pos": [
+      57.2119485,
+      50.2853243
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/19": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/20": {
+    "name": "Музыкальный колледж",
+    "pos": [
+      57.2255195,
+      50.2809765
+    ],
+    "label": "Музыкальная школа",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/21": {
+    "name": "Орталык базар",
+    "pos": [
+      57.232005,
+      50.2793878
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/22": {
+    "name": "Рамазан",
+    "pos": [
+      57.2316913,
+      50.2731034
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/23": {
+    "name": "Жазыкова",
+    "pos": [
+      57.2369559,
+      50.2708125
+    ],
+    "label": "Жазыкова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/24": {
+    "name": "Тажибаева",
+    "pos": [
+      57.2360927,
+      50.2689846
+    ],
+    "label": "Тажибаева",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/25": {
+    "name": "Школа №15",
+    "pos": [
+      57.2334405,
+      50.2660848
+    ],
+    "label": "Школа 15",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": false
+  },
+  "8/27": {
+    "name": "Эмби",
+    "pos": [
+      57.2351823,
+      50.2600017
+    ],
+    "label": "Эмби",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/28": {
+    "name": "Анвар",
+    "pos": [
+      57.2294999,
+      50.2591455
+    ],
+    "label": "Анвар (Авиагородок)",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/29": {
+    "name": "Авиагородок",
+    "pos": [
+      57.2248522,
+      50.2606135
+    ],
+    "label": "Авиагородок",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/30": {
+    "name": "Пятиэтажка",
+    "pos": [
+      57.2219642,
+      50.2587208
+    ],
+    "label": "Гулдер",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/31": {
+    "name": "Поликлиника №7",
+    "pos": [
+      57.2217982,
+      50.254577
+    ],
+    "label": "Поликлиника (Бакыт)",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/32": {
+    "name": "Аэропорт",
+    "pos": [
+      57.2111458,
+      50.2493066
+    ],
+    "label": "Аэропорт",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": false
+  },
+  "8/33": {
+    "name": "Поликлиника №7",
+    "pos": [
+      57.221989,
+      50.2545764
+    ],
+    "label": "Поликлиника (Бакыт)",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/34": {
+    "name": "Старый аэропорт",
+    "pos": [
+      57.2278802,
+      50.2563499
+    ],
+    "label": "Старый аэропорт",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": false,
+    "estimate": false
+  },
+  "8/35": {
+    "name": "Эмби",
+    "pos": [
+      57.235223,
+      50.2600444
+    ],
+    "label": "Эмби",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/37": {
+    "name": "Канава",
+    "pos": [
+      57.2335639,
+      50.266189
+    ],
+    "label": "Канава",
+    "source": "https://busti.me/aktobe/bus-9/",
+    "platform": false,
+    "estimate": false
+  },
+  "8/38": {
+    "name": "Тажибаева",
+    "pos": [
+      57.2359317,
+      50.2687415
+    ],
+    "label": "Тажибаева",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/39": {
+    "name": "Жазыкова",
+    "pos": [
+      57.2369163,
+      50.27086
+    ],
+    "label": "Жазыкова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/40": {
+    "name": "Рамазан",
+    "pos": [
+      57.2327753,
+      50.2725023
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/41": {
+    "name": "Кыдыр Ата",
+    "pos": [
+      57.2272457,
+      50.2736077
+    ],
+    "source": "https://www.openstreetmap.org/node/4098743012",
+    "label": "Кыдыр Ата"
+  },
+  "8/42": {
+    "name": "Орталык базар",
+    "pos": [
+      57.2259115,
+      50.2803018
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/43": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/44": {
+    "name": "Планетарий",
+    "pos": [
+      57.2209775,
+      50.2876937
+    ],
+    "label": "Планетарий",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/45": {
+    "name": "Кулымбетова",
+    "pos": [
+      57.2124605,
+      50.2886061
+    ],
+    "label": "Кулымбетова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/46": {
+    "name": "Акимжанова",
+    "pos": [
+      57.2056447,
+      50.2893388
+    ],
+    "label": "Акимжанова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/47": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/48": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1975643,
+      50.296661
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/49": {
+    "name": "Гипермаркет Анвар",
+    "pos": [
+      57.1915431,
+      50.2986293
+    ],
+    "label": "Гипермаркет Анвар",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/50": {
+    "name": "5-й микрорайон",
+    "pos": [
+      57.1712645,
+      50.2932289
+    ],
+    "label": "5-й м-н",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/51": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1653451,
+      50.2913773
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/52": {
+    "name": "Центральный стадион",
+    "pos": [
+      57.1606122,
+      50.2925562
+    ],
+    "label": "Центральный стадион",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/53": {
+    "name": "Нурдаулет",
+    "pos": [
+      57.1572838,
+      50.2971262
+    ],
+    "source": "https://www.openstreetmap.org/node/1498813800",
+    "label": "Нурдаулет"
+  },
+  "8/54": {
+    "name": "Электрон",
+    "pos": [
+      57.1524034,
+      50.3035146
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/55": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1502193,
+      50.3064128
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/56": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473336,
+      50.3102533
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": false,
+    "estimate": true
+  },
+  "8/57": {
+    "name": "Школа №16",
+    "pos": [
+      57.1453103,
+      50.3125863
+    ],
+    "label": "Школа 16",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/58": {
+    "name": "Площадь",
+    "pos": [
+      57.1437801,
+      50.3173633
+    ],
+    "label": "Площадь",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/59": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1479808,
+      50.318759
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/60": {
+    "name": "Улпан",
+    "pos": [
+      57.1523337,
+      50.3211278
+    ],
+    "label": "Улпан",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "8/61": {
+    "name": "Пятак",
+    "pos": [
+      57.1491755,
+      50.3253029
+    ],
+    "label": "Пятак",
+    "source": "https://busti.me/aktobe/bus-8/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/0": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473218,
+      50.3101277
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": false,
+    "estimate": true
+  },
+  "15/1": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1499548,
+      50.3066295
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/2": {
+    "name": "Электрон",
+    "pos": [
+      57.1528183,
+      50.3028121
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/3": {
+    "name": "Нурдаулет",
+    "pos": [
+      57.1572838,
+      50.2971262
+    ],
+    "source": "https://www.openstreetmap.org/node/1498813800",
+    "label": "Нурдаулет"
+  },
+  "15/4": {
+    "name": "Центральный стадион",
+    "pos": [
+      57.1604453,
+      50.2922485
+    ],
+    "label": "Центральный стадион",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/5": {
+    "name": "Казпочта",
+    "pos": [
+      57.1657675,
+      50.2892983
+    ],
+    "source": "https://www.openstreetmap.org/node/3302896833",
+    "label": "Казпочта"
+  },
+  "15/6": {
+    "name": "Сазды",
+    "pos": [
+      57.1761317,
+      50.2871133
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/7": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1836738,
+      50.2851428
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/8": {
+    "name": "Мечеть",
+    "pos": [
+      57.188675,
+      50.2835236
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/9": {
+    "name": "12-й микрорайон",
+    "pos": [
+      57.1958573,
+      50.2798015
+    ],
+    "label": "12-й м-н",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/10": {
+    "name": "Мясоедова",
+    "pos": [
+      57.2009917,
+      50.2764704
+    ],
+    "label": "Мясоедова",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/11": {
+    "name": "Бактыбай Батыра",
+    "pos": [
+      57.2039533,
+      50.2742872
+    ],
+    "label": "Бактыбай Батыра",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/12": {
+    "name": "ЖД больница",
+    "pos": [
+      57.2097746,
+      50.2699703
+    ],
+    "label": "Ж/д больница",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/13": {
+    "name": "М. Арынова",
+    "pos": [
+      57.2138604,
+      50.2668854
+    ],
+    "label": "М. Арынова",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/14": {
+    "name": "Тарлан",
+    "pos": [
+      57.2217929,
+      50.2700581
+    ],
+    "label": "Дуние",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": false,
+    "estimate": true
+  },
+  "15/15": {
+    "name": "Ташкентская",
+    "pos": [
+      57.2308907,
+      50.2704317
+    ],
+    "source": "https://www.openstreetmap.org/node/13359151039",
+    "label": "Ташкент көшесі"
+  },
+  "15/16": {
+    "name": "Рамазан",
+    "pos": [
+      57.2314885,
+      50.2738011
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": false,
+    "estimate": true
+  },
+  "15/17": {
+    "name": "Кыдыр Ата",
+    "pos": [
+      57.2272457,
+      50.2736077
+    ],
+    "source": "https://www.openstreetmap.org/node/4098743012",
+    "label": "Кыдыр Ата"
+  },
+  "15/18": {
+    "name": "Орталык базар",
+    "pos": [
+      57.2259115,
+      50.2803018
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/19": {
+    "name": "Казахстан",
+    "pos": [
+      57.2256846,
+      50.2841054
+    ],
+    "label": "Казахстан",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/20": {
+    "name": "Байганина",
+    "pos": [
+      57.2144451,
+      50.2852705
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/21": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": false,
+    "estimate": false
+  },
+  "15/22": {
+    "name": "Герцен",
+    "pos": [
+      57.2237354,
+      50.276057
+    ],
+    "label": "Герцен",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/23": {
+    "name": "Кыдыр Ата",
+    "pos": [
+      57.2272457,
+      50.2736077
+    ],
+    "source": "https://www.openstreetmap.org/node/4098743012",
+    "label": "Кыдыр Ата"
+  },
+  "15/24": {
+    "name": "Рамазан",
+    "pos": [
+      57.2316913,
+      50.2731034
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": false,
+    "estimate": true
+  },
+  "15/25": {
+    "name": "Тарлан",
+    "pos": [
+      57.2211081,
+      50.2697476
+    ],
+    "label": "Дуние",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": false,
+    "estimate": true
+  },
+  "15/26": {
+    "name": "ЖД больница",
+    "pos": [
+      57.2146408,
+      50.2718302
+    ],
+    "label": "Ж/д больница",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/27": {
+    "name": "Бактыбай Батыра",
+    "pos": [
+      57.2093293,
+      50.2758934
+    ],
+    "label": "Бактыбай Батыра",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/28": {
+    "name": "З. Космодемьянской",
+    "pos": [
+      57.1999988,
+      50.2785121
+    ],
+    "label": "З. Космодемьянской",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/29": {
+    "name": "11-й микрорайон",
+    "pos": [
+      57.1953292,
+      50.280348
+    ],
+    "label": "11-й м-н",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/30": {
+    "name": "Мечеть",
+    "pos": [
+      57.1887535,
+      50.283732
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/31": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1834749,
+      50.2854368
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/32": {
+    "name": "Сазды",
+    "pos": [
+      57.1768765,
+      50.2871734
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/33": {
+    "name": "Казпочта",
+    "pos": [
+      57.1657675,
+      50.2892983
+    ],
+    "source": "https://www.openstreetmap.org/node/3302896833",
+    "label": "Казпочта"
+  },
+  "15/34": {
+    "name": "Центральный стадион",
+    "pos": [
+      57.1606122,
+      50.2925562
+    ],
+    "label": "Центральный стадион",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/35": {
+    "name": "Нурдаулет",
+    "pos": [
+      57.1572838,
+      50.2971262
+    ],
+    "source": "https://www.openstreetmap.org/node/1498813800",
+    "label": "Нурдаулет"
+  },
+  "15/36": {
+    "name": "Электрон",
+    "pos": [
+      57.1524034,
+      50.3035146
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/37": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1502193,
+      50.3064128
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": true,
+    "estimate": false
+  },
+  "15/38": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473336,
+      50.3102533
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-15/",
+    "platform": false,
+    "estimate": true
+  },
+  "22/0": {
+    "name": "АЗХС",
+    "pos": [
+      57.1248376,
+      50.335375
+    ],
+    "label": "Актюбинский завод хромовых соединений",
+    "source": "https://www.openstreetmap.org/node/8158379317",
+    "estimate": true
+  },
+  "22/1": {
+    "name": "Автоцентр Азия",
+    "pos": [
+      57.1265727,
+      50.328492
+    ],
+    "label": "Автоцентр Азия",
+    "source": "https://www.openstreetmap.org/node/3674635857",
+    "estimate": true
+  },
+  "22/2": {
+    "name": "Мадиконур",
+    "pos": [
+      57.124091,
+      50.322111
+    ],
+    "label": "Мадиконур",
+    "source": "https://urbanplaces.su/kz_aktyubinskaya-oblast/aktobe/card-70000001082881636-madikonur",
+    "estimate": true
+  },
+  "22/3": {
+    "name": "Чернышевского",
+    "pos": [
+      57.1269082,
+      50.3186056
+    ],
+    "label": "Чернышевского (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/4": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.130358,
+      50.3140514
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/5": {
+    "name": "Школа №26",
+    "pos": [
+      57.13589,
+      50.3150441
+    ],
+    "label": "Школа 26",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/6": {
+    "name": "Поликлиника №1",
+    "pos": [
+      57.1385193,
+      50.3158553
+    ],
+    "label": "Поликлиника 1",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/7": {
+    "name": "Алакай",
+    "pos": [
+      57.1467606,
+      50.3179851
+    ],
+    "source": "https://www.openstreetmap.org/node/3883873663",
+    "label": "Театр кукол Алакай"
+  },
+  "22/8": {
+    "name": "Филармония",
+    "pos": [
+      57.1498637,
+      50.313912
+    ],
+    "label": "Филармония",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/9": {
+    "name": "Самал",
+    "pos": [
+      57.1526651,
+      50.3101744
+    ],
+    "label": "Самал",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/10": {
+    "name": "Жастар",
+    "pos": [
+      57.1564719,
+      50.3051029
+    ],
+    "label": "Жастар",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/11": {
+    "name": "Дом ветеранов",
+    "pos": [
+      57.1612812,
+      50.2995366
+    ],
+    "label": "Дом ветеранов",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/12": {
+    "name": "Жанар",
+    "pos": [
+      57.166067,
+      50.2953551
+    ],
+    "label": "Жанар",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/13": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1653451,
+      50.2913773
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/14": {
+    "name": "Алия",
+    "pos": [
+      57.1593853,
+      50.2895132
+    ],
+    "label": "Алия",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/15": {
+    "name": "Ж/д управление",
+    "pos": [
+      57.1554281,
+      50.2883398
+    ],
+    "source": "https://www.openstreetmap.org/node/2926897630",
+    "label": "ЖД управление"
+  },
+  "22/16": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/17": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/18": {
+    "name": "Оспанова",
+    "pos": [
+      57.1733465,
+      50.2849675
+    ],
+    "label": "Оспанова",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/19": {
+    "name": "Сазды",
+    "pos": [
+      57.1761317,
+      50.2871133
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/20": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1836738,
+      50.2851428
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/21": {
+    "name": "Мечеть",
+    "pos": [
+      57.188675,
+      50.2835236
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/22": {
+    "name": "Аллея М. Маметовой",
+    "pos": [
+      57.1956326,
+      50.2897318
+    ],
+    "source": "https://www.openstreetmap.org/node/3634713314",
+    "label": "М. Маметовой"
+  },
+  "22/23": {
+    "name": "Алпамыс Батыр",
+    "pos": [
+      57.1848096,
+      50.2750363
+    ],
+    "label": "Аида",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": false,
+    "estimate": true
+  },
+  "22/24": {
+    "name": "Аль-Фараби",
+    "pos": [
+      57.1871547,
+      50.273349
+    ],
+    "label": "Дом 50",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": false,
+    "estimate": true
+  },
+  "22/25": {
+    "name": "Дом №41",
+    "pos": [
+      57.1939447,
+      50.2729142
+    ],
+    "source": "https://www.openstreetmap.org/node/3199911110",
+    "label": "Дом №41"
+  },
+  "22/26": {
+    "name": "Дастан",
+    "pos": [
+      57.1952441,
+      50.275891
+    ],
+    "label": "Дастан",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/27": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.201371,
+      50.281538
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/28": {
+    "name": "Школа №9",
+    "pos": [
+      57.1973488,
+      50.2852875
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/29": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1927567,
+      50.2908981
+    ],
+    "source": "https://www.openstreetmap.org/node/5387311860",
+    "label": "KeruenCity"
+  },
+  "22/30": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1975643,
+      50.296661
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/31": {
+    "name": "К. Нокина",
+    "pos": [
+      57.2015697,
+      50.3017886
+    ],
+    "label": "К. Нокина",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/32": {
+    "name": "Мебельная",
+    "pos": [
+      57.2077485,
+      50.3035304
+    ],
+    "label": "Мебельная",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/33": {
+    "name": "Кобозева",
+    "pos": [
+      57.2070624,
+      50.2998699
+    ],
+    "label": "Кобозева",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/34": {
+    "name": "Акимжанова",
+    "pos": [
+      57.2059709,
+      50.2951831
+    ],
+    "label": "Акимжанова",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/35": {
+    "name": "Асау Барак",
+    "pos": [
+      57.2043827,
+      50.291044
+    ],
+    "label": "Асау Барак",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/36": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/37": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1927567,
+      50.2908981
+    ],
+    "source": "https://www.openstreetmap.org/node/5387311860",
+    "label": "KeruenCity"
+  },
+  "22/38": {
+    "name": "Школа №9",
+    "pos": [
+      57.1979914,
+      50.2849594
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/39": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.2014887,
+      50.2820251
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/40": {
+    "name": "Дастан",
+    "pos": [
+      57.196635,
+      50.2773266
+    ],
+    "label": "Дастан",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/41": {
+    "name": "Дом №41",
+    "pos": [
+      57.1939447,
+      50.2729142
+    ],
+    "source": "https://www.openstreetmap.org/node/3199911110",
+    "label": "Дом №41"
+  },
+  "22/42": {
+    "name": "Аль-Фараби",
+    "pos": [
+      57.1883845,
+      50.2731586
+    ],
+    "label": "Дом 50",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": false,
+    "estimate": true
+  },
+  "22/43": {
+    "name": "Алпамыс Батыр",
+    "pos": [
+      57.1851711,
+      50.2753344
+    ],
+    "label": "Аида",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": false,
+    "estimate": true
+  },
+  "22/44": {
+    "name": "Аллея М. Маметовой",
+    "pos": [
+      57.1956326,
+      50.2897318
+    ],
+    "source": "https://www.openstreetmap.org/node/3634713314",
+    "label": "М. Маметовой"
+  },
+  "22/45": {
+    "name": "Мечеть",
+    "pos": [
+      57.1887535,
+      50.283732
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/46": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1834749,
+      50.2854368
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/47": {
+    "name": "Сазды",
+    "pos": [
+      57.1768765,
+      50.2871734
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/48": {
+    "name": "Казпочта",
+    "pos": [
+      57.1657675,
+      50.2892983
+    ],
+    "source": "https://www.openstreetmap.org/node/3302896833",
+    "label": "Казпочта"
+  },
+  "22/49": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1659306,
+      50.2914191
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/50": {
+    "name": "Жанар",
+    "pos": [
+      57.1657204,
+      50.2958065
+    ],
+    "label": "Жанар",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/51": {
+    "name": "Дом ветеранов",
+    "pos": [
+      57.1609049,
+      50.3000242
+    ],
+    "label": "Дом ветеранов",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/52": {
+    "name": "Жастар",
+    "pos": [
+      57.1569672,
+      50.3046029
+    ],
+    "label": "Жастар",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/53": {
+    "name": "Самал",
+    "pos": [
+      57.1528103,
+      50.3101265
+    ],
+    "label": "Самал",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/54": {
+    "name": "Филармония",
+    "pos": [
+      57.1496734,
+      50.3143072
+    ],
+    "label": "Филармония",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/55": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1468899,
+      50.3178694
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": false,
+    "estimate": false
+  },
+  "22/56": {
+    "name": "ФОК",
+    "pos": [
+      57.1408272,
+      50.3171813
+    ],
+    "label": "ФОК",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/57": {
+    "name": "Школа №26",
+    "pos": [
+      57.1352859,
+      50.3149009
+    ],
+    "label": "Школа 26",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/58": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.1299963,
+      50.3146109
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/59": {
+    "name": "Чернышевского",
+    "pos": [
+      57.1268573,
+      50.3187528
+    ],
+    "label": "Чернышевского (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-22/",
+    "platform": true,
+    "estimate": false
+  },
+  "22/60": {
+    "name": "Мадиконур",
+    "pos": [
+      57.124091,
+      50.322111
+    ],
+    "label": "Мадиконур",
+    "source": "https://urbanplaces.su/kz_aktyubinskaya-oblast/aktobe/card-70000001082881636-madikonur",
+    "estimate": true
+  },
+  "22/61": {
+    "name": "Автоцентр Азия",
+    "pos": [
+      57.1265727,
+      50.328492
+    ],
+    "label": "Автоцентр Азия",
+    "source": "https://www.openstreetmap.org/node/3674635857",
+    "estimate": true
+  },
+  "22/62": {
+    "name": "АЗХС",
+    "pos": [
+      57.1248376,
+      50.335375
+    ],
+    "label": "Актюбинский завод хромовых соединений",
+    "source": "https://www.openstreetmap.org/node/8158379317",
+    "estimate": true
+  },
+  "24/0": {
+    "name": "Улпан",
+    "pos": [
+      57.1522496,
+      50.3210281
+    ],
+    "source": "https://www.openstreetmap.org/node/4297986455",
+    "label": "Улпан"
+  },
+  "24/1": {
+    "name": "Жилгородок",
+    "pos": [
+      57.148073,
+      50.3193931
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/2": {
+    "name": "Поликлиника №1",
+    "pos": [
+      57.1384375,
+      50.3152491
+    ],
+    "label": "Поликлиника 1",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/3": {
+    "name": "Стадион",
+    "pos": [
+      57.1407641,
+      50.3122206
+    ],
+    "label": "Стадион",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/4": {
+    "name": "Лицей",
+    "pos": [
+      57.1434062,
+      50.3087139
+    ],
+    "label": "Сервисный колледж",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": false,
+    "estimate": true
+  },
+  "24/5": {
+    "name": "Областной акимат",
+    "pos": [
+      57.1493982,
+      50.3007316
+    ],
+    "label": "Областной акимат",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/6": {
+    "name": "БСМП",
+    "pos": [
+      57.1464198,
+      50.299142
+    ],
+    "label": "БСМП",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/7": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1467494,
+      50.2961973
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": false,
+    "estimate": true
+  },
+  "24/8": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1490583,
+      50.2931096
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/9": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1519498,
+      50.2892658
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/10": {
+    "name": "Ж/д управление",
+    "pos": [
+      57.1554281,
+      50.2883398
+    ],
+    "source": "https://www.openstreetmap.org/node/2926897630",
+    "label": "ЖД управление"
+  },
+  "24/11": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/12": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/13": {
+    "name": "Оспанова",
+    "pos": [
+      57.1733465,
+      50.2849675
+    ],
+    "label": "Оспанова",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/14": {
+    "name": "Сазды",
+    "pos": [
+      57.1761317,
+      50.2871133
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/15": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1836738,
+      50.2851428
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/16": {
+    "name": "Мечеть",
+    "pos": [
+      57.188675,
+      50.2835236
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/17": {
+    "name": "12-й микрорайон",
+    "pos": [
+      57.1958573,
+      50.2798015
+    ],
+    "label": "12-й м-н",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/18": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.201371,
+      50.281538
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/19": {
+    "name": "Школа №9",
+    "pos": [
+      57.1973488,
+      50.2852875
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/20": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1927567,
+      50.2908981
+    ],
+    "source": "https://www.openstreetmap.org/node/5387311860",
+    "label": "KeruenCity"
+  },
+  "24/21": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1996585,
+      50.292396
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/22": {
+    "name": "Карасай Батыра",
+    "pos": [
+      57.2062633,
+      50.2875125
+    ],
+    "label": "Карасай Батыра",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/23": {
+    "name": "Байганина",
+    "pos": [
+      57.2119485,
+      50.2853243
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/24": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/25": {
+    "name": "Орталык базар",
+    "pos": [
+      57.2289923,
+      50.281029
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/26": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": false,
+    "estimate": false
+  },
+  "24/27": {
+    "name": "Планетарий",
+    "pos": [
+      57.2244399,
+      50.288897
+    ],
+    "label": "Планетарий",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/28": {
+    "name": "Школа №2",
+    "pos": [
+      57.214814,
+      50.2899263
+    ],
+    "label": "Школа 2",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/29": {
+    "name": "Кулымбетова",
+    "pos": [
+      57.2104849,
+      50.2903956
+    ],
+    "label": "Кулымбетова",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/30": {
+    "name": "Джамбула",
+    "pos": [
+      57.2252036,
+      50.2900469
+    ],
+    "label": "Жамбыла",
+    "source": "https://busti.me/aktobe/bus-13/",
+    "platform": false,
+    "estimate": false
+  },
+  "24/31": {
+    "name": "Смагулова",
+    "pos": [
+      57.2025481,
+      50.2927459
+    ],
+    "label": "Смагулова",
+    "source": "https://busti.me/aktobe/bus-11/",
+    "platform": false,
+    "estimate": false
+  },
+  "24/32": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/33": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1927567,
+      50.2908981
+    ],
+    "source": "https://www.openstreetmap.org/node/5387311860",
+    "label": "KeruenCity"
+  },
+  "24/34": {
+    "name": "Школа №9",
+    "pos": [
+      57.1979914,
+      50.2849594
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/35": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.2014887,
+      50.2820251
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/36": {
+    "name": "11-й микрорайон",
+    "pos": [
+      57.1953292,
+      50.280348
+    ],
+    "label": "11-й м-н",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/37": {
+    "name": "Мечеть",
+    "pos": [
+      57.1887535,
+      50.283732
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/38": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1834749,
+      50.2854368
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/39": {
+    "name": "Сазды",
+    "pos": [
+      57.1768765,
+      50.2871734
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/40": {
+    "name": "Оспанова",
+    "pos": [
+      57.1721373,
+      50.2828062
+    ],
+    "label": "Оспанова",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/41": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.167619,
+      50.2827468
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/42": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.1578944,
+      50.2848824
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/43": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1525737,
+      50.2886422
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/44": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1491645,
+      50.2931871
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/45": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1464901,
+      50.296752
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": false,
+    "estimate": true
+  },
+  "24/46": {
+    "name": "БСМП",
+    "pos": [
+      57.1461571,
+      50.2989974
+    ],
+    "label": "БСМП",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/47": {
+    "name": "Областной акимат",
+    "pos": [
+      57.1496025,
+      50.3005305
+    ],
+    "label": "Областной акимат",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/48": {
+    "name": "Лицей",
+    "pos": [
+      57.1433938,
+      50.3088066
+    ],
+    "label": "Сервисный колледж",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": false,
+    "estimate": true
+  },
+  "24/49": {
+    "name": "Стадион",
+    "pos": [
+      57.1404706,
+      50.3126954
+    ],
+    "label": "Стадион",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/50": {
+    "name": "Поликлиника №1",
+    "pos": [
+      57.1385193,
+      50.3158553
+    ],
+    "label": "Поликлиника 1",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/51": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1479808,
+      50.318759
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-24/",
+    "platform": true,
+    "estimate": false
+  },
+  "24/52": {
+    "name": "Улпан",
+    "pos": [
+      57.1522496,
+      50.3210281
+    ],
+    "source": "https://www.openstreetmap.org/node/4297986455",
+    "label": "Улпан"
+  },
+  "46/0": {
+    "name": "ЖК Сункар",
+    "pos": [
+      57.1606395,
+      50.269723
+    ],
+    "source": "https://www.openstreetmap.org/node/13355399350",
+    "label": "Сұңқар"
+  },
+  "46/1": {
+    "name": "Ару",
+    "pos": [
+      57.151303,
+      50.2741673
+    ],
+    "label": "Ару",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/2": {
+    "name": "Муз айдыны",
+    "pos": [
+      57.145045,
+      50.2766784
+    ],
+    "label": "Муз айдыны",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/3": {
+    "name": "Жекпе-жек",
+    "pos": [
+      57.138375,
+      50.2770046
+    ],
+    "label": "Жекпе-жек",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/4": {
+    "name": "Назарбаев Интеллектуальная школа",
+    "pos": [
+      57.1342768,
+      50.2776912
+    ],
+    "label": "Назарбаев Интеллектуальная школа",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/5": {
+    "name": "Золотой квартал",
+    "pos": [
+      57.1333916,
+      50.2812551
+    ],
+    "label": "Золотой квартал",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/6": {
+    "name": "Облыстык ЖПК",
+    "pos": [
+      57.1369679,
+      50.2823779
+    ],
+    "label": "Областык ЖПК",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/7": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.143955,
+      50.2845306
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/8": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1524327,
+      50.2871919
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": false,
+    "estimate": false
+  },
+  "46/9": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/10": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/11": {
+    "name": "Оспанова",
+    "pos": [
+      57.1718069,
+      50.282074
+    ],
+    "label": "Оспанова",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/12": {
+    "name": "Сазды",
+    "pos": [
+      57.1761317,
+      50.2871133
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/13": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1836738,
+      50.2851428
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/14": {
+    "name": "Мечеть",
+    "pos": [
+      57.188675,
+      50.2835236
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/15": {
+    "name": "Набережная",
+    "pos": [
+      57.194029,
+      50.2843268
+    ],
+    "source": "https://www.openstreetmap.org/node/4520113368",
+    "label": "Набережная"
+  },
+  "46/16": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1927567,
+      50.2908981
+    ],
+    "source": "https://www.openstreetmap.org/node/5387311860",
+    "label": "KeruenCity"
+  },
+  "46/17": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1996585,
+      50.292396
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/18": {
+    "name": "Карасай Батыра",
+    "pos": [
+      57.2053334,
+      50.2882469
+    ],
+    "label": "Карасай Батыра",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/19": {
+    "name": "Байганина",
+    "pos": [
+      57.2119485,
+      50.2853243
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/20": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/21": {
+    "name": "Акация",
+    "pos": [
+      57.2261684,
+      50.281359
+    ],
+    "source": "https://www.openstreetmap.org/node/3145431245",
+    "label": "Акация"
+  },
+  "46/22": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/23": {
+    "name": "Планетарий",
+    "pos": [
+      57.2209775,
+      50.2876937
+    ],
+    "label": "Планетарий",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/24": {
+    "name": "Кулымбетова",
+    "pos": [
+      57.2124605,
+      50.2886061
+    ],
+    "label": "Кулымбетова",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/25": {
+    "name": "Акимжанова",
+    "pos": [
+      57.2056447,
+      50.2893388
+    ],
+    "label": "Акимжанова",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/26": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/27": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1927567,
+      50.2908981
+    ],
+    "source": "https://www.openstreetmap.org/node/5387311860",
+    "label": "KeruenCity"
+  },
+  "46/28": {
+    "name": "Набережная",
+    "pos": [
+      57.194029,
+      50.2843268
+    ],
+    "source": "https://www.openstreetmap.org/node/4520113368",
+    "label": "Набережная"
+  },
+  "46/29": {
+    "name": "Мечеть",
+    "pos": [
+      57.1887535,
+      50.283732
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/30": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1834749,
+      50.2854368
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/31": {
+    "name": "Сазды",
+    "pos": [
+      57.1768765,
+      50.2871734
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/32": {
+    "name": "Оспанова",
+    "pos": [
+      57.1721373,
+      50.2828062
+    ],
+    "label": "Оспанова",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/33": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.167619,
+      50.2827468
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/34": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.1578944,
+      50.2848824
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/35": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1539259,
+      50.2866269
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": false,
+    "estimate": false
+  },
+  "46/36": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.1426153,
+      50.2842483
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/37": {
+    "name": "Облыстык ЖПК",
+    "pos": [
+      57.1374889,
+      50.2826075
+    ],
+    "label": "Областык ЖПК",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/38": {
+    "name": "Золотой квартал",
+    "pos": [
+      57.1328506,
+      50.2811536
+    ],
+    "label": "Золотой квартал",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/39": {
+    "name": "Назарбаев Интеллектуальная школа",
+    "pos": [
+      57.1344783,
+      50.2773206
+    ],
+    "label": "Назарбаев Интеллектуальная школа",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/40": {
+    "name": "Жекпе-жек",
+    "pos": [
+      57.1383276,
+      50.2769492
+    ],
+    "label": "Жекпе-жек",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/41": {
+    "name": "Муз айдыны",
+    "pos": [
+      57.1450604,
+      50.2766312
+    ],
+    "label": "Муз айдыны",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/42": {
+    "name": "Ару",
+    "pos": [
+      57.1510549,
+      50.2742204
+    ],
+    "label": "Ару",
+    "source": "https://busti.me/aktobe/bus-46/",
+    "platform": true,
+    "estimate": false
+  },
+  "46/43": {
+    "name": "Байсанат",
+    "pos": [
+      57.1660327,
+      50.2702535
+    ],
+    "label": "Байсанат-3",
+    "source": "https://www.openstreetmap.org/way/1236938519",
+    "estimate": true
+  },
+  "46/44": {
+    "name": "ЖК Сункар",
+    "pos": [
+      57.1606395,
+      50.269723
+    ],
+    "source": "https://www.openstreetmap.org/node/13355399350",
+    "label": "Сұңқар"
+  }
+}

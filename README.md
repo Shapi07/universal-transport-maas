@@ -145,7 +145,7 @@ transfer hubs by name only. Platforms and walking distances are unverified.
 80 KZT per boarding is an estimate. No scheduled departures, seat inventory
 or valid tickets are inferred from the patterns. Checkout remains in Demo trips.
 
-## Sprint 2.2 — bus map
+## Sprint 2.2 — original bus map snapshot
 
 Under Aktobe buses, choose Your journey or a route number. Pan, zoom and
 hover over markers. Orange markers indicate changes on the selected journey.
@@ -157,8 +157,35 @@ unmapped stop list and source links are available separately.
 distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 Extracted via OSM API 0.6 on 2026-12-13 within 57.10–57.26 E, 50.22–50.38 N.
 Each entry retains its OSM object and label. Matching includes local aliases.
-64 named hubs use one representative transit node, not a guaranteed boarding
+In the original snapshot 64 named hubs use one representative transit node, not a guaranteed boarding
 side. The airport uses a terminal outline vertex (way 150023603, node
 1629634090). Lines join consecutive mapped stops only, not road geometry.
 41 names lack a match. Review aliases and direction-specific platforms before
 using these coordinates for walking estimates.
+
+## Sprint 2.3 — directional road and transfer estimates
+
+Open Aktobe buses and choose ЖК Сункар → Пятак with one transfer.
+Select Автовокзал Сапар under Map view to zoom to the walking estimate.
+ЖК Сункар → Аэропорт uses the same mapped point on both legs.
+
+- `app/city_points.json` keys are route number / zero-based position in
+  `app/aktobe.json`. Keep the files in sync when changing stop order.
+  Individual sources include [Bustime](https://busti.me/aktobe/), OSM
+  and [UrbanPlaces](https://urbanplaces.su/kz_aktyubinskaya-oblast/aktobe/card-70000001082881636-madikonur).
+  91 names have transit references, 14 are tentative aliases or landmarks.
+  Магазин Арай is missing. Source links and approximate labels are in the UI.
+- `app/city_paths.json` contains 251 of 257 directed road sections plus
+  same-hub walking estimates. Derived from © OpenStreetMap contributors
+  under [ODbL 1.0](https://www.openstreetmap.org/copyright).
+  Rebuild with `python scripts/build_city_paths.py INPUT_DIRECTORY` using
+  OSM API 0.6 map extracts named osm-*.json covering the bounds above.
+  No routing API or key is needed at runtime.
+- The graph uses road class, access and one-way tags. Turn restrictions,
+  temporary closures and actual operator tracks are unverified. Walking
+  estimates include short connectors to nearby graph nodes and may include
+  streets without surveyed sidewalks. No accessibility guarantee.
+- /api/city/plan returns start_index per leg and walks per transfer.
+  A null distance means unknown, zero means coincident reference points.
+  Minutes are rounded up at 75 m/min. The planner still prioritizes
+  transfer count and stop count. There is no timetable feasibility check.

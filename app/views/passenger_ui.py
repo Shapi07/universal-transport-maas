@@ -331,6 +331,14 @@ def _city_search(db):
                 stops = leg["stops"]
                 if i:
                     st.info(tr("Change buses at {stop}", stop=stops[0]))
+                    walk = trip["walks"][i-1]
+                    if walk["meters"] is None:
+                        st.caption(tr("Walking path unknown. Check the boarding side."))
+                    elif walk["meters"] == 0:
+                        st.caption(tr("Same mapped stop. Check the boarding side."))
+                    else:
+                        st.caption(tr("Estimated walk: {meters} m · {minutes} min",
+                                      meters=walk["meters"], minutes=walk["minutes"]))
                 st.write(f"**№ {leg['number']} · {stops[0]} → {stops[-1]}** · ≈ {money(leg['estimate_kzt'])}")
                 st.write(" → ".join(stops))
             st.markdown(f"[{tr('Fare estimate source')}]({routes[0]['fare_source']})")

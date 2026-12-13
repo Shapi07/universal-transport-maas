@@ -1,5 +1,6 @@
 """Directional city patterns. Named stops represent hubs, not individual platforms."""
 import json
+from math import ceil
 from pathlib import Path
 
 from sqlalchemy import select
@@ -39,6 +40,24 @@ def network(db):
     return sorted(routes.values(), key=lambda route: int(route["number"]))
 
 
+DATA = Path(__file__).parents[1]
+PATHS = json.loads((DATA / "city_paths.json").read_bytes())
+PLATFORMS = json.loads((DATA / "city_points.json").read_bytes())
+
+
+def transfer_walks(legs):
+    result = []
+    for before, after in zip(legs, legs[1:]):
+        end = before["start_index"] + len(before["stops"]) - 1
+        key = f"{before['number']}/{end}>{after['number']}/{after['start_index']}"
+        walk = PATHS["walks"].get(key)
+        meters = walk["meters"] if walk else None
+        result.append(dict(stop=after["stops"][0], meters=meters,
+                           minutes=ceil(meters / 75) if meters is not None else None,
+                           path=walk["path"] if walk else []))
+    return result
+
+
 def plan(routes, origin, destination, max_transfers):
     # One ride ends at the listed terminus. Never assume through-service there.
     def rides(start):
@@ -50,7 +69,7 @@ def plan(routes, origin, destination, max_transfers):
                 for j in range(i + 1, len(stops)):
                     if stops[j] == start:
                         break
-                    yield dict(number=route["number"], stops=stops[i:j+1],
+                    yield dict(number=route["number"], stops=stops[i:j+1], start_index=i,
                                estimate_kzt=route["estimate_kzt"])
 
     frontier = {origin: []}
@@ -68,7 +87,7 @@ def plan(routes, origin, destination, max_transfers):
                     following[end] = candidate
         if destination in following:
             legs = following[destination]
-            return dict(legs=legs, estimate_kzt=sum(x["estimate_kzt"] for x in legs))
+            return dict(legs=legs, walks=transfer_walks(legs), estimate_kzt=sum(x["estimate_kzt"] for x in legs))
         seen.update(following)
         frontier = following
     return None

@@ -38,14 +38,17 @@ def test_osm_map_and_transfer(client):
     from app.services.city import plan
 
     routes = client.get("/api/city/routes").json()
-    assert POINTS.keys() <= {s for r in routes for s in r["stops"]}
-    for point in POINTS.values():
+    import json
+    from pathlib import Path
+    original = json.loads((Path(__file__).parents[1] / "app/aktobe_osm.json").read_bytes())
+    assert original.keys() <= POINTS <= {s for r in routes for s in r["stops"]}
+    for point in original.values():
         assert 50.22 < point["lat"] < 50.38 and 57.10 < point["lon"] < 57.26
         assert point["osm"].startswith(("node/", "way/"))
     for route in routes:
         markers, links, missing = map_data([route])
         assert links and markers
-        assert set(missing) == set(route["stops"]) - POINTS.keys()
+        assert set(missing) == set(route["stops"]) - POINTS
     trip = plan(routes, "ЖК Сункар", "Аэропорт", 1)
     markers, links, missing = map_data(trip["legs"])
     changes = [m for m in markers if m["transfer"]]
@@ -53,3 +56,27 @@ def test_osm_map_and_transfer(client):
     assert changes[0]["numbers"] == ["46", "8"]
     assert markers[-1]["name"] == "Аэропорт"
     assert map_data([dict(number="8", stops=["Мечеть", "?", "Аэропорт"])])[1] == []
+
+def test_directional_road_and_walk_data(client):
+    from app.services.city import PATHS, PLATFORMS, transfer_walks
+    from app.views.city_map import map_data
+
+    routes = client.get("/api/city/routes").json()
+    for key, point in PLATFORMS.items():
+        number, index = key.split("/")
+        route = next(r for r in routes if r["number"] == number)
+        assert route["stops"][int(index)] == point["name"]
+        assert point["source"].startswith("https://")
+        lon, lat = point["pos"]
+        assert 57.1 < lon < 57.26 and 50.22 < lat < 50.38
+    assert len(PATHS["roads"]) >= 250
+    for route in routes:
+        assert any(len(link["path"]) > 2 for link in map_data([route])[1])
+    legs = [dict(number="46", start_index=16, stops=["Керуен сити", "Автовокзал Сапар"]),
+            dict(number="8", start_index=47, stops=["Автовокзал Сапар", "Шыгыс"])]
+    walk, = transfer_walks(legs)
+    assert walk["meters"] > 100 and walk["minutes"] >= 2 and len(walk["path"]) > 2
+    legs[1]["start_index"] = 16
+    assert transfer_walks(legs)[0]["meters"] == 0
+    legs[1]["start_index"] = 999
+    assert transfer_walks(legs)[0]["meters"] is None

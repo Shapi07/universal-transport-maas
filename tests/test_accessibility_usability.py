@@ -50,6 +50,11 @@ def test_wcag_and_stage1_usability_findings_in_passenger_ui(tmp_path, monkeypatc
     assert any("Автовокзал Сапар" in note.value for note in app.info)
     assert app.selectbox(key="city_map").value == "trip"
     assert app.get("deck_gl_json_chart")
+    app.selectbox(key="city_to").select("Пятак").run()
+    assert any("184 m" in c.value and "3 min" in c.value for c in app.caption)
+    app.radio(key="walk_zoom").set_value("Автовокзал Сапар").run()
+    assert not app.exception and app.get("deck_gl_json_chart")
+    app.selectbox(key="city_to").select("Аэропорт").run()
     app.selectbox(key="city_map").select("24").run()
     assert not app.exception
     assert app.selectbox(key="city_map").value == "24"

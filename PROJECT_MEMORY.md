@@ -127,3 +127,10 @@ Keep accepted decisions and pending work here; verify graph results in source.
   64 representative stops plus airport landmark, 41 unmapped. Do not infer
   walking transfers or bus tracks from these points. Preserve ODbL attribution.
 - Capture translated selectbox labels at render time for language switching.
+
+## Sprint 2.3 — 2026-12-13
+- Use city_points.json keyed by route/position and city_paths.json for maps.
+  Rebuild paths after changing coordinates. 14 names approximate, Магазин
+  Арай unresolved. The homonym on bus 42 is outside the route 8 corridor.
+- Regression pair from ЖК Сункар via Сапар to Пятак (184 m) vs Аэропорт
+  (coincident coordinates). Keep unknown transfer distance distinct from zero.
