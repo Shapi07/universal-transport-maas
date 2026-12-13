@@ -1,3 +1,4 @@
+import RailBoard, { shortDay } from "./RailBoard";
 import dynamic from "next/dynamic";
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -157,6 +158,14 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   const [combined, K] = useState(false),
     [bag, B] = useState(false),
     [slow, A] = useState(false);
+  const [regional, setRegional] = useState(false);
+  const [coach, setCoach] = useState("open");
+  const [train, selectTrain] = useState(0);
+  const rail = mode === 2 && !combined && !regional;
+  const coaches = {
+    open: t("Плацкарт", "Плацкарт", "Open sleeper"),
+    coupe: t("Купе", "Купе", "Compartment"),
+  };
   const taxi = mode === 1 && !combined;
   const [tariff, choose] = useState("economy");
   const fares = {
@@ -191,6 +200,33 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     R(null);
     D(0);
     async function search() {
+      if (rail) {
+        const rows = await get("rail");
+        const row = rows[train],
+          fare = row.classes[coach];
+        return {
+          rows,
+          row,
+          fare,
+          request: { day: row.day, number: row.number, coach },
+          trip: {
+            legs: [
+              {
+                number: "TRAIN",
+                stops: ["Aktobe Station", row.destination],
+                estimate_kzt: fare.price,
+              },
+            ],
+            estimate_kzt: fare.price,
+          },
+          options: [
+            {
+              legs: [{ times: [fare.departure, fare.arrival] }],
+              arrival: fare.arrival,
+            },
+          ],
+        };
+      }
       if (taxi) {
         const request = { start: from, end: to };
         const q = await get("taxi/quote", request);
@@ -311,6 +347,9 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     bag,
     slow,
     tariff,
+    rail,
+    train,
+    coach,
   ]);
   const trip = result?.mode === mode ? result.trip : null,
     option = trip && result.options[slot],
@@ -349,7 +388,13 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       if (token.current?.signature !== signature)
         token.current = { signature, id: crypto.randomUUID() };
       await api(
-        result.request ? "taxi/bookings" : mode ? "bookings" : "city/bookings",
+        result.row
+          ? "rail/bookings"
+          : result.request
+            ? "taxi/bookings"
+            : mode
+              ? "bookings"
+              : "city/bookings",
         {
           ...body,
           checkout_id: token.current.id,
@@ -357,6 +402,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         },
       );
       token.current = null;
+      if (result.row) V((v) => v + 1);
       open("passes");
     });
   }
@@ -385,6 +431,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               key={i}
               aria-pressed={mode === i}
               onClick={() => {
+                setRegional(false);
                 M(i);
                 P(0);
                 K(false);
@@ -485,7 +532,60 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 </small>
               </>
             )}
-            {!combined && !taxi && (
+            {mode === 2 && !combined && (
+              <div className="rail-tabs">
+                <button
+                  aria-pressed={!regional}
+                  onClick={() => setRegional(false)}
+                >
+                  {t("Междугородние", "Қалааралық", "Intercity")}
+                </button>
+                <button
+                  aria-pressed={regional}
+                  onClick={() => setRegional(true)}
+                >
+                  {t("Пригородные", "Қала маңы", "Suburban")}
+                </button>
+              </div>
+            )}
+            {rail && result?.row && (
+              <>
+                <select
+                  aria-label={t("Рейс", "Рейс", "Departure")}
+                  value={train}
+                  onChange={(e) => selectTrain(Number(e.target.value))}
+                >
+                  {result.rows.map((r, i) => (
+                    <option key={i} value={i}>
+                      {shortDay(r.day)} · {translate(r.destination)} · №{" "}
+                      {r.number}
+                    </option>
+                  ))}
+                </select>
+                <div className="departures rail-classes">
+                  {Object.entries(result.row.classes).map(([key, c]) => (
+                    <button
+                      key={key}
+                      aria-pressed={coach === key}
+                      onClick={() => setCoach(key)}
+                    >
+                      <span>
+                        {coaches[key]}
+                        <small>
+                          {t("Свободно", "Бос орын", "Seats left")} · {c.left}
+                        </small>
+                      </span>
+                      <b>{c.price} ₸</b>
+                    </button>
+                  ))}
+                </div>
+                <small>
+                  {shortDay(first)} {first.slice(-5)} → {shortDay(last)}{" "}
+                  {last.slice(-5)} · {format(duration)}
+                </small>
+              </>
+            )}
+            {!combined && !taxi && !rail && (
               <div className="departures">
                 {segments.map((s) => (
                   <button
@@ -549,15 +649,17 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         )}
         <button
           className="primary"
-          disabled={loading}
+          disabled={loading || result?.fare?.left === 0}
           onClick={() => {
             if (trip && option) open("route");
             else V((v) => v + 1);
           }}
         >
-          {loading
-            ? t("Ищем…", "Іздеу…", "Searching…")
-            : t("Найти маршрут", "Бағытты табу", "Find route")}
+          {result?.fare?.left === 0
+            ? t("Нет мест", "Орын жоқ", "Sold out")
+            : loading
+              ? t("Ищем…", "Іздеу…", "Searching…")
+              : t("Найти маршрут", "Бағытты табу", "Find route")}
           <ArrowRight />
         </button>
         <div className="results" aria-live="polite">
@@ -569,7 +671,11 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                   {mode ? t("Демо", "Демо", "Demo") : prefs[priority]}
                 </span>
               </div>
-              <button className="result" onClick={() => open("route")}>
+              <button
+                disabled={result?.fare?.left === 0}
+                className="result"
+                onClick={() => open("route")}
+              >
                 <div className="row justify-between">
                   <strong>{format(duration)}</strong>
                   <b>{trip.estimate_kzt} ₸</b>
@@ -602,17 +708,26 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 </div>
               )}
               <p className="note">
-                {mode
-                  ? t(
-                      "Демо · схема пути",
-                      "Демо · бағыт сызбасы",
-                      "Demo · schematic path",
-                    )
-                  : t(
-                      "Время и тариф расчётные",
-                      "Уақыт пен тариф болжамды",
-                      "Estimated time and fare",
-                    )}
+                {result.row
+                  ? "№ " +
+                    result.row.number +
+                    " · " +
+                    coaches[coach] +
+                    " · " +
+                    shortDay(first) +
+                    " → " +
+                    shortDay(last)
+                  : mode
+                    ? t(
+                        "Демо · схема пути",
+                        "Демо · бағыт сызбасы",
+                        "Demo · schematic path",
+                      )
+                    : t(
+                        "Время и тариф расчётные",
+                        "Уақыт пен тариф болжамды",
+                        "Estimated time and fare",
+                      )}
               </p>
             </>
           ) : (
@@ -629,18 +744,32 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
           )}
         </div>
       </aside>
-      <MapView
-        {...{ geo, trip, mode, t, from, to }}
-        onPickup={
-          taxi
-            ? (pos) =>
-                F({
-                  name: t("Точка подачи", "Алып кету орны", "Pickup pin"),
-                  pos,
-                })
-            : null
-        }
-      />
+      {rail ? (
+        result?.rows && (
+          <RailBoard
+            t={t}
+            rows={result.rows}
+            selected={train}
+            select={selectTrain}
+            coach={coach}
+            label={coaches[coach]}
+            translate={translate}
+          />
+        )
+      ) : (
+        <MapView
+          {...{ geo, trip, mode, t, from, to }}
+          onPickup={
+            taxi
+              ? (pos) =>
+                  F({
+                    name: t("Точка подачи", "Алып кету орны", "Pickup pin"),
+                    pos,
+                  })
+              : null
+          }
+        />
+      )}
 
       {dialog &&
         trip &&
@@ -651,6 +780,17 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               {segmentsView}
               <strong className="ml-auto">{format(duration)}</strong>
             </div>
+            {result.row && (
+              <>
+                <b>
+                  № {result.row.number} · {coaches[coach]} · {trip.estimate_kzt}{" "}
+                  ₸
+                </b>
+                <p>
+                  {first} → {last}
+                </p>
+              </>
+            )}
             {result.quote && (
               <b>
                 {fares[tariff]} · ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}

@@ -152,3 +152,6 @@ Next.js client lives in web/ and proxies /api to FastAPI. Keep the Streamlit fal
 
 ## Sprint 2.7.1
 On-demand taxi estimates and checkout live in app/services/taxi.py. Keep private TaxiRide segments out of public search, generic checkout and disruption replacements. Combined trips use seeded departures. Verified 55 pytest, 2 Node tests, Next build, Edge smoke with map pickup and Comfort, 375px live layout. Synthetic pricing and schematic distance only.
+
+## Sprint 2.7.2
+app/services/rail.py and web/app/RailBoard.jsx provide demo intercity departures for three future days. Reference times are snapshots, dates and fares are simulated. Preserve the suburban and combined trip paths. Verified 56 pytest cases, 2 Node tests, Next production build, Edge checkout of 206Ц coupe and live 375px layout.

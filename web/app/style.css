@@ -1008,3 +1008,112 @@ summary,
   background: var(--purple);
   color: white;
 }
+
+.rail-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #eeeefa;
+  border-radius: 16px;
+}
+.rail-tabs button {
+  font-size: 13px;
+  border-radius: 12px;
+}
+.rail-tabs button[aria-pressed="true"] {
+  background: white;
+  color: var(--purple);
+}
+.rail-board {
+  order: 2;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 24px;
+  padding: clamp(14px, 2vw, 30px);
+}
+.rail-head {
+  display: block;
+  background: linear-gradient(115deg, #14284d, #244591);
+  color: white;
+  border-radius: 18px;
+  padding: 25px;
+  position: relative;
+  overflow: hidden;
+}
+.rail-head:after {
+  content: "";
+  position: absolute;
+  right: -64px;
+  top: -96px;
+  width: 245px;
+  height: 245px;
+  border-radius: 50%;
+  border: 16px double #ffffff30;
+  box-shadow:
+    0 0 0 24px #ffffff09,
+    0 0 0 46px #ffffff09;
+}
+.rail-head span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+.rail-head h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  margin: 18px 0 4px;
+}
+.rail-head p {
+  font-size: 13px;
+}
+.rail-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.rail-list button {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 16px 1fr 1fr 18px;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 14px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.rail-list small {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+  color: #485471;
+}
+.rail-list button[aria-pressed="true"] {
+  color: #1547a5;
+  background: #eff6ff;
+  border-color: #4275ca;
+}
+.rail-list button:hover {
+  border-color: #4275ca;
+}
+@media (max-width: 1000px) {
+  .rail-list button {
+    grid-template-columns: 1.4fr 1fr 14px 1fr 1.2fr;
+    gap: 4px;
+    padding: 12px 7px;
+    font-size: 13px;
+  }
+  .rail-list button > :last-child {
+    display: none;
+  }
+  .rail-list small {
+    font-size: 10px;
+  }
+  .rail-head {
+    padding: 18px;
+  }
+  .rail-board {
+    padding: 9px;
+  }
+}

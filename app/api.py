@@ -117,7 +117,7 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
 from app import schemas as dto
 from app.config import UserRole
 from app.models import User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
-from app.services import taxi, auth, booking, operations, disruption_engine, timetable
+from app.services import rail, taxi, auth, booking, operations, disruption_engine, timetable
 
 security = HTTPBearer(auto_error=False)
 DB = Annotated[Session, Depends(get_db)]
@@ -342,3 +342,14 @@ def taxi_quote(body: taxi.Route):
 def taxi_checkout(body: taxi.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
     return booking_view(db, taxi.purchase(db, user.id, body))
+
+
+@app.get("/api/rail")
+def rail_board(db: DB):
+    return rail.board(db)
+
+
+@app.post("/api/rail/bookings", response_model=dto.BookingView, status_code=201)
+def rail_checkout(body: rail.Purchase, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return booking_view(db, rail.purchase(db, user.id, body))

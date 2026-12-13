@@ -22,6 +22,8 @@ def _replacement(db, booking, leg, ready, previous, walking):
     )))
     candidates.sort(key=lambda candidate: (departure_at(candidate), candidate.id))
     for candidate in candidates:
+        if route.transport_type.upper() == 'TRAIN' and candidate.operator_name == 'Aktobe Intercity Demo' and candidate.route_name != route.route_name:
+            continue
         required = ready
         if previous:
             required = max(required, previous.arrival_time + timedelta(minutes=walking.minimum(previous.route_segment, candidate).minutes))

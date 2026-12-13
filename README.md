@@ -278,3 +278,9 @@ Use a private local instance for demo accounts. Do not publish demo credentials 
 Choose Taxi, then a stop, address, browser location or pickup pin. The dashed line is schematic. POST /api/taxi/quote estimates distance from local coordinates with a 1.3 detour factor, rounded up to 0.1 km. Allow five minutes for pickup and 30 km/h for travel. Economy is 350 + 90 KZT/km and Comfort is 500 + 120 KZT/km, rounded up to 10 KZT. These are synthetic rates without live traffic or driver dispatch.
 
 POST /api/taxi/bookings requires a passenger token, tariff, expected_total and unique checkout_id. Pickup is calculated again at checkout. The ticket keeps endpoint labels, not precise GPS coordinates. The combined itinerary still uses scheduled demo departures. Restart FastAPI to create the taxi_rides table.
+
+## Sprint 2.7.2 — intercity rail demo
+
+In the Next.js planner open Train → Intercity. GET /api/rail shows three simulated service days starting tomorrow in Aktobe time. Reference times come from [692Х to Atyrau](https://poezdato.net/raspisanie-poezda/692--aktobe--atyrau/) and [206Ц to Astana](https://poezdato.net/raspisanie-poezda/206--aktobe--nur-sultan/). These are illustrative snapshots. Actual running days and times vary. There is no live railway provider integration.
+
+POST /api/rail/bookings accepts number, day, coach (open or coupe), expected_total and checkout_id. Each coach class has separate synthetic capacity. The QR pass and cancellation follow the existing demo booking rules. The suburban and combined options retain their original demo segments.
