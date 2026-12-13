@@ -1,11 +1,85 @@
-# LezdeZheT — Aktobe MaaS prototype
+<div align="center">
 
-**Next.js + React + Tailwind CSS → FastAPI REST → SQLAlchemy → SQLite**. Streamlit remains available as a secondary client.
-No real payments, live GPS, in-app audio playback, or paid routing keys.
+**АҚТӨБЕ　 /　 АКТОБЕ　 /　 AKTOBE**
 
-## Run locally (PowerShell, Python 3.11+)
+# LezdeZheT
 
-From the repository root:
+**One journey. Three ways to travel. One QR pass.**
+
+Plan a bus ride across Aktobe, add a taxi to the station and catch a train to Atyrau or Astana.
+
+[**Quick start**](#quick-start)　·　[**Try a journey**](#try-a-journey)　·　[**Демо на русском**](#демо-на-русском)　·　[**Architecture**](#architecture)　·　[**Technical guide**](docs/guide.md)
+
+</div>
+
+![LezdeZheT showing the transfer from bus 46 to bus 8 at Sapar on the way to Aktobe Airport](docs/images/aktobe.png)
+
+<div align="center">
+
+**5 city bus routes**　 ·　 **2 intercity destinations**　 ·　 **Қазақша / Русский / English**
+
+<sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</sub>
+
+</div>
+
+LezdeZheT is a Mobility as a Service (MaaS) prototype for **Aktobe, Kazakhstan**. It works backwards from the train departure to find a way to the station, checks available seats and prices the whole journey before checkout.
+
+> [!IMPORTANT]
+> **Local demonstration only.** Schedules are estimates, fares and seat inventories are simulated, and QR passes work only inside the demo. The app does not charge passengers, dispatch drivers or sell railway tickets.
+
+## Try a journey
+
+Choose **Train → Intercity → Include station transfer**. Start at **ЖК Сункар**, select **Atyrau** and compare the routes. Here is one example from the demo with an open sleeper and Economy taxi.
+
+| To the station | Leave home | At the station | Total including train |
+| :--- | ---: | ---: | ---: |
+| 🚌 Bus 46 | 15:10 | 16:08 | **5,980 ₸** |
+| 🚌 Bus 46 → 🚕 Taxi | 15:30 | 16:27 | **6,580 ₸** |
+| 🚕 Taxi | 16:15 | 16:27 | **6,760 ₸** |
+
+All three options connect to the **16:57 train**. The planner allows at least 10 minutes between bus and taxi and 30 minutes at the station. Sign in to book, then open **My passes** to see the itinerary and its single QR code.
+
+| Taxi · choose a pickup point | Rail · compare departures |
+| :---: | :---: |
+| [![Taxi pickup map and Economy and Comfort estimates](docs/images/taxi.png)](docs/images/taxi.png) | [![Aktobe station board with departure times, arrivals and seat availability](docs/images/rail.png)](docs/images/rail.png) |
+| Compare Economy and Comfort before booking. | Pick a date, destination and coach class. |
+
+### When a connection changes
+
+If an operator delays a train, the app checks the onward legs. In the suburban demo, a **25-minute delay** moves the taxi pickup from **09:25 to 09:50**. The passenger keeps the same QR pass and pays **0 ₸ extra**.
+
+- The visible web tab checks for changes every 15 seconds and when you return to it.
+- **My passes** shows the previous time, the updated time and a countdown based on the schedule.
+- If a connection cannot be confirmed, the ticket flags the affected leg for assistance. The QR remains usable on confirmed legs.
+
+### Демо на русском
+
+1. Откройте **Автобус** и выберите **ЖК Сункар → Аэропорт**. На карте появятся маршруты № 46 и № 8 с пересадкой на «Сапаре».
+2. Перейдите в **Поезд → Междугородние**. Выберите вагон и включите **С дорогой до вокзала**. Сравните время выезда и общую цену.
+3. Войдите как пассажир, подтвердите демобронирование и откройте **Мои билеты**. Один QR-код действует на всех подтверждённых участках.
+
+## Quick start
+
+### Docker Compose
+
+```sh
+git clone https://github.com/Shapi07/universal-transport-maas.git
+cd universal-transport-maas
+docker compose up --build
+```
+
+| Service | Local URL |
+| --- | --- |
+| **Next.js** · main application | [localhost:3000](http://localhost:3000) |
+| **FastAPI** · interactive API documentation | [localhost:8000/docs](http://localhost:8000/docs) |
+| **Streamlit** · secondary client | [localhost:8501](http://localhost:8501) |
+
+FastAPI creates the SQLite database and seeds the demo on startup. Data persists in `data/`. Run `docker compose down` to stop the services.
+
+<details>
+<summary><strong>Run without Docker · Python 3.11+ and Node.js 24</strong></summary>
+
+From the cloned repository, start FastAPI in PowerShell.
 
 ```powershell
 python -m venv .venv
@@ -13,7 +87,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 
-For the new passenger, operator and admin interface use Node 24 in another terminal.
+In a second terminal, start Next.js from the repository root.
 
 ```powershell
 cd web
@@ -21,276 +95,71 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. The default backend is http://127.0.0.1:8000.
-For a different API host set LEZDEZHET_API_URL before starting or building Next.js.
-Run `npm test`, `npm run build` and `npm start` in web to check and serve a production build.
+Open [localhost:3000](http://localhost:3000). See the [technical guide](docs/guide.md) for Streamlit, environment variables and offline routing.
 
-For the previous Streamlit interface use a separate terminal in the root directory.
+</details>
 
-```powershell
-$env:LEZDEZHET_API_URL = "http://127.0.0.1:8000"
-.\.venv\Scripts\python.exe -m streamlit run app/main.py --server.port 8501
+### Demo accounts
+
+All three synthetic local accounts use the public demo password `LezdeZheT-demo-2026!`.
+
+| Role | Email | What to try |
+| --- | --- | --- |
+| Passenger | `passenger@demo.lezdezhet.test` | Compare routes, book a pass and cancel a trip |
+| Operator | `operator@demo.lezdezhet.test` | Change capacity, report delays and validate a pass on assigned departures |
+| Admin | `admin@demo.lezdezhet.test` | Manage roles and grants, issue a simulated refund and inspect the audit log |
+
+> [!TIP]
+> Open a private browser window for the operator and keep the passenger window open. Report a delay on the passenger’s booked departure, then return to the passenger tab to see the update.
+
+Keep the seeded demo on localhost. `LEZDEZHET_DEMO_SEED=0` disables provisioning on the backend. It does not remove existing accounts.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Web["Next.js · React · Tailwind"] --> API["FastAPI"]
+    UI["Streamlit"] --> API
+    API --> Plan["Routes and timetables"]
+    API --> Pass["Booking and QR validation"]
+    API --> Recovery["Disruption recovery"]
+    Plan --> DB[("SQLite via SQLAlchemy")]
+    Pass --> DB
+    Recovery --> DB
+    Plan -.-> Walk["OSRM or local estimate"]
+    style Web fill:#603afa,color:#fff,stroke:#4c29db
+    style API fill:#123761,color:#fff,stroke:#123761
+    style DB fill:#08776c,color:#fff,stroke:#08776c
 ```
 
-Open http://localhost:8501. API documentation: http://localhost:8000/docs.
-`streamlit run app.py` is an equivalent root entry point for the same UI.
-The frontend needs the running API; it never falls back to direct DB access.
-
-Or run all services with persistent SQLite storage:
-
-```powershell
-docker compose up --build
-```
-
-## Structure
-
-- `app/api.py`: authenticated REST endpoints and public timetable search.
-- `app/schemas.py`: validated request/response DTOs (no password hashes).
-- `app/client.py`: UI HTTP client; bearer token stays in Streamlit session state.
-- `app/main.py`, `app/views/`: one passenger/operator/admin Streamlit interface.
-- `app/models.py`, `app/database.py`: single ER schema, migration, idempotent seed.
-- `app/services/`: authorization, checkout/refunds, recovery, audit, routing.
-- `tests/`: service, REST, transactional and Streamlit-through-REST tests.
-- `data/`: runtime SQLite DB, ignored by Git. No shipped pre-populated databases.
-
-The obsolete `lezdezhet_prototype/`, duplicated source dump, unused JSON seed,
-compiled Python caches and old database artifacts have been removed from Git.
-The maintained seed is `app/database.py`; legacy code remains in Git history.
-
-## Startup, demo accounts and data
-
-FastAPI startup calls `init_db()`, which creates tables, migrates old JSON legs,
-and idempotently seeds missing demo data. `seed_db()` can safely be repeated;
-it preserves existing credentials, suspensions and explicitly revoked grants.
-Set `LEZDEZHET_DEMO_SEED=0` on the backend to disable demo provisioning.
-Default DB: `data/lezdezhet_aktobe.db`; override using `DATABASE_URL`.
-
-Local demonstration accounts (all use `LezdeZheT-demo-2026!`):
-
-| Role | Email |
+| Area | Start here |
 | --- | --- |
-| Passenger | passenger@demo.lezdezhet.test |
-| Operator | operator@demo.lezdezhet.test |
-| Admin | admin@demo.lezdezhet.test |
+| Web interface | [Journey planner](web/app/Planner.jsx) · [Station board](web/app/RailBoard.jsx) · [Trip updates](web/app/TripUpdates.jsx) |
+| Routing | [City network](app/services/city.py) · [Timetables](app/services/timetable.py) · [Station transfers](app/services/connections.py) |
+| Transactions | [Booking](app/services/booking.py) · [Recovery](app/services/disruption_engine.py) · [Audit](app/services/audit.py) |
+| API and storage | [API routes](app/api.py) · [Models](app/models.py) · [Database setup](app/database.py) |
+| Other clients | [Streamlit](app/main.py) · [Separate Expo prototype](mobile/README.md) |
 
-These are synthetic public demo credentials; keep this demo on localhost.
-Passwords are hashed with Argon2id. No arbitrary-role public registration.
-
-Synthetic routes cover Central Market → Aktobe Station → Aktobe-2 → 11th
-Microdistrict (850 KZT), Batys-2 and Airport. Departures are seeded for the next
-local day at first initialization; startup does not move existing schedules.
-Capacity and operator grants are seeded too. Storage is UTC; UI displays
-Asia/Aqtobe (UTC+5). Search defaults to the next available departure date.
-
-## M2 behavior
-
-- Relational `BookingSegment` contains ordered legs and booking-specific pickup
-  times. `segments_json` remains only as an additive legacy migration column;
-  search, checkout and recovery do not read it at runtime.
-- Simulated checkout validates fare, capacity and connections atomically. A
-  unique checkout reference makes retries idempotent. One master QR covers all legs.
-- Delay/cancellation recovery updates booked pickup times and capacity-checked
-  alternatives without changing published departure/arrival schedules. Missed
-  connections are flagged for assistance; passenger view shows old/new times
-  and **No Extra Fee (0 KZT)**, without claiming an unconfirmed replacement.
-- Passenger cancellation and admin forced refunds are simulated and audited.
-- Operators can edit fares/capacities, report disruptions and validate QR passes
-  only for assigned departures. API and services both enforce authorization.
-- Admin manages non-admin roles, suspension, grants, bookings and audit events.
-- API derives passenger identity from the session, never from a submitted user ID.
-  Revoked/suspended sessions are rejected on every protected request.
-
-## Walking estimates and accessibility
-
-No 2GIS dependency or key is used. OSRM requests use
-`https://router.project-osrm.org/route/v1/foot/...`, bounded timeouts and a
-per-search request cap. Importantly, the public URL returned `mode=driving` in
-our live Aktobe check. The application requests step metadata and accepts only
-walking/foot responses; car or malformed responses trigger Haversine fallback
-(1.3 detour factor, 75 m/min). It never presents car travel time as walking time.
-
-Built-in Aktobe coordinates are approximate demo stop centres, not surveyed
-entrances. Same-stop transfers use the timetable minimum (10 minutes).
-For separate entrances, set backend `OSRM_TRANSFER_POINTS_FILE` (or
-`TRANSFER_POINTS_FILE`) to JSON `{ "Station": { "Route name": [lat, lon] } }`.
-`OSRM_OFFLINE=1` disables external calls. Heavy luggage multiplies the minimum
-by 1.25; reduced mobility by 1.5. Result cards explicitly label estimate sources.
-Real pedestrian accuracy remains unverified without surveyed entrances.
-
-KZ/RU/EN labels, high contrast, semantic route lists, polite disruption regions,
-compact 136px QR with descriptive alt and boarding times, visible luggage/
-mobility controls, and 44px minimum control targets are included. Cancellation
-copy describes the refund. There is no eSpeak, generated audio or playback UI.
-Automated semantics checks do not certify WCAG or NVDA usability. Manual
-multilingual NVDA traversal and mobile/contrast audit remain acceptance work;
-Windows accessibility settings and Narrator are not required or changed.
+Checkout verifies prices, capacity and connections in one transaction. Retries reuse the checkout reference. Each booked leg stores its own pickup time, so a delay can change an individual itinerary while preserving the published schedule.
 
 ## Verification
 
+From the repository root after the local setup, run the Python suite, JavaScript tests and production build.
+
 ```powershell
-$env:PYTHONDONTWRITEBYTECODE = "1"
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests
+cd web
+npm test
+npm run build
 ```
 
-Tests cover fresh/idempotent seeding, foreign keys, receipt-failure rollback,
-recovery, immutable published schedules, operator scoping, session revocation,
-audit events, QR, refunds, OSRM malformed/non-walking/timeout fallback, dated
-search and UI workflows through the real ASGI REST boundary.
-The local seeded core REST latency check requires <200ms for search, bookings,
-checkout, audit, validation, disruption and cancellation; it excludes password
-hashing and external routing. It is not a 100-concurrent-user load test.
+The [browser smoke test](web/tests/browser.py) exercises registration, all three travel modes, QR passes, a delay and cancellation with a temporary database. See [verification instructions](docs/guide.md#verification) for prerequisites.
 
-## Sprint 2.1 — Aktobe city buses
+## Data and limits
 
-Sign in as a passenger and open **Aktobe buses**. Try ЖК Сункар → Аэропорт
-with one transfer (46 → Автовокзал Сапар → 8). Set the limit to zero to
-check the direct-only result.
+- **Buses** · [Routes 8, 15, 22, 24 and 46](app/aktobe.json) use local stop patterns and estimated headways. The map leaves gaps where road geometry is missing.
+- **Taxi and rail** · Prices and availability are synthetic. Taxi distance uses a detour factor. Rail times are reference snapshots.
+- **Location** · Browser geolocation is opt-in. The countdown uses schedule data. Vehicles do not transmit GPS positions.
+- **Accessibility** · Three interface languages, high contrast and semantic status updates are available. Manual screen-reader verification remains open.
 
-Startup imports missing route patterns from `app/aktobe.json`. GET
-`/api/city/routes` lists the sources and ordered stops for 8, 15, 22, 24 and 46.
-GET `/api/city/plan` accepts exact stop names as origin and destination and
-max_transfers (0–2). It minimizes transfers, then stop count, not travel time.
-
-This snapshot follows the linked 2GIS patterns, including Тлеу батыр for 15
-and АЗХС for 22 where other listings disagree. The 106 distinct names are
-transfer hubs by name only. Platforms and walking distances are unverified.
-80 KZT per boarding is an estimate. No scheduled departures, seat inventory
-or valid tickets are inferred from the patterns. Checkout remains in Demo trips.
-
-## Sprint 2.2 — original bus map snapshot
-
-Under Aktobe buses, choose Your journey or a route number. Pan, zoom and
-hover over markers. Orange markers indicate changes on the selected journey.
-CARTO background tiles require internet and WebGL. The text itinerary,
-unmapped stop list and source links are available separately.
-
-[app/aktobe_osm.json](app/aktobe_osm.json) is a local reference dataset
-© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
-distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-Extracted via OSM API 0.6 on 2026-12-13 within 57.10–57.26 E, 50.22–50.38 N.
-Each entry retains its OSM object and label. Matching includes local aliases.
-In the original snapshot 64 named hubs use one representative transit node, not a guaranteed boarding
-side. The airport uses a terminal outline vertex (way 150023603, node
-1629634090). Lines join consecutive mapped stops only, not road geometry.
-41 names lack a match. Review aliases and direction-specific platforms before
-using these coordinates for walking estimates.
-
-## Sprint 2.3 — directional road and transfer estimates
-
-Open Aktobe buses and choose ЖК Сункар → Пятак with one transfer.
-Select Автовокзал Сапар under Map view to zoom to the walking estimate.
-ЖК Сункар → Аэропорт uses the same mapped point on both legs.
-
-- `app/city_points.json` keys are route number / zero-based position in
-  `app/aktobe.json`. Keep the files in sync when changing stop order.
-  Individual sources include [Bustime](https://busti.me/aktobe/), OSM
-  and [UrbanPlaces](https://urbanplaces.su/kz_aktyubinskaya-oblast/aktobe/card-70000001082881636-madikonur).
-  91 names have transit references, 14 are tentative aliases or landmarks.
-  Магазин Арай is missing. Source links and approximate labels are in the UI.
-- `app/city_paths.json` contains 251 of 257 directed road sections plus
-  same-hub walking estimates. Derived from © OpenStreetMap contributors
-  under [ODbL 1.0](https://www.openstreetmap.org/copyright).
-  Rebuild with `python scripts/build_city_paths.py INPUT_DIRECTORY` using
-  OSM API 0.6 map extracts named osm-*.json covering the bounds above.
-  No routing API or key is needed at runtime.
-- The graph uses road class, access and one-way tags. Turn restrictions,
-  temporary closures and actual operator tracks are unverified. Walking
-  estimates include short connectors to nearby graph nodes and may include
-  streets without surveyed sidewalks. No accessibility guarantee.
-- /api/city/plan returns start_index per leg and walks per transfer.
-  A null distance means unknown, zero means coincident reference points.
-  Minutes are rounded up at 75 m/min. The planner still prioritizes
-  transfer count and stop count. There is no timetable feasibility check.
-
-## Sprint 2.4 — location, addresses and journey preferences
-
-Install the updated requirements (Streamlit components v2). In Aktobe buses
-choose a stop, address or a one-time browser position for departure. Location
-requires HTTPS or localhost and an explicit click. The app sends coordinates
-to the planning backend in a POST body and does not write them to the DB.
-Switch back to Stop or sign out to clear the selection. No external geocoder.
-
-Try Абилкайыр Хана 10 → Абилкайыр Хана 101А. The local index contains
-21,545 street / house entries with OSM aliases where available. Building
-centres are approximate. Rebuild with
-`python scripts/build_addresses.py INPUT_DIRECTORY` from the same OSM
-extracts as Sprint 2.3. The address database is derived from
-[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
-and distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-
-POST /api/city/journey accepts start/end stop names or origin/destination
-coordinates [longitude, latitude], max_transfers (0–2) and priority.
-Each coordinate selects up to five distinct mapped stops within 2 km.
-Fastest minimizes elapsed time, cheapest (UI default) minimizes boarding
-fares then time, comfortable minimizes boardings then walking minutes then time.
-The original GET /api/city/plan retains its existing stop-count ranking.
-
-Estimates assume 18 km/h, 25 seconds per stop, 500 m where a road section is
-missing, 5 minutes waiting per boarding and 5 minutes per unknown transfer.
-Initial and final walking use 1.3 times straight-line distance at 75 m/min.
-Times do not reflect real departures, traffic or verified accessible paths.
-
-## Sprint 2.5 — estimated bus timetable and demo passes
-
-In Aktobe buses open All bus schedules and upcoming arrivals. Select a route
-for three upcoming estimates per stop. Search a journey, choose a boarding
-time, expand each leg for its stop times and confirm simulated payment.
-Open My passes for the QR. Only this demo's assigned operator can validate it.
-No tickets are issued by operators, no money moves and there is no GPS feed.
-
-24kz approximate daily windows and ranges (not verified operator GTFS):
-[8](https://www.24kz.ru/aktobe/route/319/),
-[15](https://www.24kz.ru/aktobe/route/304/),
-[22](https://www.24kz.ru/aktobe/route/331/),
-[24](https://www.24kz.ru/aktobe/route/309/),
-[46](https://www.24kz.ru/aktobe/route/332/).
-Termini differ especially on 15, 22 and 46. Apply only the approximate
-service window to the local ordered stop patterns. The model uses 15, 20 or
-30 minute headways, travel estimates from Sprint 2.4, and at least ten
-minutes to transfer. The latest origin departure is bounded by the published
-window. Stop times may extend beyond it. No holiday exceptions are known.
-The route ranking precedes schedule selection. Times use Asia/Aqtobe.
-
-GET /api/city/arrivals?number=8 and POST /api/city/timetable are read-only.
-POST /api/city/bookings requires passenger authentication and a checkout UUID.
-Startup creates city_rides. Trip and StopTime are populated lazily when booking.
-A city ride maps a trip and ordered position range to a standard route segment.
-The standard settlement, booking legs, QR checking, cancellation and refund
-policy apply. Seat loads count overlapping sections of a simulated departure.
-
-
-## Sprint 2.6 — web client
-
-The default screen previews a city trip. Choose a stop or enter a street and house number.
-Location is opt-in. Bus routes and walking estimates use the same data as Sprint 2.5.
-Gaps represent missing road sections. Rebuild web/public/aktobe.svg with
-`python scripts/build_web_map.py INPUT_DIRECTORY` using the Sprint 2.3 OSM extracts.
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
-Demo trains and taxis are seeded offers with schematic connectors. A combined demo
-itinerary is available in both modes. No dispatch, carrier sale or real charge occurs.
-The API creates future demo departures on restart if the previous ones have elapsed.
-Bookings use the existing user account. The browser stores its token in sessionStorage.
-The header opens timetables and tickets. Staff sign-in opens the corresponding workspace.
-Use a private local instance for demo accounts. Do not publish demo credentials or test bookings.
-
-## Sprint 2.7.1 — on-demand taxi demo
-
-Choose Taxi, then a stop, address, browser location or pickup pin. The dashed line is schematic. POST /api/taxi/quote estimates distance from local coordinates with a 1.3 detour factor, rounded up to 0.1 km. Allow five minutes for pickup and 30 km/h for travel. Economy is 350 + 90 KZT/km and Comfort is 500 + 120 KZT/km, rounded up to 10 KZT. These are synthetic rates without live traffic or driver dispatch.
-
-POST /api/taxi/bookings requires a passenger token, tariff, expected_total and unique checkout_id. Pickup is calculated again at checkout. The ticket keeps endpoint labels, not precise GPS coordinates. The combined itinerary still uses scheduled demo departures. Restart FastAPI to create the taxi_rides table.
-
-## Sprint 2.7.2 — intercity rail demo
-
-In the Next.js planner open Train → Intercity. GET /api/rail shows three simulated service days starting tomorrow in Aktobe time. Reference times come from [692Х to Atyrau](https://poezdato.net/raspisanie-poezda/692--aktobe--atyrau/) and [206Ц to Astana](https://poezdato.net/raspisanie-poezda/206--aktobe--nur-sultan/). These are illustrative snapshots. Actual running days and times vary. There is no live railway provider integration.
-
-POST /api/rail/bookings accepts number, day, coach (open or coupe), expected_total and checkout_id. Each coach class has separate synthetic capacity. The QR pass and cancellation follow the existing demo booking rules. The suburban and combined options retain their original demo segments.
-
-## Sprint 2.7.3 — a single pass to the train
-
-In Train → Intercity select a train and coach, then enable “Include station transfer”. Choose a city stop and taxi class. POST /api/connections plans backwards from the selected departure, allowing 30 minutes for boarding and at least 10 minutes between a bus and a taxi. Options cover direct buses to the station, direct taxis, and one feeder bus plus taxi. They are ordered by total simulated fare. Within a mode the planner favours later starts, preferring a mixed journey cheaper than the direct taxi when possible.
-
-POST /api/connections/bookings rechecks the choice and fare before committing all legs under one QR pass. Restart FastAPI to create connection_receipts. Timetables, taxi availability and fares remain demo estimates.
-
-## Sprint 2.8 — passenger updates
-
-With a passenger signed in, the visible Next.js tab checks bookings every 15 seconds and on return to the tab. Open My passes for a schedule-based countdown, transfer status and changed times. Refresh manually after a network error. These are in-app updates only, without GPS tracking or background push. For an intercity connection, recovery keeps the 30-minute boarding margin and does not automatically change travel day or coach class. If no replacement is available, contact the operator. QR validation remains per confirmed leg.
+[Data sources, attribution and routing assumptions](docs/guide.md)　·　[Tests](tests/)　·　[Back to top ↑](#lezdezhet)
