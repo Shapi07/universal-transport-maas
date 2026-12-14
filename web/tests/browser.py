@@ -18,6 +18,25 @@ def check(page):
         page.locator(".pass svg").nth(expected - 1).wait_for()
         click("Закрыть")
 
+    page.locator('.map[data-ready="true"]').wait_for(timeout=20000)
+    assert int(page.locator(".map").get_attribute("data-paths")) > 0
+    assert page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/tiles/'))")
+    assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('/aktobe.svg'))")
+    if page.locator(".map").get_attribute("data-engine") == "maplibre":
+        before = float(page.locator(".map").get_attribute("data-zoom"))
+        click("+")
+        page.wait_for_function("z=>Number(document.querySelector('.map').dataset.zoom)>z+0.8", arg=before)
+        click("Слои")
+        click("Показать маршрут")
+        page.wait_for_function("z=>Math.abs(Number(document.querySelector('.map').dataset.zoom)-z)<0.1", arg=before)
+    click("Тёмная тема")
+    page.locator(".shell.dark").wait_for()
+    page.reload()
+    page.locator(".shell.dark .result").wait_for()
+    assert page.locator(".shell").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(0, 0, 0)"
+    click("Контраст")
+    page.locator(".shell.dark.contrast").wait_for()
+    click("Контраст")
     click("Войти")
     click("Зарегистрироваться")
     page.locator("[name=name]").fill("Demo")
@@ -26,6 +45,8 @@ def check(page):
     click("Создать аккаунт")
     page.locator("dialog").wait_for(state="hidden")
     pay(1)
+    click("Тёмная тема")
+    page.locator(".shell:not(.dark)").wait_for()
     for count, mode in enumerate(["Такси", "Поезд"], 2):
         click(mode)
         page.locator(".result").filter(has_text=mode).wait_for()
@@ -117,7 +138,7 @@ def check(page):
     page.context.set_geolocation({"longitude":57.2165,"latitude":50.28175})
     click("Остановки рядом")
     page.locator(".foot-summary").filter(has_text="Пешком").wait_for()
-    page.locator(".leaflet-overlay-pane path[stroke-dasharray]").first.wait_for(state="attached")
+    page.locator('.map[data-dashed="true"]').wait_for()
     page.get_by_role("button",name="Отсюда").first.click()
     assert page.get_by_label("Откуда",exact=True).input_value()=="Железнодорожный вокзал"
     page.locator(".lang select").select_option("1")

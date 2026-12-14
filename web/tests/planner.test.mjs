@@ -143,9 +143,43 @@ test("all 16 routes connect the first and last mapped stops with no breaks", () 
   for (const [n, r] of Object.entries(routes)) {
     const stops = r.stops.map((_, i) => points[n + "/" + i]?.pos);
     const parts = busPaths(stops, roads, n, 0);
+    for (const part of parts)
+      for (const [lon, lat] of part.path)
+        assert.ok(lon > 56 && lon < 58 && lat > 49 && lat < 51);
     assert.deepEqual(parts[0].path[0], stops[0]);
     for (let i = 1; i < parts.length; i++)
       assert.deepEqual(parts[i - 1].path.at(-1), parts[i].path[0]);
     assert.deepEqual(parts.at(-1).path.at(-1), stops.at(-1));
+  }
+});
+
+test("all local XYZ tiles covering Aktobe are present and encoded as WebP", () => {
+  const config = JSON.parse(
+    readFileSync(new URL("../app/tiles.json", import.meta.url)),
+  );
+  const [west, south, east, north] = config.bounds;
+  for (let z = config.minzoom; z <= config.maxzoom; z++) {
+    const x = (lon) => Math.floor(((lon + 180) / 360) * 2 ** z);
+    const y = (lat) =>
+      Math.floor(
+        ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) *
+          2 ** z,
+      );
+    for (let a = x(west); a <= x(east); a++)
+      for (let b = y(north); b <= y(south); b++) {
+        const file = new URL(
+          "../public/tiles/" +
+            config.version +
+            "/" +
+            z +
+            "/" +
+            a +
+            "/" +
+            b +
+            ".webp",
+          import.meta.url,
+        );
+        assert.equal(readFileSync(file).toString("ascii", 8, 12), "WEBP");
+      }
   }
 });

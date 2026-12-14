@@ -1,6 +1,19 @@
 export default {
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   devIndicators: false,
+  async headers() {
+    return [
+      {
+        source: "/tiles/:version/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

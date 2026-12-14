@@ -182,3 +182,9 @@ Driver dispatch applies to new standalone taxi bookings only. Share MANAGED_ROLE
 
 ## Sprint 2.9.5
 Rail demo has four reference departures per day for seven simulated days. Preserve number/day when changing the margin. The station wait is computed from the actual arrival, including early last buses. Keep the demo calendar separate from provider operating dates.
+
+## Map and theme checks
+Keep bus geometry and stops in longitude/latitude order through busPaths. Convert both to Leaflet latitude/longitude only when rendering. Test the bounds on the initial route and persistence of the pink theme separately from the contrast toggle.
+
+## Sprint 3.0.1–3.0.3
+MapLibre uses local 512 CSS-pixel XYZ WebP tiles and a GeoJSON overlay. Leaflet uses the same tiles with a zoom offset of -1. Run node build-tiles.mjs in web after updating aktobe.svg. The SVG is a build input only. Test with WebGL enabled and disabled.

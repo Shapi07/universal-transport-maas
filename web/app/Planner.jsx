@@ -281,15 +281,21 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     comfortable: t("Удобнее", "Ыңғайлы", "Easiest"),
   };
   useEffect(() => {
-    api("city/map")
+    const controller = new AbortController();
+    api("city/map", null, "GET", controller.signal)
       .then(G)
-      .catch((e) => E(e.message));
-    api("city/routes")
+      .catch((e) => {
+        if (!controller.signal.aborted) E(e.message);
+      });
+    api("city/routes", null, "GET", controller.signal)
       .then((r) => {
         setDirectory(r);
         N([...new Set(r.flatMap((x) => x.stops))].sort());
       })
-      .catch((e) => E(e.message));
+      .catch((e) => {
+        if (!controller.signal.aborted) E(e.message);
+      });
+    return () => controller.abort();
   }, [revision]);
   useEffect(() => {
     const ctrl = new AbortController();

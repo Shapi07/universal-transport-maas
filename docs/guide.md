@@ -151,7 +151,7 @@ $env:WEB_TEST_PORT = "3000"
 
 ## Data sources and implementation history
 
-The following notes describe successive snapshots. Earlier instructions for **Aktobe buses** refer to the Streamlit interface. The current Next.js client uses Leaflet and a local SVG map. City checkout arrived in Sprint 2.5.
+The following notes describe successive snapshots. Earlier instructions for **Aktobe buses** refer to the Streamlit interface. The current Next.js client uses MapLibre GL JS and local WebP tiles, with a Leaflet fallback. City checkout arrived in Sprint 2.5.
 
 ## Sprint 2.1 — Aktobe city buses
 
@@ -277,7 +277,7 @@ policy apply. Seat loads count overlapping sections of a simulated departure.
 The default screen previews a city trip. Choose a stop or enter a street and house number.
 Location is opt-in. Bus routes and walking estimates use the same data as Sprint 2.5.
 Dashed bus sections denote estimates. Rebuild web/public/aktobe.svg with
-`python scripts/build_web_map.py INPUT_DIRECTORY` using the Sprint 2.3 OSM extracts.
+`python scripts/build_web_map.py INPUT_DIRECTORY` using the Sprint 2.3 OSM extracts. Then run `node build-tiles.mjs` from `web/` and include the generated `public/tiles` directory and `app/tiles.json` in the build. Tile URLs include the source version for browser caching. Bump the format version in the generator when changing the encoding or projection.
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 Demo trains and taxis are seeded offers with schematic connectors. A combined demo
 itinerary is available in both modes. No dispatch, carrier sale or real charge occurs.

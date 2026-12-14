@@ -1,5 +1,5 @@
 "use client";
-import L from "leaflet";
+import tiles from "./tiles.json";
 import { place, busPaths } from "./planner.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -10,7 +10,7 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
-const colors = ["#6842ec", "#009e95", "#df7017"];
+const colors = ["#c43670", "#009e95", "#df7017"];
 const labels = [
   [50.303, 57.171, "Актобе", "city"],
   [50.26, 57.134, "БАТЫС-2"],
@@ -31,7 +31,7 @@ function tag(text, kind, color) {
   e.className = "mappin " + kind;
   e.textContent = text;
   e.style.setProperty("--pin", color);
-  return L.divIcon({ className: "marker-wrap", html: e, iconSize: [0, 0] });
+  return e;
 }
 export default function Map({
   geo,
@@ -48,64 +48,59 @@ export default function Map({
 }) {
   const node = useRef(),
     ref = useRef(),
+    lastView = useRef(null),
     fit = useRef(() => {});
   const [detail, setDetail] = useState(true),
     [full, setFull] = useState(false);
+  const [engine, setEngine] = useState(null);
   useEffect(() => {
-    const m = L.map(node.current, {
-      zoomControl: false,
-      attributionControl: false,
-      zoomSnap: 0.1,
-      minZoom: 10,
-      maxZoom: 17,
-      maxBounds: [
-        [50.12, 56.94],
-        [50.46, 57.51],
-      ],
-    }).setView([50.282, 57.18], 13);
-    ref.current = m;
-    L.imageOverlay("/aktobe.svg", [
-      [50.18, 57.02],
-      [50.38, 57.42],
-    ]).addTo(m);
-    const observer = new ResizeObserver(() => {
-      m.invalidateSize();
-      fit.current();
-    });
-    observer.observe(node.current);
+    let disposed = false,
+      observer;
+    const root = node.current;
+    const url =
+      location.origin + "/tiles/" + tiles.version + "/{z}/{x}/{y}.webp";
+    async function mount() {
+      let map;
+      try {
+        const { glMap } = await import("./glMap");
+        if (disposed) return;
+        map = glMap(root, url);
+      } catch {
+        const { tileMap } = await import("./tileMap");
+        if (disposed) return;
+        root.replaceChildren();
+        map = tileMap(root, url);
+      }
+      ref.current = map;
+      setEngine(map);
+      observer = new ResizeObserver(() => {
+        map.resize();
+        fit.current();
+      });
+      observer.observe(root);
+    }
+    mount();
     return () => {
-      observer.disconnect();
-      m.remove();
+      disposed = true;
+      observer?.disconnect();
+      ref.current?.remove();
+      ref.current = null;
     };
   }, []);
   useEffect(() => {
-    const m = ref.current,
-      g = L.layerGroup().addTo(m),
-      coords = [];
+    if (!engine) return;
+    const coords = [],
+      pins = [],
+      lines = [],
+      circles = [];
     const pin = (p, text, kind, color, z = 0) =>
-      L.marker(p, {
-        icon: tag(text, kind, color),
-        interactive: false,
-        keyboard: false,
-        zIndexOffset: z,
-      }).addTo(g);
+      pins.push({ p, el: tag(text, kind, color), z });
     if (detail)
       for (const [lat, lon, name, type] of labels)
         pin([lat, lon], name, "district " + (type || ""), "", -1000);
     const line = (path, c, dash) => {
       if (path.length < 2) return;
-      L.polyline(path, {
-        weight: 10,
-        color: "#fff",
-        opacity: 0.98,
-        interactive: false,
-      }).addTo(g);
-      L.polyline(path, {
-        weight: 6,
-        color: c,
-        dashArray: dash,
-        interactive: false,
-      }).addTo(g);
+      lines.push({ path, color: c, dash });
       coords.push(...path);
     };
     const ends = [],
@@ -121,13 +116,7 @@ export default function Map({
         line(path, "#1664c0", "3 8");
         coords.push(...path);
       }
-      L.circleMarker(here, {
-        radius: 9,
-        color: "#fff",
-        fillColor: "#1467ff",
-        fillOpacity: 1,
-        weight: 3,
-      }).addTo(g);
+      circles.push({ p: here, radius: 9, color: "#fff", fill: "#1467ff" });
       pin(target, nearby.name, "terminal start", colors[0], 900);
     } else if (trip && geo) {
       trip.legs.forEach((leg, i) => {
@@ -136,16 +125,19 @@ export default function Map({
               leg.number.toUpperCase()
             ]
           : colors[i];
-        const stops =
+        const positions =
           mode === 0
             ? leg.stops.map((name, j) => {
                 const key = leg.number + "/" + (leg.start_index + j),
                   p = geo.points[key];
-                return p && p.name === name ? flip(p.pos) : null;
+                return p && p.name === name ? p.pos : null;
               })
-            : leg.points
-              ? leg.points.map(flip)
-              : leg.stops.map((s) => geo.demo[s.toLowerCase()]);
+            : null;
+        const stops = positions
+          ? positions.map((p) => p && flip(p))
+          : leg.points
+            ? leg.points.map(flip)
+            : leg.stops.map((s) => geo.demo[s.toLowerCase()]);
         stops.forEach((p, j) => {
           if (p) {
             coords.push(p);
@@ -154,12 +146,12 @@ export default function Map({
         });
         if (mode === 0) {
           for (const part of busPaths(
-            stops,
+            positions,
             geo.roads,
             leg.number,
             leg.start_index,
           )) {
-            line(part.path, c, part.estimate ? "9 7" : undefined);
+            line(part.path.map(flip), c, part.estimate ? "9 7" : undefined);
           }
         } else if (leg.path?.length) {
           const path = leg.path.map(flip);
@@ -183,17 +175,7 @@ export default function Map({
         if (w.path.length) line(w.path.map(flip), "#eb7b20", "2 7");
       if (detail)
         for (const [p, label, c] of dots) {
-          const text = document.createElement("span");
-          text.textContent = label;
-          L.circleMarker(p, {
-            radius: 4,
-            color: c,
-            weight: 2,
-            fillColor: "#fff",
-            fillOpacity: 1,
-          })
-            .addTo(g)
-            .bindTooltip(text);
+          circles.push({ p, name: label, color: c, fill: "#fff", radius: 4 });
         }
       for (const [p, text, c] of badges) pin(p, text, "badge", c, 600);
       for (const [p, text, kind, c] of ends)
@@ -202,40 +184,40 @@ export default function Map({
         if (point?.pos && mode === 0) {
           const p = flip(point.pos);
           coords.push(p);
-          L.circleMarker(p, {
-            radius: 9,
-            color: "#fff",
-            weight: 3,
-            fillColor: "#1467ff",
-            fillOpacity: 1,
-          }).addTo(g);
+          circles.push({ p, radius: 9, color: "#fff", fill: "#1467ff" });
         }
     }
+    const clear = engine.draw({ lines, pins, circles });
+    node.current.dataset.paths = String(lines.length);
+    node.current.dataset.dashed = String(lines.some((l) => l.dash));
     fit.current = () => {
-      if (coords.length) {
-        const narrow = m.getSize().x < 550;
-        const wideRoute = trip?.legs.some((l) =>
-          l.stops.some((stop) => stop.length > 20),
-        );
-        m.fitBounds(coords, {
-          paddingTopLeft: [
-            wideRoute ? (narrow ? 74 : 112) : narrow ? (mode ? 81 : 33) : 86,
-            narrow ? 68 : 100,
-          ],
-          paddingBottomRight: [
-            wideRoute ? (narrow ? 128 : 182) : narrow ? (mode ? 108 : 83) : 122,
-            narrow ? 52 : 90,
-          ],
-          maxZoom: 15,
-          animate: false,
-        });
-      }
+      const w = node.current.clientWidth,
+        h = node.current.clientHeight;
+      if (!coords.length || !w || !h) return;
+      const side = Math.min(w * 0.21, w < 550 ? 75 : 120);
+      engine.fit(coords, {
+        left: side,
+        right: side,
+        top: Math.min(h * 0.25, 100),
+        bottom: Math.min(h * 0.18, 88),
+      });
     };
-    fit.current();
-    return () => {
-      m.removeLayer(g);
-    };
+    // Keep the current zoom when the user changes language or hides labels.
+    const previous = lastView.current;
+    if (
+      !previous ||
+      previous.trip !== trip ||
+      previous.position !== position ||
+      previous.geo !== geo ||
+      previous.key !== nearby?.key ||
+      previous.approach !== approach
+    ) {
+      fit.current();
+      lastView.current = { trip, position, geo, key: nearby?.key, approach };
+    }
+    return clear;
   }, [
+    engine,
     geo,
     trip,
     mode,
@@ -253,17 +235,12 @@ export default function Map({
       setPlacing(false);
       return;
     }
-    if (!placing) return;
-    const m = ref.current;
-    function pick({ latlng }) {
-      (placing === "end" ? onDropoff : onPickup)([latlng.lng, latlng.lat]);
+    if (!placing || !engine) return;
+    return engine.pick((pos) => {
+      (placing === "end" ? onDropoff : onPickup)(pos);
       setPlacing(false);
-    }
-    m.on("click", pick);
-    return () => {
-      m.off("click", pick);
-    };
-  }, [placing, onPickup, onDropoff]);
+    });
+  }, [engine, placing, onPickup, onDropoff]);
   return (
     <section
       className={"mapbox " + (full ? "fullscreen" : "")}
@@ -316,10 +293,10 @@ export default function Map({
         {full ? <Minimize2 /> : <Maximize2 />}
       </button>
       <div className="zoom float">
-        <button aria-label="+" onClick={() => ref.current.zoomIn()}>
+        <button aria-label="+" onClick={() => engine?.zoomIn()}>
           <Plus />
         </button>
-        <button aria-label="−" onClick={() => ref.current.zoomOut()}>
+        <button aria-label="−" onClick={() => engine?.zoomOut()}>
           <Minus />
         </button>
       </div>

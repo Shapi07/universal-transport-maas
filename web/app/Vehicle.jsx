@@ -1,8 +1,8 @@
 export default function Vehicle({ mode }) {
   const train = mode === 2,
     gold = mode === 1;
-  const color = ["#7643e7", "#ffbd18", "#317bdf"][mode],
-    shadow = ["#4522ac", "#e5960c", "#1449a6"][mode];
+  const color = ["#eb84ab", "#ffbd18", "#317bdf"][mode],
+    shadow = ["#9b3863", "#e5960c", "#1449a6"][mode];
   return (
     <svg viewBox="0 0 130 70" aria-hidden="true" className="vehicle">
       <defs>
@@ -10,7 +10,7 @@ export default function Vehicle({ mode }) {
           <stop stopColor="#fff" />
           <stop
             offset=".21"
-            stopColor={gold ? "#ffe385" : train ? "#fafbff" : "#ac89ff"}
+            stopColor={gold ? "#ffe385" : train ? "#fafbff" : "#ffcada"}
           />
           <stop offset=".82" stopColor={train ? "#d5e1f3" : color} />
           <stop offset="1" stopColor={train ? color : shadow} />

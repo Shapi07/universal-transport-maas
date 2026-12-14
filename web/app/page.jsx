@@ -7,6 +7,8 @@ import {
   Ticket,
   UserRound,
   Contrast,
+  Moon,
+  Sun,
   ChevronDown,
   ArrowRight,
   Settings2,
@@ -21,6 +23,7 @@ import { Board, Passes, Staff } from "./Panels";
 
 export default function Home() {
   const [lang, L] = useState(0),
+    [dark, setDark] = useState(false),
     [contrast, C] = useState(false),
     [user, U] = useState(),
     [modal, M] = useState(""),
@@ -40,6 +43,7 @@ export default function Home() {
   }
   useEffect(() => {
     L(+localStorage.langIndex || 0);
+    setDark(localStorage.theme === "dark");
     C(localStorage.contrast === "1");
     if (sessionStorage.session)
       api("auth/me")
@@ -103,15 +107,19 @@ export default function Home() {
   };
   const props = { t, user, open, run, busy, modal };
   return (
-    <div className={contrast ? "shell contrast" : "shell"}>
+    <div
+      className={["shell", dark ? "dark" : "", contrast ? "contrast" : ""]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <header>
         <div className="bar">
           <a href="/" className="brand">
             <svg width="39" height="40" viewBox="0 0 40 40" aria-hidden>
-              <rect width="40" height="40" rx="13" fill="var(--purple)" />
+              <rect width="40" height="40" rx="13" fill="var(--pink)" />
               <path
                 d="M8 24L18 9H32L22 23H30L26 30H10L21 16H19L14 24Z"
-                fill="white"
+                fill="var(--on-pink)"
               />
             </svg>
             <span>
@@ -163,6 +171,22 @@ export default function Home() {
                 ))}
               </select>
             </label>
+            <button
+              className="theme-toggle"
+              title={
+                dark
+                  ? t("Светлая тема", "Жарық режим", "Light theme")
+                  : t("Тёмная тема", "Қараңғы режим", "Dark theme")
+              }
+              aria-label={t("Тёмная тема", "Қараңғы режим", "Dark theme")}
+              aria-pressed={dark}
+              onClick={() => {
+                setDark(!dark);
+                localStorage.theme = dark ? "light" : "dark";
+              }}
+            >
+              {dark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
             <button
               aria-label={t("Контраст", "Контраст", "Contrast")}
               aria-pressed={contrast}
