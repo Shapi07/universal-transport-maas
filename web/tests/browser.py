@@ -5,6 +5,52 @@ from uuid import uuid4
 from playwright.sync_api import sync_playwright
 
 
+def check_basemap(browser, proxy, errors, leaflet):
+    from base64 import b64decode
+    page = browser.new_page()
+    page.set_default_timeout(12000)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    if leaflet:
+        page.add_init_script("""const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type,...args) {
+            return type.startsWith('webgl') ? null : original.call(this,type,...args)
+        }""")
+    page.route("**/api/**", proxy)
+    page.route("**/basemap", lambda r: r.fulfill(json={"provider":"2gis"}))
+    fail = False
+    def tile(route):
+        if fail:
+            return route.fulfill(status=503, body="")
+        route.fulfill(headers={"Cache-Control":"no-store"}, content_type="image/png", body=b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
+    page.route("**/basemap/**", tile)
+    switch = page.locator(".provider-switch")
+    with page.expect_response("**/basemap/**"):
+        page.goto("http://127.0.0.1:" + os.getenv("WEB_TEST_PORT", "3000"))
+    view = page.locator('.mapbox[data-provider="2gis"] .map[data-ready=true]')
+    view.wait_for()
+    assert view.get_attribute("data-engine") == ("leaflet" if leaflet else "maplibre")
+    page.locator(".terminal.start").first.wait_for()
+    zoom = view.get_attribute("data-zoom")
+    switch.click()
+    page.locator("[data-provider=manual]").wait_for()
+    fail = True
+    with page.expect_response("**/basemap/**", timeout=4000) as response:
+        switch.click()
+    assert response.value.status == 503
+    page.locator("[data-provider=fallback]").wait_for()
+    assert page.locator(".map").get_attribute("data-zoom") == zoom
+    assert page.locator(".terminal.start").first.is_visible()
+    assert int(page.locator(".map").get_attribute("data-paths")) > 0
+    fail = False
+    with page.expect_response("**/basemap/**"):
+        switch.click()
+    page.wait_for_timeout(400)
+    view.wait_for()
+    print("basemap OK", leaflet, flush=True)
+    page.close()
+
+
 def check(page):
     page.goto('http://127.0.0.1:' + os.getenv("WEB_TEST_PORT", "3000"))
     page.locator(".result").wait_for()
@@ -201,6 +247,8 @@ if __name__ == "__main__":
             try:
                 errors=[]
                 page.on("pageerror",lambda e: errors.append(str(e)))
+                for leaflet in (False, True):
+                    check_basemap(browser, proxy, errors, leaflet)
                 check(page)
                 assert not errors, errors
                 from app.database import DEMO_PASSWORD
@@ -229,7 +277,7 @@ if __name__ == "__main__":
                 page.get_by_role("button", name="My passes",exact=True).first.click()
                 page.locator(".taxi-state").filter(has_text="Ride completed").first.wait_for(timeout=18000)
             except Exception:
-                print(page.locator(".results").inner_text()[:250])
+                print(errors, page.locator(".results").all_inner_texts()[:1])
                 raise
             finally:
                 browser.close()

@@ -191,3 +191,6 @@ MapLibre uses local 512 CSS-pixel XYZ WebP tiles and a GeoJSON overlay. Leaflet 
 
 ## Sprint 3.0.4–3.0.5
 Import Traffic.jsx with its explicit extension on Windows to distinguish traffic.mjs. Demo movement uses distance along the selected route. Platform matching requires stop name and coordinates, with direction from the route index.
+
+## Sprint 3.0.6 · 2026-12-14
+Local tiles stay enabled. Optional 2GIS raster via Next /basemap uses server env only. Browser fixtures must match no-store headers for Leaflet image retries. Next build, 14 Node tests and Edge smoke with mocked MapLibre/Leaflet failover passed. Live 2GIS verification pending demo access.

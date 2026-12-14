@@ -1729,3 +1729,23 @@ main.driver-main {
 .fleet [data-vehicle="bus"] {
   text-shadow: 0 1px 2px #0008;
 }
+
+.provider-switch {
+  position: absolute;
+  top: 74px;
+  left: 12px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 2px 10px #2625531c;
+  font-size: 12px;
+  font-weight: 700;
+}
+@container (max-width:590px) {
+  .provider-switch {
+    top: 58px;
+    left: 8px;
+  }
+}

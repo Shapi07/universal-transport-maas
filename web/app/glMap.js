@@ -100,6 +100,45 @@ export function glMap(node, url) {
   });
   node.dataset.engine = "maplibre";
   return {
+    add2gis(url, fail) {
+      const id = "dgis";
+      function error(e) {
+        if (
+          e.sourceId === id ||
+          e.source?.tiles?.[0] === url ||
+          String(e.error?.message).includes("/basemap/")
+        )
+          fail();
+      }
+      function attach() {
+        map.on("error", error);
+        map.addSource(id, {
+          type: "raster",
+          tiles: [url],
+          tileSize: 256,
+          bounds: tiles.bounds,
+          minzoom: 10,
+          maxzoom: 18,
+        });
+        map.addLayer(
+          {
+            id,
+            type: "raster",
+            source: id,
+            paint: { "raster-fade-duration": 100 },
+          },
+          "halo",
+        );
+      }
+      if (map.isStyleLoaded() || map.getLayer("halo")) attach();
+      else map.once("load", attach);
+      return () => {
+        map.off("load", attach);
+        map.off("error", error);
+        if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(id)) map.removeSource(id);
+      };
+    },
     resize: () => map.resize(),
     remove: () => map.remove(),
     zoomIn: () => map.zoomIn({ duration: 230 }),

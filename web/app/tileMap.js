@@ -32,6 +32,24 @@ export function tileMap(node, url) {
     .addTo(map);
   node.dataset.engine = "leaflet";
   return {
+    add2gis(remote, fail) {
+      const layer = L.tileLayer(remote, {
+        tileSize: 256,
+        minZoom: 10,
+        maxZoom: 18,
+        noWrap: true,
+        bounds: [
+          [south, west],
+          [north, east],
+        ],
+        keepBuffer: 1,
+      });
+      layer.once("tileerror", fail).addTo(map);
+      return () => {
+        layer.off("tileerror", fail);
+        layer.remove();
+      };
+    },
     resize: () => map.invalidateSize(),
     remove: () => map.remove(),
     zoomIn: () => map.zoomIn(),

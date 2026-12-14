@@ -166,3 +166,11 @@ The [browser smoke test](web/tests/browser.py) exercises registration, all three
 - **Accessibility** · Three interface languages, high contrast and semantic status updates are available. Manual screen-reader verification remains open.
 
 [Data sources, attribution and routing assumptions](docs/guide.md)　·　[Tests](tests/)　·　[Back to top ↑](#lezdezhet)
+
+## Sprint 3.0.6 · Карта Актобе
+
+По умолчанию работает бесплатная локальная карта OpenStreetMap. Для демонстрации с [2GIS Raster Tiles API](https://docs.2gis.com/maps/others/rastertiles/overview) скопируйте параметры из `web/.env.example` в `web/.env.local`, задайте `MAP_PROVIDER=2gis` и укажите ключ в `DGIS_RASTER_KEY`. Перезапустите Next.js. Для Docker Compose задайте те же параметры в корневом `.env` и выполните `docker compose up -d --build web`.
+
+Ключ остаётся на сервере Next.js. Без ключа или при `MAP_PROVIDER=local` запросов к 2GIS нет. Включённый сервер запрашивает тайлы видимой области Актобе по индексам z/x/y. Они расходуют квоту. Перед публичным запуском ограничьте доступ и частоту запросов к `/basemap/*`. Не публикуйте ключ или журналы внешних запросов.
+
+Кнопка на карте переключает подложку. При ошибке загрузки остаётся локальная карта, повторить подключение можно вручную. Изменение не затрагивает поиск адресов, расчёт пути и демонстрационное движение транспорта.

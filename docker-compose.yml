@@ -24,6 +24,9 @@ services:
         condition: service_healthy
   web:
     build: ./web
+    environment:
+      MAP_PROVIDER: ${MAP_PROVIDER:-local}
+      DGIS_RASTER_KEY: ${DGIS_RASTER_KEY:-}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

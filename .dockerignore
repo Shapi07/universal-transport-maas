@@ -8,3 +8,6 @@ mobile
 node_modules
 graphify-out
 web
+.env
+.env.*
+!.env.example

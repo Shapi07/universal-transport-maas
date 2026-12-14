@@ -58,6 +58,37 @@ export default function Map({
     [full, setFull] = useState(false);
   const [overlay, setOverlay] = useState(null);
   const [engine, setEngine] = useState(null);
+  const [provider, setProvider] = useState("local");
+  const remote = useRef(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/basemap", { signal: controller.signal, cache: "no-store" })
+      .then((r) => r.json())
+      .then((config) => {
+        if (!controller.signal.aborted && config.provider === "2gis")
+          setProvider(
+            sessionStorage.getItem("localMap") === "1" ? "manual" : "2gis",
+          );
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    if (!engine || provider !== "2gis") return;
+    let active = true;
+    const fail = () => {
+      if (active) setProvider("fallback");
+    };
+    remote.current = engine.add2gis(
+      location.origin + "/basemap/{z}/{x}/{y}",
+      fail,
+    );
+    return () => {
+      active = false;
+      remote.current?.();
+      remote.current = null;
+    };
+  }, [engine, provider]);
   useEffect(() => {
     let disposed = false,
       observer;
@@ -88,6 +119,8 @@ export default function Map({
     return () => {
       disposed = true;
       observer?.disconnect();
+      remote.current?.();
+      remote.current = null;
       ref.current?.remove();
       ref.current = null;
     };
@@ -276,6 +309,7 @@ export default function Map({
         (overlay?.stops.length ? "interactive-stops " : "") +
         (full ? "fullscreen" : "")
       }
+      data-provider={provider}
       aria-label={t("Карта", "Карта", "Map")}
     >
       <div
@@ -354,9 +388,30 @@ export default function Map({
           {t("– – Примерный путь", "– – Болжамды жол", "– – Estimated path")}
         </span>
       )}
-      <a className="attrib" href="https://www.openstreetmap.org/copyright">
-        © OpenStreetMap
-      </a>
+      {provider !== "local" && (
+        <button
+          className="provider-switch"
+          onClick={() => {
+            const local = provider === "2gis";
+            sessionStorage.setItem("localMap", local ? "1" : "0");
+            setProvider(local ? "manual" : "2gis");
+          }}
+        >
+          {provider === "2gis"
+            ? t("Локальная карта", "Жергілікті карта", "Local map")
+            : provider === "fallback"
+              ? t(
+                  "Сбой 2ГИС · Повторить",
+                  "2GIS қатесі · Қайталау",
+                  "2GIS unavailable · Retry",
+                )
+              : t("Включить 2ГИС", "2GIS қосу", "Enable 2GIS")}
+        </button>
+      )}
+      <div className="attrib">
+        {provider === "2gis" && <a href="https://2gis.kz/aktobe">© 2GIS · </a>}
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+      </div>
     </section>
   );
 }
