@@ -102,7 +102,7 @@ def plans(db, query):
     def transfer(name, pos=None):
         route = taxi.Route(start=taxi.Point(name=name, pos=pos), end=taxi.Point(name=STATION))
         try:
-            estimate = taxi.quote(route)
+            estimate = taxi.quote(route, roads=False)
         except ValueError:
             return None
         pickup = deadline - timedelta(minutes=estimate["minutes"])

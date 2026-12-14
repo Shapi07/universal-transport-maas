@@ -8842,8 +8842,8 @@
   "51А/29": {
     "label": "Сады (Кенеса Нокина)",
     "pos": [
-      57.233993,
-      50.3088896
+      57.234022,
+      50.308954
     ],
     "source": "https://busti.me/aktobe/bus-42/",
     "platform": true,
@@ -9362,6 +9362,28 @@
     "label": "Жана мектеп",
     "source": "https://busti.me/aktobe/bus-51/",
     "platform": true,
+    "estimate": true
+  },
+  "51/36": {
+    "name": "Школа-интернат",
+    "pos": [
+      57.3024416,
+      50.3004613
+    ],
+    "label": "Есет Батыра интернат",
+    "source": "https://busti.me/aktobe/bus-2/",
+    "platform": false,
+    "estimate": true
+  },
+  "51А/53": {
+    "label": "Сады (Кенеса Нокина)",
+    "pos": [
+      57.233993,
+      50.3088896
+    ],
+    "source": "https://busti.me/aktobe/bus-42/",
+    "platform": true,
+    "name": "Сады",
     "estimate": true
   }
 }

@@ -87,3 +87,65 @@ test("nearest platforms group identical boarding points, not opposite directions
   assert.deepEqual(nearestPlatforms([0, 0], rows, points), []);
   assert.equal(filterRoutes([{ number: "51А", stops: [] }], "51a").length, 1);
 });
+
+import { footRoute } from "../app/walk.mjs";
+test("walk follows connected paths, includes both endpoints and rejects gaps", () => {
+  const a = [57.2, 50.3],
+    b = [57.201, 50.3],
+    c = [57.201, 50.301],
+    d = [57.21, 50.303];
+  const graph = [[...a, 1], [...b, 0, 2], [...c, 1], [...d]];
+  const walk = footRoute(graph, a, c);
+  assert.deepEqual(walk.path, [a, b, c]);
+  assert.equal(walk.meters, 182);
+  assert.equal(walk.minutes, 3);
+  assert.equal(footRoute(graph, a, d), null);
+  assert.equal(footRoute(graph, [57.25, 50.3], a), null);
+  assert.equal(footRoute(graph, a, a).meters, 0);
+});
+
+import { busPaths } from "../app/planner.mjs";
+test("connects known platforms across missing stops and marks missing roads", () => {
+  const points = [[1, 2], null, [3, 4], [6, 7]];
+  const roads = {
+    "51/9>11": [
+      [1.1, 2],
+      [3, 4],
+    ],
+  };
+  const parts = busPaths(points, roads, "51", 9);
+  assert.equal(parts.length, 2);
+  assert.deepEqual(parts[0].path, [
+    [1, 2],
+    [1.1, 2],
+    [3, 4],
+  ]);
+  assert.ok(parts[0].estimate);
+  assert.deepEqual(parts[1], {
+    path: [
+      [3, 4],
+      [6, 7],
+    ],
+    estimate: true,
+  });
+});
+
+import { readFileSync } from "node:fs";
+test("all 16 routes connect the first and last mapped stops with no breaks", () => {
+  const read = (file) =>
+    JSON.parse(
+      readFileSync(new URL("../../app/" + file + ".json", import.meta.url)),
+    );
+  const routes = read("aktobe"),
+    points = read("city_points"),
+    { roads } = read("city_paths");
+  assert.equal(Object.keys(routes).length, 16);
+  for (const [n, r] of Object.entries(routes)) {
+    const stops = r.stops.map((_, i) => points[n + "/" + i]?.pos);
+    const parts = busPaths(stops, roads, n, 0);
+    assert.deepEqual(parts[0].path[0], stops[0]);
+    for (let i = 1; i < parts.length; i++)
+      assert.deepEqual(parts[i - 1].path.at(-1), parts[i].path[0]);
+    assert.deepEqual(parts.at(-1).path.at(-1), stops.at(-1));
+  }
+});

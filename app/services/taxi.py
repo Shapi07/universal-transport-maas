@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
 from app.models import (Booking, BookingSettlement, OperatorSegmentGrant,
-                        RouteSegment, SegmentCapacity, TaxiRide, User)
+                        RouteSegment, SegmentCapacity, TaxiRide, TaxiPickup, User)
 from app.services.booking import create_passenger_booking
 from app.services.mobility import PLATFORMS, distance
 from app.timeutils import local_time
@@ -32,21 +32,25 @@ class Route(BaseModel):
 
 
 class Purchase(Route):
+    entrance: str = Field(default="", max_length=20)
     tariff: Literal["economy", "comfort"]
     checkout_id: UUID
     expected_total: int = Field(gt=0)
 
 
-def quote(body: Route):
+def quote(body: Route, *, roads=True):
+    from app.services.driving import drive
     points = [body.start.resolve(), body.end.resolve()]
     meters = distance(*points)
     if meters < 100:
         raise ValueError("Choose locations at least 100 m apart.")
-    # Synthetic city model: 30% detour, 30 km/h, 5 minutes for pickup.
-    km = ceil(meters * 1.3 / 100) / 10
+    path = drive(*points) if roads else []
+    full = [points[0], *path, points[1]]
+    length = sum(distance(a,b) for a,b in zip(full, full[1:])) if path else meters * 1.3
+    km = ceil(length / 100) / 10
     minutes = ceil(km * 2)
     pickup = datetime.utcnow().replace(second=0, microsecond=0) + timedelta(minutes=5)
-    return dict(points=points, km=km, minutes=minutes, pickup=local_time(pickup),
+    return dict(points=points, path=path, km=km, minutes=minutes, pickup=local_time(pickup),
                 arrival=local_time(pickup + timedelta(minutes=minutes)),
                 fares={"economy": ceil(35 + km * 9) * 10, "comfort": ceil(50 + km * 12) * 10})
 
@@ -88,6 +92,9 @@ def purchase(db, user_id, body):
             return item
         pickup = datetime.utcnow().replace(second=0, microsecond=0) + timedelta(minutes=5)
         segment_id = materialize(db, body, estimate, pickup, digest)
+        x, y = estimate["points"][0]
+        db.add(TaxiPickup(segment_id=segment_id, longitude=x, latitude=y, entrance=body.entrance.strip()))
+        db.flush()
         return create_passenger_booking(db, user_id, [segment_id], checkout_id=key,
                                         expected_total=price, taxi=True)
     except Exception:

@@ -1,4 +1,5 @@
 """Build offline route estimates from OSM map.json extracts and city platforms."""
+import gzip
 import json
 import math
 import sys
@@ -74,15 +75,42 @@ patterns = json.loads((app/'aktobe.json').read_bytes())
 roads, walks = {}, {}
 for walking, output in [(False, roads), (True, walks)]:
     edges = graph(walking)
+    if not walking:
+        # Directed road graph. Preserve the same routing weights used for buses.
+        ids = {n: i for i, n in enumerate(sorted(set(edges) | {v for adj in edges.values() for _, v in adj}))}
+        network = [[*nodes[n], [[ids[v], round(w, 2)] for w, v in edges.get(n, [])]] for n in ids]
+        (app/'drive.json.gz').write_bytes(gzip.compress(json.dumps(network, separators=(',', ':')).encode(), mtime=0))
+    if walking:
+        # Keep location private: the browser computes the approach on this static graph.
+        ids = {node: i for i, node in enumerate(edges)}
+        network = [[round(x, 6), round(y, 6), *[ids[v] for _, v in edges[node]]]
+                   for node in ids for x, y in [nodes[node]]]
+        (app.parent/'web/public/footpaths.json').write_text(
+            json.dumps(network, separators=(',', ':')) + '\n')
     nearby = defaultdict(list)
     for node in edges:
         x, y = nodes[node]
         nearby[int(x*400), int(y*400)].append(node)
 
-    def snap(pos):
+    def candidates_for(pos):
         x, y = [int(c*400) for c in pos]
         candidates = [n for i in range(x-1,x+2) for j in range(y-1,y+2) for n in nearby[i,j]]
-        return min(candidates, key=lambda n: distance(nodes[n], pos), default=None)
+        return sorted(candidates, key=lambda n: distance(nodes[n], pos))
+
+    def snap(pos):
+        return next(iter(candidates_for(pos)), None)
+
+    def alternative(start, end):
+        # A nearby service road can be disconnected or require a very long U-turn.
+        def close(pos):
+            return [n for n in candidates_for(pos)[:5] if distance(nodes[n], pos) <= 120]
+        pairs = [(distance(nodes[a], start)+distance(nodes[b], end), a, b)
+                 for a in close(start) for b in close(end) if a != b]
+        for _, a, b in sorted(pairs):
+            path = route(edges, a, b)
+            if path and sum(distance(x,y) for x,y in zip(path,path[1:])) <= max(1100,3*distance(start,end)):
+                return [[round(x,6), round(y,6)] for x,y in path]
+        return []
 
     def connect(start, end):
         a, b = snap(start), snap(end)
@@ -108,11 +136,16 @@ for walking, output in [(False, roads), (True, walks)]:
                 continue
             start = points[key]['pos']
             if not walking:
-                nxt = number + '/' + str(i+1)
-                if nxt in points:
-                    path = connect(start, points[nxt]['pos'])
-                    if path:
-                        roads[key] = path
+                j = next((k for k in range(i+1, len(ids)) if f"{number}/{k}" in points), None)
+                if j is None:
+                    continue
+                nxt = f"{number}/{j}"
+                end = points[nxt]['pos']
+                if start == end:
+                    continue
+                path = connect(start, end) or alternative(start,end)
+                if path:
+                    roads[key if j == i+1 else f"{key}>{j}"] = path
             elif i:
                 for other, p in patterns.items():
                     for j, target in enumerate(p['stops'][:-1]):

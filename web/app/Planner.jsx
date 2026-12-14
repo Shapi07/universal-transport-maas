@@ -1,6 +1,7 @@
+import { footRoute } from "./walk.mjs";
 import RailBoard, { shortDay } from "./RailBoard";
 import dynamic from "next/dynamic";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowDownUp,
@@ -153,6 +154,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     attempt.current++;
     setLocating(false);
     setGpsError(false);
+    selectStop(null);
     setNear(pos);
   }
   function locateStops() {
@@ -180,10 +182,35 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     [names, N] = useState([]),
     [segments, S] = useState([]),
     [pick, P] = useState(0);
-  const nearby =
-    near && geo && directory.length
-      ? nearestPlatforms(near, directory, geo.points)
-      : [];
+  const [selected, selectStop] = useState(null);
+  const [network, setNetwork] = useState(null);
+  const nearby = useMemo(
+    () =>
+      near && geo && directory.length
+        ? nearestPlatforms(near, directory, geo.points)
+        : [],
+    [near, geo, directory],
+  );
+  const destination = nearby.find((s) => s.key === selected) ?? nearby[0];
+  useEffect(() => {
+    if (!destination || network?.length) return;
+    const controller = new AbortController();
+    fetch("/footpaths.json", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then(setNetwork)
+      .catch(() => {
+        if (!controller.signal.aborted) setNetwork([]);
+      });
+    return () => controller.abort();
+  }, [!!destination, network?.length]);
+  const approach = useMemo(
+    () =>
+      network && destination ? footRoute(network, near, destination.pos) : null,
+    [near, destination, network],
+  );
   const [from, F] = useState(stops[0]),
     [to, T] = useState(stops[1]),
     [priority, Y] = useState("cheapest"),
@@ -208,6 +235,33 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     coupe: t("Купе", "Купе", "Compartment"),
   };
   const taxi = mode === 1 && !combined;
+  const [entrance, setEntrance] = useState("");
+  const [home, setHome] = useState(null);
+  const homeKey = user?.id ? "lez.home." + user.id : null;
+  useEffect(() => {
+    setEntrance("");
+    try {
+      setHome(homeKey ? JSON.parse(localStorage.getItem(homeKey)) : null);
+    } catch {
+      setHome(null);
+    }
+  }, [homeKey]);
+  useEffect(() => setEntrance(""), [from]);
+  function saveHome(value) {
+    try {
+      if (value) localStorage.setItem(homeKey, JSON.stringify(value));
+      else localStorage.removeItem(homeKey);
+      setHome(value);
+    } catch {
+      E(
+        t(
+          "Не удалось сохранить адрес",
+          "Мекенжай сақталмады",
+          "Cannot save address",
+        ),
+      );
+    }
+  }
   const [tariff, choose] = useState("economy");
   const fares = {
     economy: t("Эконом", "Үнем", "Economy"),
@@ -328,6 +382,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 number: "TAXI",
                 stops: [from.name, to.name],
                 points: q.points,
+                path: q.path,
                 estimate_kzt: price,
               },
             ],
@@ -467,7 +522,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     }
     run(async () => {
       const body =
-        result.request ??
+        (taxi ? { ...result.request } : result.request) ??
         (mode
           ? {
               segment_ids: result.journey.segment_ids,
@@ -475,6 +530,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               reduced_mobility: slow,
             }
           : { ...requestFor(trip), departures: option.legs.map((l) => l.run) });
+      if (taxi) body.entrance = entrance.trim();
       const signature = JSON.stringify([user.id, body]);
       if (token.current?.signature !== signature)
         token.current = { signature, id: crypto.randomUUID() };
@@ -597,6 +653,38 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                           <span>→ {b.next}</span>
                         </div>
                       ))}
+                      {s === destination ? (
+                        <div className="foot-summary" role="status">
+                          {!network ? (
+                            t("Строим путь…", "Жол ізделуде…", "Finding path…")
+                          ) : !approach ? (
+                            t(
+                              "Пеший путь не найден",
+                              "Жаяу жол табылмады",
+                              "No walking path found",
+                            )
+                          ) : !approach.meters ? (
+                            t(
+                              "Вы у остановки",
+                              "Аялдамаға жеттіңіз",
+                              "At the stop",
+                            )
+                          ) : (
+                            <span>
+                              {t("Пешком", "Жаяу", "Walk")} ≈ {approach.minutes}{" "}
+                              {t("мин", "мин", "min")} · {approach.meters}{" "}
+                              {t("м", "м", "m")}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <button
+                          className="find-stops"
+                          onClick={() => selectStop(s.key)}
+                        >
+                          {t("Пешком сюда", "Осы жерге жаяу", "Walk here")}
+                        </button>
+                      )}
                       <button
                         className="find-stops"
                         onClick={() => {
@@ -621,9 +709,9 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 })}
                 <small>
                   {t(
-                    "Расстояние по прямой. Стрелка показывает следующую остановку. Только маршруты из базы приложения.",
-                    "Қашықтық түзу сызықпен. Көрсеткі келесі аялдаманы көрсетеді. Тек қолданбадағы бағыттар.",
-                    "Straight-line distance. Arrows show the next stop. Only routes in the app are listed.",
+                    "В списке — расстояние по прямой. Пеший путь примерный, проверяйте переходы. Стрелка показывает следующую остановку. Только маршруты из базы приложения.",
+                    "Тізімде түзу қашықтық. Жаяу жол шамамен берілген. Көрсеткі келесі аялдаманы көрсетеді. Тек қолданбадағы бағыттар.",
+                    "List shows straight-line distances. Walking paths are estimates. Arrows show the next stop. Only routes in the app are listed.",
                   )}
                 </small>
               </div>
@@ -653,6 +741,42 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 <ArrowDownUp />
               </button>
             </div>
+            {taxi && (
+              <div className="home-pickup">
+                <label>
+                  {t("Подъезд", "Кіреберіс", "Entrance")}
+                  <input
+                    maxLength={20}
+                    value={entrance}
+                    placeholder={t(
+                      "Необязательно",
+                      "Міндетті емес",
+                      "Optional",
+                    )}
+                    onChange={(e) => setEntrance(e.target.value)}
+                  />
+                </label>
+                {homeKey &&
+                  (home ? (
+                    <div className="row">
+                      <button onClick={() => F({ ...home })}>
+                        {t("Из дома", "Үйден", "From home")} · {home.name}
+                      </button>
+                      <button onClick={() => saveHome(null)}>
+                        {t("Удалить", "Жою", "Remove")}
+                      </button>
+                    </div>
+                  ) : (
+                    <button disabled={!from.pos} onClick={() => saveHome(from)}>
+                      {t(
+                        "Сохранить точку подачи как дом на этом устройстве",
+                        "Осы құрылғыда үй ретінде сақтау",
+                        "Save pickup as home on this device",
+                      )}
+                    </button>
+                  ))}
+              </div>
+            )}
           </>
         )}
         {mode === 0 ? (
@@ -1039,8 +1163,22 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       ) : (
         <MapView
           {...{ geo, trip, mode, t, from, to }}
-          nearby={nearby[0]}
+          nearby={destination}
+          approach={approach}
           position={near}
+          onDropoff={
+            taxi
+              ? (pos) =>
+                  T({
+                    name: t(
+                      "Точка назначения",
+                      "Баратын жер",
+                      "Destination pin",
+                    ),
+                    pos,
+                  })
+              : null
+          }
           onPickup={
             taxi
               ? (pos) =>

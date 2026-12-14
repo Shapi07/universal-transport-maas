@@ -390,6 +390,14 @@ class TaxiRide(Base):
     digest = Column(String(64), nullable=False)
 
 
+class TaxiPickup(Base):
+    __tablename__ = "taxi_pickups"
+    segment_id = Column(ForeignKey("taxi_rides.segment_id"), primary_key=True)
+    longitude = Column(Float, nullable=False)
+    latitude = Column(Float, nullable=False)
+    entrance = Column(String(20), nullable=False)
+
+
 class CityRide(Base):
     __tablename__ = "city_rides"
     __table_args__ = (UniqueConstraint("trip_id", "start_index", "end_index"),

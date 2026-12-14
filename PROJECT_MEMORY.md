@@ -170,3 +170,9 @@ Route 51 now uses the explicitly labelled Bustime demo snapshot. See docs/guide.
 
 ## Nearby stops
 Replaced historical Bustime 51 with supplied one-way 51 and loop 51А (16 routes total). Keep repeated labels and check coordinates by route/index, not name. Legacy trips stay linked to old tickets. Nearby search groups by platform locally. 2GIS verification pending.
+
+## Sprint 2.9.2
+Use docs/stops-to-verify.md for remaining directional gaps. The 2025 study establishes reverse endpoints only. Rebuild web/public/footpaths.json alongside city_paths.json. Edge smoke uses a simulated walk near the station.
+
+## Sprint 2.9.3
+Keep route/index keys stable. Cross-gap spans use number/start>end. Test continuity against real patterns with npm test. The graph builder also generates drive.json.gz for standalone taxi estimates. Home is an opt-in browser shortcut. Do not publish passenger pickup details in public segments.

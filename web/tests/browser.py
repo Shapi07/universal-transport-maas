@@ -32,6 +32,11 @@ def check(page):
         if mode == "Такси":
             click("Выбрать точку подачи")
             page.locator(".map").click(position={"x": 160, "y": 200}, force=True)
+            page.get_by_role("button",name="Сохранить точку подачи как дом на этом устройстве").click()
+            click("Выбрать финиш")
+            page.locator(".map").click(position={"x": 350, "y": 240}, force=True)
+            page.get_by_role("button",name="Из дома",exact=False).click()
+            page.get_by_label("Подъезд").fill("3Б")
             page.locator(".taxi-fares button").last.click()
             page.locator(".taxi-fares button[aria-pressed=true]").filter(has_text="Комфорт").wait_for()
         else:
@@ -44,6 +49,10 @@ def check(page):
             page.locator('[data-kind="mixed"][aria-pressed=true]').wait_for()
             page.locator(".result .tag").nth(2).wait_for()
         pay(count)
+        if mode=="Такси":
+            click("Мои билеты")
+            page.locator(".pass").filter(has_text="Подъезд 3Б").first.wait_for()
+            click("Закрыть")
     click("Мои билеты")
     page.get_by_text("№ 206Ц · Купе · DEMO", exact=True).first.wait_for()
     click("Закрыть")
@@ -78,6 +87,7 @@ def check(page):
     page.locator(".route-reference").wait_for()
     assert "Кызылжарская средняя школа" in page.locator(".route-reference").inner_text()
     assert page.locator(".arrival").count()==55
+    assert "Бронирование недоступно" in page.locator(".route-reference").inner_text()
     search.fill("51a")
     page.locator(".route-reference").filter(has_text="4-микрорайон").wait_for()
     assert page.locator(".arrival").count()==84
@@ -95,6 +105,11 @@ def check(page):
     page.locator(".near-results").filter(has_text="Железнодорожный вокзал").wait_for()
     assert page.locator(".near-line:visible").count() >= 2
     page.locator(".near-line:visible").filter(has_text="№ 51").filter(has_text="Акация").first.wait_for()
+    page.locator(".foot-summary").filter(has_text="Вы у остановки").wait_for()
+    page.context.set_geolocation({"longitude":57.2165,"latitude":50.28175})
+    click("Остановки рядом")
+    page.locator(".foot-summary").filter(has_text="Пешком").wait_for()
+    page.locator(".leaflet-overlay-pane path[stroke-dasharray]").first.wait_for(state="attached")
     page.get_by_role("button",name="Отсюда").first.click()
     assert page.get_by_label("Откуда",exact=True).input_value()=="Железнодорожный вокзал"
     page.locator(".lang select").select_option("1")

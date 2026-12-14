@@ -21,6 +21,7 @@ def map_data(legs):
     for leg in legs:
         number = leg["number"]
         first = leg.get("start_index", 0)
+        previous = None
         for offset, stop in enumerate(leg["stops"]):
             key = f"{number}/{first + offset}"
             point = PLATFORMS.get(key)
@@ -35,11 +36,16 @@ def map_data(legs):
                 radius=10 if transfer else 5))
             if number not in marker["numbers"]:
                 marker["numbers"].append(number)
-            if offset and leg["stops"][offset-1] == PLATFORMS.get(
-                    f"{number}/{first + offset - 1}", {}).get("name"):
-                path = PATHS["roads"].get(f"{number}/{first + offset - 1}")
-                if path:
-                    links.append(dict(path=path, color=COLORS[number]))
+            if previous:
+                index, origin = previous
+                gap = first + offset > index + 1
+                edge = f"{number}/{index}" + (f">{first + offset}" if gap else "")
+                road = PATHS["roads"].get(edge)
+                if position != origin:
+                    links.append(dict(path=[origin, *(road or []), position],
+                                      estimate=gap or not road,
+                                      color=[125, 133, 151] if gap or not road else COLORS[number]))
+            previous = first + offset, position
     return list(markers.values()), links, list(missing)
 
 
@@ -52,8 +58,8 @@ def render_map(routes, trip):
     markers, links, missing = map_data(legs)
     walks = trip["walks"] if selected == "trip" else []
     if markers:
-        if len(links) < sum(len(leg["stops"])-1 for leg in legs):
-            st.caption(tr("Gaps indicate missing paths."))
+        if any(link["estimate"] for link in links):
+            st.caption("⚪ " + tr("Approximate location"))
         for m in markers:
             m["label"] = m["name"] + " · № " + ", ".join(m["numbers"])
             if m["transfer"]:

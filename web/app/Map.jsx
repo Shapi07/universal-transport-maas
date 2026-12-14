@@ -1,6 +1,6 @@
 "use client";
 import L from "leaflet";
-import { place } from "./planner.mjs";
+import { place, busPaths } from "./planner.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   Plus,
@@ -41,7 +41,9 @@ export default function Map({
   from,
   to,
   onPickup,
+  onDropoff,
   nearby,
+  approach,
   position,
 }) {
   const node = useRef(),
@@ -114,6 +116,11 @@ export default function Map({
       const here = flip(position),
         target = flip(nearby.pos);
       coords.push(here, target);
+      if (approach?.path.length) {
+        const path = approach.path.map(flip);
+        line(path, "#1664c0", "3 8");
+        coords.push(...path);
+      }
       L.circleMarker(here, {
         radius: 9,
         color: "#fff",
@@ -139,21 +146,27 @@ export default function Map({
             : leg.points
               ? leg.points.map(flip)
               : leg.stops.map((s) => geo.demo[s.toLowerCase()]);
-        let part = [];
-        for (let j = 0; j < stops.length; j++) {
-          const p = stops[j];
-          if (!p) continue;
-          coords.push(p);
-          dots.push([p, label(leg.stops[j]), c]);
-          const path =
-            mode === 0 && geo.roads[leg.number + "/" + (leg.start_index + j)];
-          if (path && stops[j + 1]) part.push(...path.map(flip));
-          else {
-            line(part, c);
-            part = [];
+        stops.forEach((p, j) => {
+          if (p) {
+            coords.push(p);
+            dots.push([p, label(leg.stops[j]), c]);
           }
-        }
-        if (mode !== 0) line(stops.filter(Boolean), c, "10 9");
+        });
+        if (mode === 0) {
+          for (const part of busPaths(
+            stops,
+            geo.roads,
+            leg.number,
+            leg.start_index,
+          )) {
+            line(part.path, c, part.estimate ? "9 7" : undefined);
+          }
+        } else if (leg.path?.length) {
+          const path = leg.path.map(flip);
+          line([stops[0], path[0]], c, "3 6");
+          line(path, c);
+          line([path.at(-1), stops.at(-1)], c, "3 6");
+        } else line(stops.filter(Boolean), c, "10 9");
         const mid = stops[Math.floor(stops.length * 0.45)];
         if (mid && mode === 0) badges.push([mid, "№ " + leg.number, c]);
         if (!i && stops[0])
@@ -231,6 +244,7 @@ export default function Map({
     to,
     position,
     nearby?.key,
+    approach,
     t("ru", "kk", "en"),
   ]);
   const [placing, setPlacing] = useState(false);
@@ -242,14 +256,14 @@ export default function Map({
     if (!placing) return;
     const m = ref.current;
     function pick({ latlng }) {
-      onPickup([latlng.lng, latlng.lat]);
+      (placing === "end" ? onDropoff : onPickup)([latlng.lng, latlng.lat]);
       setPlacing(false);
     }
     m.on("click", pick);
     return () => {
       m.off("click", pick);
     };
-  }, [placing, onPickup]);
+  }, [placing, onPickup, onDropoff]);
   return (
     <section
       className={"mapbox " + (full ? "fullscreen" : "")}
@@ -263,16 +277,27 @@ export default function Map({
       {onPickup && (
         <button
           className="float pin-picker"
-          aria-pressed={placing}
-          onClick={() => setPlacing(!placing)}
+          aria-pressed={placing === "start"}
+          onClick={() => setPlacing(placing === "start" ? false : "start")}
         >
-          {placing
+          {placing === "start"
             ? t("Нажмите на карту", "Картаны басыңыз", "Tap the map")
             : t(
                 "Выбрать точку подачи",
                 "Алып кету орнын таңдау",
                 "Set pickup pin",
               )}
+        </button>
+      )}
+      {onDropoff && (
+        <button
+          className="float pin-picker drop-pin"
+          aria-pressed={placing === "end"}
+          onClick={() => setPlacing(placing === "end" ? false : "end")}
+        >
+          {placing === "end"
+            ? t("Нажмите на карту", "Картаны басыңыз", "Tap the map")
+            : t("Выбрать финиш", "Баратын жер", "Set destination")}
         </button>
       )}
       <button
@@ -305,6 +330,11 @@ export default function Map({
       >
         <LocateFixed />
       </button>
+      {trip && !nearby && (
+        <span className="path-key">
+          {t("– – Примерный путь", "– – Болжамды жол", "– – Estimated path")}
+        </span>
+      )}
       <a className="attrib" href="https://www.openstreetmap.org/copyright">
         © OpenStreetMap
       </a>

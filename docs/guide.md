@@ -276,7 +276,7 @@ policy apply. Seat loads count overlapping sections of a simulated departure.
 
 The default screen previews a city trip. Choose a stop or enter a street and house number.
 Location is opt-in. Bus routes and walking estimates use the same data as Sprint 2.5.
-Gaps represent missing road sections. Rebuild web/public/aktobe.svg with
+Dashed bus sections denote estimates. Rebuild web/public/aktobe.svg with
 `python scripts/build_web_map.py INPUT_DIRECTORY` using the Sprint 2.3 OSM extracts.
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 Demo trains and taxis are seeded offers with schematic connectors. A combined demo
@@ -314,10 +314,22 @@ The ten added patterns (7, 14, 16, 20, 27, 28, 40, 45, 48 and 51) use outbound a
 
 [Line 51](https://busti.me/aktobe/bus-51/) runs between 8-й микрорайон and Анвар (с. Каргалинское) in this dataset. [Yandex Maps](https://yandex.kz/maps/ru/20273/aktobe/stops/3112798431/) and [24kz](https://www.24kz.ru/aktobe/route/336/) show different patterns. This is an illustrative snapshot, not confirmation of current service. The ten new lines use simulated departures every 20 minutes from 06:30 to 21:30 and an estimated fare of 80 KZT.
 
-Across all 15 lines there are 820 ordered stop positions, 818 with coordinates. The road graph covers 792 of 805 sections. Gaps are left undrawn. The expanded map covers 57.02–57.34 E and 50.18–50.38 N. Geometry is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL, with partial coverage at the edges. Rebuild roads and map using the scripts above with the expanded extracts. Restart FastAPI to seed missing patterns without resetting prior bookings.
+Across 16 lines there are 896 ordered stop positions, 860 with coordinates. The graph connects 838 spans, including 17 across unmapped stops. Five spans use direct dashed connectors on lines 7, 45, 46 and 51. The map covers 57.02–57.42 E and 50.18–50.38 N. Geometry is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL, with partial coverage at the edges. Rebuild roads and map using the scripts above with the expanded extracts. Restart FastAPI to seed missing patterns without resetting prior bookings.
 
 ## Nearby stops and correction to line 51
 
-Line 51 follows the supplied 55 positions from Областная больница to Кызылжарская средняя школа. No reverse pattern was provided. The 84 positions of 51А form a loop from 4-микрорайон. Repeated labels are intentional. Existing tickets retain their historical trips. These sequences could not be independently verified in 2GIS. Timetables are estimates. Coordinates cover 42 and 61 positions respectively, including estimated matches.
+Line 51 follows the supplied 55 positions from Областная больница to Кызылжарская средняя школа. No reverse pattern was provided. The 84 positions of 51А form a loop from 4-микрорайон. Repeated labels are intentional. Existing tickets retain their historical trips. These sequences could not be independently verified in 2GIS. Timetables are estimates. Coordinates cover 43 and 62 positions respectively, including estimated matches.
 
 The Next.js Stops near me button uses opt-in browser coordinates locally. It groups boarding points by exact name and coordinates, excludes final arrivals, and shows the next stop per direction. The separate address-to-address planner can send positions to FastAPI. The directory is incomplete and distances are approximate.
+
+### Walking to a stop
+
+Stops near me loads /footpaths.json on demand. Local A* searches an OpenStreetMap extract. Connectors to the nearest mapped node (up to 60 m) are approximate and may cross obstacles. The limit is 4 km on the graph, at 75 m/min. When there is no path, the list still shows straight-line distances. Regenerate the graph with scripts/build_city_paths.py and the same OSM extracts as the city map. Graph data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+
+[34 positions awaiting coordinates](stops-to-verify.md). The [2025 study](https://vestnik.arsu.kz/index.php/hab/article/download/629/528/2919#page=3) records a return trip on 51. Do not reverse the forward stops to create a booking pattern.
+
+### Taxi pickup and route continuity
+
+The browser stores a home shortcut only on request, scoped by account ID. Remove it on shared devices. Standalone taxi bookings retain pickup coordinates and optional entrance in taxi_pickups. The passenger sees these details on their own pass. The app does not dispatch a driver. Rebuild app/drive.json.gz with scripts/build_city_paths.py. The graph uses OpenStreetMap data under ODbL.
+
+Bus geometry keys of the form 51/35>40 refer to a span between two indexed points. The web map marks skipped stops and missing road geometry with dashes. Missing endpoint coordinates are never fabricated.

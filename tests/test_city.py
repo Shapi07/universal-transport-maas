@@ -145,3 +145,8 @@ def test_corrected_lines_and_upgrade(client, search_db):
     for n in ("51А","51а","51a","51A"):
         board=client.get("/api/city/arrivals",params={"number":n}).json()
         assert len(board["stops"])==84
+
+def test_sady_platform_toward_brick_factory():
+    from app.services.city import PLATFORMS
+    assert PLATFORMS["51А/53"]["pos"] == [57.233993, 50.3088896]
+    assert PLATFORMS["51А/29"]["pos"] == [57.234022, 50.308954]

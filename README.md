@@ -159,8 +159,8 @@ The [browser smoke test](web/tests/browser.py) exercises registration, all three
 
 ## Data and limits
 
-- **Buses** · [Routes 7, 8, 14, 15, 16, 20, 22, 24, 27, 28, 40, 45, 46 and 48](app/aktobe.json) use local stop patterns and estimated headways. The map leaves gaps where road geometry is missing. Line 51 runs one way in this dataset. Line 51А is a loop. Both use community-provided stop sequences pending independent verification.
-- **Taxi and rail** · Prices and availability are synthetic. Taxi distance uses a detour factor. Rail times are reference snapshots.
+- **Buses** · [Routes 7, 8, 14, 15, 16, 20, 22, 24, 27, 28, 40, 45, 46, 48, 51 and 51А](app/aktobe.json) use local stop patterns and estimated headways. Dashed spans in the web map indicate estimates between known points. Line 51 runs one way in this dataset. Line 51А is a loop. Both use community-provided stop sequences pending independent verification.
+- **Taxi and rail** · Prices and availability are synthetic. Direct taxi bookings use local OSM roads when available. A detour factor covers missing paths and rail feeders. Select pickup and destination on the map, optionally save home in this browser and enter a building entrance. Rail times are reference snapshots.
 - **Location** · Browser geolocation is opt-in. The countdown uses schedule data. Vehicles do not transmit GPS positions.
 - **Accessibility** · Three interface languages, high contrast and semantic status updates are available. Manual screen-reader verification remains open.
 

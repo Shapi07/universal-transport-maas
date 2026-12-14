@@ -113,13 +113,39 @@ function Arrivals({ n, t }) {
               <b>
                 № {n} ·{" "}
                 {n === "51"
-                  ? t("В одну сторону", "Бір бағыт", "One way")
+                  ? t(
+                      "В приложении доступно одно направление",
+                      "Қолданбада бір бағыт бар",
+                      "One direction available in the app",
+                    )
                   : t("Кольцевой", "Айналма", "Loop")}
               </b>
               <p>
                 {data.stops[0].name} → {n === "51А" ? "Керуен сити → " : ""}
                 {data.stops.at(-1).name}
               </p>
+              {n === "51" && (
+                <p>
+                  {t(
+                    "Обратный путь в исследовании 2025 года",
+                    "2025 жылғы зерттеудегі кері бағыт",
+                    "Return direction in a 2025 study",
+                  )}{" "}
+                  · {data.stops.at(-1).name} → {data.stops[0].name}.{" "}
+                  {t(
+                    "Остановки уточняются. Бронирование недоступно.",
+                    "Аялдамалар нақтылануда. Брондау қолжетімсіз.",
+                    "Stops pending verification. Booking unavailable.",
+                  )}{" "}
+                  <a
+                    href="https://vestnik.arsu.kz/index.php/hab/article/download/629/528/2919#page=3"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t("Источник", "Дереккөз", "Source")} ↗
+                  </a>
+                </p>
+              )}
             </div>
           )}
           {data.stops.map((s, i) => (
@@ -201,6 +227,21 @@ export function Passes({ t, run, busy, user, trips }) {
               <strong>{b.booking_reference}</strong>
               <b>{b.total_price} ₸</b>
             </div>
+            {b.taxi_pickup && (
+              <small>
+                {t("Подача", "Алып кету", "Pickup")} ·{" "}
+                {b.taxi_pickup.pos
+                  .slice()
+                  .reverse()
+                  .map((x) => x.toFixed(5))
+                  .join(", ")}{" "}
+                {b.taxi_pickup.entrance &&
+                  " · " +
+                    t("Подъезд", "Кіреберіс", "Entrance") +
+                    " " +
+                    b.taxi_pickup.entrance}
+              </small>
+            )}
             <TripStatus t={t} b={b} progress={progress} />
             <Timeline t={t} b={b} progress={progress} />
             {paid?.refund_cents != null && (

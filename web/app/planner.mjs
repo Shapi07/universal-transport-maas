@@ -126,3 +126,25 @@ export function nearestPlatforms([lon, lat], routes, points) {
     .slice(0, 5)
     .map((s) => ({ ...s, meters: Math.round(s.meters) }));
 }
+
+export function busPaths(points, roads, number, start) {
+  const parts = [];
+  let prev;
+  points.forEach((point, i) => {
+    if (!point) return;
+    if (prev !== undefined) {
+      const gap = i > prev + 1;
+      const key =
+        number + "/" + (start + prev) + (gap ? ">" + (start + i) : "");
+      const road = roads[key];
+      const path = [points[prev]];
+      for (const next of [...(road || []), point]) {
+        if (next[0] !== path.at(-1)[0] || next[1] !== path.at(-1)[1])
+          path.push(next);
+      }
+      if (path.length > 1) parts.push({ path, estimate: gap || !road });
+    }
+    prev = i;
+  });
+  return parts;
+}

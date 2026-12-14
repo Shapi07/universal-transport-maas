@@ -76,7 +76,13 @@ class ReceiptView(View):
     paid_cents: int
     refund_cents: int | None
 
+class PickupView(BaseModel):
+    pos: tuple[float, float]
+    entrance: str
+
+
 class BookingView(View):
+    taxi_pickup: PickupView | None = None
     id: int
     user_id: int
     booking_reference: str

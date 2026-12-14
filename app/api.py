@@ -168,8 +168,12 @@ def logout(db: DB, identity: Identity):
 def route_view(db, route):
     return dto.RouteView.model_validate(route).model_copy(update={"capacity": booking._capacity(db, route)})
 
-def booking_view(db, item):
+def booking_view(db, item, *, owner=False):
     result = dto.BookingView.model_validate(item)
+    if owner and len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "TAXI":
+        pickup = db.get(taxi.TaxiPickup, item.segment_ids[0])
+        if pickup:
+            result.taxi_pickup = dto.PickupView(pos=(pickup.longitude, pickup.latitude), entrance=pickup.entrance)
     receipt = db.get(BookingSettlement, item.id)
     return result.model_copy(update={"receipt": dto.ReceiptView.model_validate(receipt) if receipt else None,
                                      "passenger_name": item.user.name})
@@ -184,7 +188,7 @@ def bookings(db: DB, identity: Identity):
     query = db.query(Booking).order_by(Booking.created_at.desc())
     if user.role != "ADMIN":
         query = query.filter(Booking.user_id == user.id)
-    return [booking_view(db, item) for item in query]
+    return [booking_view(db, item, owner=item.user_id == user.id) for item in query]
 
 @app.post("/api/bookings", response_model=dto.BookingView, status_code=201)
 def checkout(body: dto.Checkout, db: DB, identity: Identity):
@@ -342,7 +346,7 @@ def taxi_quote(body: taxi.Route):
 @app.post("/api/taxi/bookings", response_model=dto.BookingView, status_code=201)
 def taxi_checkout(body: taxi.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
-    return booking_view(db, taxi.purchase(db, user.id, body))
+    return booking_view(db, taxi.purchase(db, user.id, body), owner=True)
 
 
 @app.get("/api/rail")
