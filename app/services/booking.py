@@ -9,7 +9,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import UserRole, settings
-from app.models import ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
+from app.models import TaxiDispatch, ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
 from app.services.auth import session_user
 from app.services.audit import record
 from app.timeutils import departure_at
@@ -156,11 +156,18 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
             return (receipt.refund_cents or 0) if receipt else 0
         now = datetime.utcnow()
         departure = min((leg.scheduled_pickup_time for leg in booking.legs), default=now)
-        if booking.status.lower() not in ACTIVE or (departure <= now and not admin_token):
+        dispatch = None
+        if len(booking.legs) == 1 and booking.legs[0].route_segment.transport_type == "TAXI":
+            dispatch = db.get(TaxiDispatch, booking.segment_ids[0])
+        if booking.status.lower() not in ACTIVE or (departure <= now and not admin_token and not dispatch):
             raise ValueError("Only upcoming bookings can be cancelled.")
+        if dispatch:
+            if dispatch.state in ("riding", "completed") and not admin_token:
+                raise ValueError("This taxi ride has already started.")
+            dispatch.state = "cancelled"
         refund = 0
         if receipt:
-            rate = 1 if admin_token else settings.cancellation_policy.calculate_refund_rate(departure, now)
+            rate = 1 if admin_token or dispatch else settings.cancellation_policy.calculate_refund_rate(departure, now)
             refund = _cents(Decimal(receipt.paid_cents) * Decimal(str(rate)) / 100)
             receipt.refund_cents = refund
         booking.status = "cancelled"

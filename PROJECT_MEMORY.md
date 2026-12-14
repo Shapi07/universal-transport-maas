@@ -176,3 +176,6 @@ Use docs/stops-to-verify.md for remaining directional gaps. The 2025 study estab
 
 ## Sprint 2.9.3
 Keep route/index keys stable. Cross-gap spans use number/start>end. Test continuity against real patterns with npm test. The graph builder also generates drive.json.gz for standalone taxi estimates. Home is an opt-in browser shortcut. Do not publish passenger pickup details in public segments.
+
+## Sprint 2.9.4
+Driver dispatch applies to new standalone taxi bookings only. Share MANAGED_ROLES from config across account management screens. The two-tab Edge test needs browser.new_context() for separate passenger and driver sessions. Check map labels at 375 px and gross earnings by Aktobe day.

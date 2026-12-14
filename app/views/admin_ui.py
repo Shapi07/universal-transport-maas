@@ -14,9 +14,8 @@ from datetime import datetime
 from app.client import handle_segment_delay, get_active_disruptions
 from app.timeutils import local_time, departure_at, arrival_at
 from app.client import cancel_booking
-from app.config import UserRole
+from app.config import UserRole, MANAGED_ROLES
 from app.client import update_account
-MANAGED_ROLES = (UserRole.PASSENGER, UserRole.OPERATOR)
 from app.client import assigned_segments, set_operator_segments
 
 

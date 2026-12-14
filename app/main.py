@@ -88,6 +88,9 @@ try:
 
         if user.role == UserRole.ADMIN.value:
             render_admin_ui(db, user, token)
+        elif user.role == UserRole.DRIVER.value:
+            from app.views.driver_ui import render_driver_ui
+            render_driver_ui(db)
         elif user.role == UserRole.OPERATOR.value:
             render_operator_ui(db, user, token)
         elif user.role == UserRole.PASSENGER.value:

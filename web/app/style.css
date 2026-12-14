@@ -970,6 +970,8 @@ summary,
 }
 @media (max-width: 550px) {
   .mapbox .terminal {
+    width: max-content;
+    overflow-wrap: break-word;
     max-width: 136px;
     white-space: normal;
     text-align: center;
@@ -1347,4 +1349,105 @@ summary,
   color: #434a64;
   padding: 4px 8px;
   z-index: 410;
+}
+
+main.driver-main {
+  display: block;
+  max-width: 1180px;
+}
+.driver h1 {
+  font-size: clamp(27px, 4vw, 42px);
+  letter-spacing: -0.04em;
+  font-weight: 850;
+}
+.driver small,
+.job p {
+  color: #5a5d75;
+}
+.dispatch {
+  display: grid;
+  grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 24px;
+  margin-top: 20px;
+}
+.dispatch .stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.driver .income,
+.driver .job {
+  border-radius: 22px;
+  padding: 22px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.driver .job {
+  background: #fff;
+  border: 1px solid var(--border);
+}
+.driver .income {
+  background: linear-gradient(120deg, #271d59, #5133bb);
+  color: white;
+}
+.income strong {
+  font-size: 36px;
+  letter-spacing: -0.035em;
+}
+.job strong {
+  font-size: 21px;
+  white-space: nowrap;
+}
+.job svg {
+  flex: none;
+}
+.driver .primary {
+  width: 100%;
+  margin-top: 6px;
+}
+.driver h2 {
+  font-size: 19px;
+  font-weight: 800;
+}
+.taxi-state {
+  color: #14584c;
+  background: #e0f8f2;
+  border-radius: 14px;
+  padding: 12px;
+}
+.contrast .driver .job,
+.contrast .driver .income,
+.contrast .taxi-state {
+  background: #000;
+  color: white;
+  border: 2px solid white;
+}
+.contrast .driver small,
+.contrast .driver p {
+  color: white;
+}
+@media (max-width: 760px) {
+  .dispatch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .driver .job,
+  .driver .income {
+    padding: 16px;
+  }
+  .driver .mapbox {
+    min-height: 330px;
+  }
+}
+
+.driver .secondary {
+  width: 48px;
+  min-height: 48px;
+  flex: none;
+}
+.driver .mapbox {
+  min-width: 0;
+  order: 0;
 }

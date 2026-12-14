@@ -333,3 +333,11 @@ Stops near me loads /footpaths.json on demand. Local A* searches an OpenStreetMa
 The browser stores a home shortcut only on request, scoped by account ID. Remove it on shared devices. Standalone taxi bookings retain pickup coordinates and optional entrance in taxi_pickups. The passenger sees these details on their own pass. The app does not dispatch a driver. Rebuild app/drive.json.gz with scripts/build_city_paths.py. The graph uses OpenStreetMap data under ODbL.
 
 Bus geometry keys of the form 51/35>40 refer to a span between two indexed points. The web map marks skipped stops and missing road geometry with dashes. Missing endpoint coordinates are never fabricated.
+
+### Sprint 2.9.4 · Driver demo
+
+Open two separate tabs. In the first, sign in as a passenger and book a new standalone taxi. In the second, sign in as driver@demo.lezdezhet.test using the public demo password in the README. The driver dashboard loads automatically. Rail transfers and legacy bookings are excluded.
+
+The web dashboard checks for offers every five seconds while visible. Requests expire ten minutes after the planned pickup. Offers show price, time and distance. Only the assigned driver can advance the ride. The passenger can cancel for a full simulated refund until the driver starts the ride, including when no driver accepted. Completed rides contribute the full simulated fare on the Aktobe calendar date of completion. No location tracking, payments or real dispatch occur.
+
+The driver API uses GET /api/driver and POST /api/driver/{booking_id}/{state}. States progress from waiting to accepted, arrived, riding and completed. The server serializes claims in SQLite and audits each transition. The Streamlit client includes a compact dashboard with manual refresh.

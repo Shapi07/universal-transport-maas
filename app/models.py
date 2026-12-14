@@ -390,6 +390,17 @@ class TaxiRide(Base):
     digest = Column(String(64), nullable=False)
 
 
+class TaxiDispatch(Base):
+    __tablename__ = "taxi_dispatch"
+    segment_id = Column(ForeignKey("taxi_pickups.segment_id"), primary_key=True)
+    driver_id = Column(ForeignKey("users.id"), index=True)
+    state = Column(String(20), nullable=False, default="waiting")
+    km = Column(Float, nullable=False)
+    end_lon = Column(Float, nullable=False)
+    end_lat = Column(Float, nullable=False)
+    completed_at = Column(DateTime)
+
+
 class TaxiPickup(Base):
     __tablename__ = "taxi_pickups"
     segment_id = Column(ForeignKey("taxi_rides.segment_id"), primary_key=True)

@@ -82,6 +82,7 @@ class PickupView(BaseModel):
 
 
 class BookingView(View):
+    taxi_status: str | None = None
     taxi_pickup: PickupView | None = None
     id: int
     user_id: int

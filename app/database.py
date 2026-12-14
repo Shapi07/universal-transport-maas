@@ -104,6 +104,7 @@ def init_db(bind_engine: Optional[Engine] = None) -> None:
 
 DEMO_ACCOUNTS = {
     "passenger": ("Demo Passenger", UserRole.PASSENGER.value),
+    "driver": ("Demo Driver", UserRole.DRIVER.value),
     "operator": ("Demo Operator", UserRole.OPERATOR.value),
     "admin": ("Demo Admin", UserRole.ADMIN.value),
 }

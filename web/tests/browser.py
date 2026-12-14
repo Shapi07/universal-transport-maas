@@ -145,11 +145,36 @@ if __name__ == "__main__":
                               content_type="application/json")
 
             browser = pw.chromium.launch(channel="msedge", headless=True)
-            page = browser.new_page()
+            page = browser.new_context().new_page()
             page.set_default_timeout(8000)
             page.route("**/api/**", proxy)
             try:
                 check(page)
+                from app.database import DEMO_PASSWORD
+                driver = page.context.new_page()
+                driver.route("**/api/**",proxy)
+                driver.set_default_timeout(12000)
+                driver.goto(page.url)
+                driver.get_by_role("button",name="Sign in",exact=True).click()
+                driver.locator("input[name=email]").fill("driver@demo.lezdezhet.test")
+                driver.locator("input[name=password]").fill(DEMO_PASSWORD)
+                driver.locator("input[name=password]").press("Enter")
+                driver.get_by_text("My shift").wait_for()
+                driver.set_viewport_size({"width":375,"height":812})
+                driver.get_by_role("button",name="Accept ride").click()
+                driver.get_by_text("Entrance 3Б",exact=False).wait_for()
+                driver.locator(".driver .map").wait_for()
+                assert driver.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                driver.locator(".driver .terminal").first.wait_for()
+                assert driver.locator(".driver .terminal").first.bounding_box()["height"] < 70
+                for text in ["I've arrived","Start ride","Finish ride"]:
+                    driver.get_by_role("button",name=text,exact=True).click()
+                driver.get_by_text("Completed · 1").wait_for()
+                driver.close()
+                page.set_viewport_size({"width":1360,"height":900})
+                page.bring_to_front()
+                page.get_by_role("button", name="My passes",exact=True).first.click()
+                page.locator(".taxi-state").filter(has_text="Ride completed").first.wait_for(timeout=18000)
             except Exception:
                 print(page.locator(".results").inner_text()[:250])
                 raise

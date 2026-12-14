@@ -178,3 +178,10 @@ def test_recovery_badge_and_operator_scoped_ui(account_db):
     with database.get_db_context() as db:
         assert db.get(Booking, booking_id).status == "cancelled"
         assert db.query(AuditLog).filter_by(action="forced_refund", target_id=booking_id).one()
+
+
+def test_driver_dashboard(account_db):
+    app = AppTest.from_file(str(APP), default_timeout=20).run()
+    login(app, "driver@demo.lezdezhet.test", database.DEMO_PASSWORD)
+    assert app.metric[0].value == "0 ₸"
+    assert any("Waiting for taxi" in message.value for message in app.info)

@@ -58,6 +58,7 @@ export async function api(path, body, method, signal) {
 export function changeKey(b) {
   return JSON.stringify([
     b.status,
+    b.taxi_status,
     ...b.legs.map((l) => [
       l.route_segment_id,
       l.scheduled_pickup_time,
@@ -147,4 +148,21 @@ export function busPaths(points, roads, number, start) {
     prev = i;
   });
   return parts;
+}
+
+export function taxiState(t, state) {
+  const labels = {
+    waiting: ["Поиск водителя", "Жүргізуші ізделуде", "Finding a driver"],
+    accepted: ["Водитель в пути", "Жүргізуші жолда", "Driver on the way"],
+    arrived: ["Водитель на месте", "Жүргізуші келді", "Driver arrived"],
+    riding: ["Поездка идёт", "Сапар басталды", "Ride in progress"],
+    completed: ["Поездка завершена", "Сапар аяқталды", "Ride completed"],
+    cancelled: ["Заказ отменён", "Тапсырыс жойылды", "Cancelled"],
+    expired: [
+      "Водитель не найден. Отмените заказ для возврата.",
+      "Жүргізуші табылмады. Қайтару үшін тапсырысты жойыңыз.",
+      "No driver found. Cancel for a refund.",
+    ],
+  };
+  return t(...labels[state]);
 }

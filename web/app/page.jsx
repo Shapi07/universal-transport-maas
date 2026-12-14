@@ -14,6 +14,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { useTrips } from "./TripUpdates";
+import Driver from "./Driver";
 import Planner from "./Planner.jsx";
 import { api } from "./planner.mjs";
 import { Board, Passes, Staff } from "./Panels";
@@ -26,6 +27,7 @@ export default function Home() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [reg, R] = useState(false);
+  const driver = user?.role === "DRIVER";
   const trips = useTrips(user, modal === "passes");
   const dialog = useRef(null);
   const t = (...s) => s[lang] || s[0];
@@ -76,7 +78,13 @@ export default function Home() {
       sessionStorage.session = token;
       const u = await api("auth/me");
       U(u);
-      open(u.role === "PASSENGER" ? resume.current : "staff");
+      open(
+        u.role === "DRIVER"
+          ? ""
+          : u.role === "PASSENGER"
+            ? resume.current
+            : "staff",
+      );
     });
   };
   const titles = {
@@ -86,8 +94,9 @@ export default function Home() {
       ? t("Регистрация", "Тіркелу", "Register")
       : t("Вход", "Кіру", "Sign in"),
     profile: t("Профиль", "Профиль", "Profile"),
-    staff:
-      user?.role === "ADMIN"
+    staff: driver
+      ? t("Кабинет водителя", "Жүргізуші кабинеті", "Driver dashboard")
+      : user?.role === "ADMIN"
         ? t("Администратор", "Әкімші", "Admin")
         : t("Оператор", "Оператор", "Operator"),
     route: t("Детали поездки", "Сапар мәліметтері", "Journey details"),
@@ -109,26 +118,28 @@ export default function Home() {
               Lezde<b>ZheT</b>
             </span>
           </a>
-          <nav>
-            {[
-              [Route, t("Маршруты", "Бағыттар", "Routes"), ""],
-              [Clock3, titles.board, "board"],
-              user && user.role !== "PASSENGER"
-                ? [Settings2, titles.staff, "staff"]
-                : [Ticket, titles.passes, "passes"],
-            ].map(([Icon, label, id]) => (
-              <button
-                key={id}
-                className={!id ? "active" : ""}
-                onClick={() =>
-                  id === "passes" && !user ? open("auth", "passes") : open(id)
-                }
-              >
-                <Icon />
-                {label}
-              </button>
-            ))}
-          </nav>
+          {!driver && (
+            <nav>
+              {[
+                [Route, t("Маршруты", "Бағыттар", "Routes"), ""],
+                [Clock3, titles.board, "board"],
+                user && user.role !== "PASSENGER"
+                  ? [Settings2, titles.staff, "staff"]
+                  : [Ticket, titles.passes, "passes"],
+              ].map(([Icon, label, id]) => (
+                <button
+                  key={id}
+                  className={!id ? "active" : ""}
+                  onClick={() =>
+                    id === "passes" && !user ? open("auth", "passes") : open(id)
+                  }
+                >
+                  <Icon />
+                  {label}
+                </button>
+              ))}
+            </nav>
+          )}
           <div className="tools">
             <span className="city">
               <MapPin />
@@ -187,8 +198,12 @@ export default function Home() {
           </button>
         )}
       </div>
-      <main>
-        <Planner {...props} dialog={modal === "route" ? dialog : null} />
+      <main className={driver ? "driver-main" : ""}>
+        {driver ? (
+          <Driver t={t} user={user} />
+        ) : (
+          <Planner {...props} dialog={modal === "route" ? dialog : null} />
+        )}
       </main>
       <dialog
         ref={dialog}
@@ -279,7 +294,13 @@ export default function Home() {
               <button
                 className="secondary"
                 onClick={() =>
-                  open(user.role === "PASSENGER" ? "passes" : "staff")
+                  open(
+                    driver
+                      ? ""
+                      : user.role === "PASSENGER"
+                        ? "passes"
+                        : "staff",
+                  )
                 }
               >
                 <Settings2 />

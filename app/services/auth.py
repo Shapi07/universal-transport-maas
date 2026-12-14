@@ -10,14 +10,13 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.config import UserRole
+from app.config import UserRole, MANAGED_ROLES
 from app.services.audit import record
 from app.models import OperatorSegmentGrant, User, UserCredential, UserSession
 
 PASSWORDS = PasswordHash.recommended()
 DUMMY_HASH = PASSWORDS.hash(secrets.token_urlsafe(32))
 SESSION_TTL = 8 * 60 * 60
-MANAGED_ROLES = (UserRole.PASSENGER, UserRole.OPERATOR)
 
 
 def _digest(token: str) -> str:

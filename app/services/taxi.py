@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
 from app.models import (Booking, BookingSettlement, OperatorSegmentGrant,
-                        RouteSegment, SegmentCapacity, TaxiRide, TaxiPickup, User)
+                        RouteSegment, SegmentCapacity, TaxiRide, TaxiPickup, TaxiDispatch, User)
 from app.services.booking import create_passenger_booking
 from app.services.mobility import PLATFORMS, distance
 from app.timeutils import local_time
@@ -95,6 +95,8 @@ def purchase(db, user_id, body):
         x, y = estimate["points"][0]
         db.add(TaxiPickup(segment_id=segment_id, longitude=x, latitude=y, entrance=body.entrance.strip()))
         db.flush()
+        lon, lat = estimate["points"][1]
+        db.add(TaxiDispatch(segment_id=segment_id, km=estimate["km"], end_lon=lon, end_lat=lat))
         return create_passenger_booking(db, user_id, [segment_id], checkout_id=key,
                                         expected_total=price, taxi=True)
     except Exception:

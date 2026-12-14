@@ -46,7 +46,8 @@ export function useTrips(user, opened) {
           }));
       } finally {
         pending = false;
-        if (!controller.signal.aborted) timer = setTimeout(load, 15000);
+        if (!controller.signal.aborted)
+          timer = setTimeout(load, opened ? 5000 : 15000);
       }
     }
     load();

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { taxiState } from "./planner.mjs";
 import { Timeline, TripStatus } from "./TripUpdates";
 import { filterRoutes, tripProgress } from "./planner.mjs";
 import { QRCodeSVG } from "qrcode.react";
@@ -214,6 +215,7 @@ export function Passes({ t, run, busy, user, trips }) {
           ["confirmed", "rescheduled"].includes(b.status.toLowerCase()) &&
           b.legs.some((l) => +utc(l.arrival_time) > now);
         const valid =
+          b.taxi_status !== "expired" &&
           current &&
           b.legs.some(
             (l) =>
@@ -242,8 +244,17 @@ export function Passes({ t, run, busy, user, trips }) {
                     b.taxi_pickup.entrance}
               </small>
             )}
-            <TripStatus t={t} b={b} progress={progress} />
-            <Timeline t={t} b={b} progress={progress} />
+            {b.taxi_status ? (
+              <p className="taxi-state" role="status">
+                {taxiState(t, b.taxi_status)} · {b.legs[0].route_segment.origin}{" "}
+                → {b.legs[0].route_segment.destination}
+              </p>
+            ) : (
+              <>
+                <TripStatus t={t} b={b} progress={progress} />
+                <Timeline t={t} b={b} progress={progress} />
+              </>
+            )}
             {paid?.refund_cents != null && (
               <p>
                 {t("Возврат", "Қайтарым", "Refund")} · {paid.refund_cents / 100}{" "}
@@ -273,13 +284,18 @@ export function Passes({ t, run, busy, user, trips }) {
                 </details>
               </>
             )}
-            {current && utc(b.legs[0].scheduled_pickup_time) > new Date() && (
+            {(b.taxi_status
+              ? ["waiting", "accepted", "arrived", "expired"].includes(
+                  b.taxi_status,
+                )
+              : current &&
+                utc(b.legs[0].scheduled_pickup_time) > new Date()) && (
               <details>
                 <summary>
                   {t("Отменить билет", "Билетті қайтару", "Cancel ticket")}
                 </summary>
                 <p>
-                  {user.role === "ADMIN"
+                  {user.role === "ADMIN" || b.taxi_status
                     ? "100%"
                     : "≥24h · 100% / 2–24h · 50% / <2h · 0%"}
                 </p>
@@ -379,7 +395,7 @@ export function Staff({ user, t, busy, run, open }) {
                 aria-label="Role"
                 defaultValue={item.user.role}
               >
-                {["PASSENGER", "OPERATOR", "ADMIN"].map((r) => (
+                {["PASSENGER", "OPERATOR", "DRIVER", "ADMIN"].map((r) => (
                   <option key={r}>{r}</option>
                 ))}
               </select>

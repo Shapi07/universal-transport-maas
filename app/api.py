@@ -117,7 +117,7 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
 from app import schemas as dto
 from app.config import UserRole
 from app.models import User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
-from app.services import connections, rail, taxi, auth, booking, operations, disruption_engine, timetable
+from app.services import connections, rail, taxi, driver, auth, booking, operations, disruption_engine, timetable
 
 security = HTTPBearer(auto_error=False)
 DB = Annotated[Session, Depends(get_db)]
@@ -171,6 +171,9 @@ def route_view(db, route):
 def booking_view(db, item, *, owner=False):
     result = dto.BookingView.model_validate(item)
     if owner and len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "TAXI":
+        dispatch = db.get(taxi.TaxiDispatch, item.segment_ids[0])
+        if dispatch:
+            result.taxi_status = driver.status(dispatch, item.legs[0].route_segment)
         pickup = db.get(taxi.TaxiPickup, item.segment_ids[0])
         if pickup:
             result.taxi_pickup = dto.PickupView(pos=(pickup.longitude, pickup.latitude), entrance=pickup.entrance)
@@ -369,3 +372,15 @@ def connection_options(body: connections.Query, db: DB):
 def connection_checkout(body: connections.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
     return booking_view(db, connections.purchase(db, user.id, body))
+
+
+@app.get("/api/driver")
+def driver_board(db: DB, identity: Identity):
+    user, _ = require_role(identity, "DRIVER")
+    return driver.board(db, user.id)
+
+
+@app.post("/api/driver/{booking_id}/{state}")
+def driver_action(booking_id: int, state: str, db: DB, identity: Identity):
+    user, _ = require_role(identity, "DRIVER")
+    return driver.advance(db, user.id, booking_id, state)

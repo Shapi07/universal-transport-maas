@@ -41,10 +41,10 @@ def test_seed_repairs_missing_data_without_resetting_existing_accounts(tmp_path)
     init_db(engine)
     with Session(engine) as db:
         assert db.get(User, existing_id).name == "Existing"
-        assert db.query(User).count() == 4
+        assert db.query(User).count() == 5
         assert db.query(RouteSegment).count() == db.query(SegmentCapacity).count() == db.query(OperatorSegmentGrant).count() == 6
-        assert db.query(UserCredential).count() == 4
-        for role in ("passenger", "operator", "admin"):
+        assert db.query(UserCredential).count() == 5
+        for role in ("passenger", "operator", "admin", "driver"):
             assert sign_in(db, f"{role}@demo.lezdezhet.test", DEMO_PASSWORD)
         passenger = db.scalar(select(User).where(User.email == "passenger@demo.lezdezhet.test"))
         db.get(UserCredential, passenger.id).suspended = True

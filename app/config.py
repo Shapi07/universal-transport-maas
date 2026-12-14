@@ -26,8 +26,12 @@ class TransportMode(str, Enum):
 class UserRole(str, Enum):
     """User access and privilege roles."""
     PASSENGER = "PASSENGER"
+    DRIVER = "DRIVER"
     OPERATOR = "OPERATOR"
     ADMIN = "ADMIN"
+
+
+MANAGED_ROLES = (UserRole.PASSENGER, UserRole.OPERATOR, UserRole.DRIVER)
 
 
 class BookingStatus(str, Enum):

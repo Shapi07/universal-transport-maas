@@ -103,11 +103,12 @@ Open [localhost:3000](http://localhost:3000). See the [technical guide](docs/gui
 
 ### Demo accounts
 
-All three synthetic local accounts use the public demo password `LezdeZheT-demo-2026!`.
+All four synthetic local accounts use the public demo password `LezdeZheT-demo-2026!`.
 
 | Role | Email | What to try |
 | --- | --- | --- |
 | Passenger | `passenger@demo.lezdezhet.test` | Compare routes, book a pass and cancel a trip |
+| Driver | `driver@demo.lezdezhet.test` | Accept a standalone taxi request, mark arrival, start and finish the ride, and see today’s gross fares |
 | Operator | `operator@demo.lezdezhet.test` | Change capacity, report delays and validate a pass on assigned departures |
 | Admin | `admin@demo.lezdezhet.test` | Manage roles and grants, issue a simulated refund and inspect the audit log |
 
