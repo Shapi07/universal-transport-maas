@@ -22,6 +22,9 @@ SERVICE = {
     "22": ("21:00", 15, 30, 30, 331),
     "24": ("21:30", 10, 20, 15, 309),
     "46": ("21:30", 15, 30, 20, 332),
+    # Simulated headways only. Bustime supplies stop order, not departure times.
+    **{n: ("21:30", 20, 20, 20, None)
+       for n in ("7", "14", "16", "20", "27", "28", "40", "45", "48", "51")},
 }
 
 
@@ -65,7 +68,8 @@ def departures(number, day):
 
 def rules():
     return {n: dict(first="06:30", last=end, low=low, high=high, interval=step,
-                    source=f"https://www.24kz.ru/aktobe/route/{page}/")
+                    synthetic=page is None,
+                    source=f"https://www.24kz.ru/aktobe/route/{page}/" if page else f"https://busti.me/aktobe/bus-{n}/")
             for n, (end, low, high, step, page) in SERVICE.items()}
 
 

@@ -19,7 +19,7 @@ def seed_city(db):
         names = pattern["stops"]
         if len(names) < 3 or names[0] != names[-1]:
             raise ValueError(f"Incomplete loop {number}")
-        db.add(Route(number=number, source=pattern["source"], checked="2026-12-13"))
+        db.add(Route(number=number, source=pattern["source"], checked=pattern.get("checked", "2026-12-13")))
         for name in names:
             if name not in stops:
                 stops[name] = Stop(name=name)

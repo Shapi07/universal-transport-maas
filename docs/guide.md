@@ -307,3 +307,11 @@ POST /api/connections/bookings rechecks the choice and fare before committing al
 ## Sprint 2.8 — passenger updates
 
 With a passenger signed in, the visible Next.js tab checks bookings every 15 seconds and on return to the tab. Open My passes for a schedule-based countdown, transfer status and changed times. Refresh manually after a network error. These are in-app updates only, without GPS tracking or background push. For an intercity connection, recovery keeps the 30-minute boarding margin and does not automatically change travel day or coach class. If no replacement is available, contact the operator. QR validation remains per confirmed leg.
+
+## Sprint 2.9.1 — fifteen demo bus lines
+
+The ten added patterns (7, 14, 16, 20, 27, 28, 40, 45, 48 and 51) use outbound and return sequences from local [Bustime](https://busti.me/aktobe/) snapshots. Individual URLs are stored in [aktobe.json](../app/aktobe.json). The zero-based turn index marks the common terminus. Shared coordinates reuse existing hub names. Platform suffixes distinguish adjacent positions in the demo and are not official signs.
+
+[Line 51](https://busti.me/aktobe/bus-51/) runs between 8-й микрорайон and Анвар (с. Каргалинское) in this dataset. [Yandex Maps](https://yandex.kz/maps/ru/20273/aktobe/stops/3112798431/) and [24kz](https://www.24kz.ru/aktobe/route/336/) show different patterns. This is an illustrative snapshot, not confirmation of current service. The ten new lines use simulated departures every 20 minutes from 06:30 to 21:30 and an estimated fare of 80 KZT.
+
+Across all 15 lines there are 820 ordered stop positions, 818 with coordinates. The road graph covers 792 of 805 sections. Gaps are left undrawn. The expanded map covers 57.02–57.34 E and 50.18–50.38 N. Geometry is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL, with partial coverage at the edges. Rebuild roads and map using the scripts above with the expanded extracts. Restart FastAPI to seed missing patterns without resetting prior bookings.

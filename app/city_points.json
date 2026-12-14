@@ -2789,5 +2789,6143 @@
     ],
     "source": "https://www.openstreetmap.org/node/13355399350",
     "label": "Сұңқар"
+  },
+  "7/0": {
+    "name": "Чернышевского",
+    "pos": [
+      57.1269082,
+      50.3186056
+    ],
+    "label": "Чернышевского (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/1": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.130358,
+      50.3140514
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/2": {
+    "name": "Данекер",
+    "pos": [
+      57.1336541,
+      50.3085042
+    ],
+    "label": "Данекер",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/3": {
+    "name": "Кондитерская фабрика",
+    "pos": [
+      57.1254713,
+      50.3058919
+    ],
+    "label": "Кондитерская фабрика",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/4": {
+    "name": "Алатау (Санкибай Батыра)",
+    "pos": [
+      57.130931,
+      50.2985258
+    ],
+    "label": "Алатау (Санкибай Батыра)",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/5": {
+    "name": "Трансэнерго",
+    "pos": [
+      57.1312091,
+      50.2925659
+    ],
+    "label": "Трансэнерго",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/6": {
+    "name": "Табыс",
+    "pos": [
+      57.1280627,
+      50.291022
+    ],
+    "label": "Табыс",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/7": {
+    "name": "Тайманова",
+    "pos": [
+      57.1333519,
+      50.2869397
+    ],
+    "label": "Тайманова",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/8": {
+    "name": "Кулагер",
+    "pos": [
+      57.1371571,
+      50.2838283
+    ],
+    "label": "Кулагер",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/9": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.143955,
+      50.2845306
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/10": {
+    "name": "Дару",
+    "pos": [
+      57.1525388,
+      50.2815
+    ],
+    "label": "Дару",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/11": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/12": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/13": {
+    "name": "Лицей 7",
+    "pos": [
+      57.1693688,
+      50.277591
+    ],
+    "label": "Лицей 7",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/14": {
+    "name": "Колледж связи",
+    "pos": [
+      57.1737921,
+      50.2750479
+    ],
+    "label": "Колледж связи",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/15": {
+    "name": "Г. Жубановой",
+    "pos": [
+      57.1779808,
+      50.2818153
+    ],
+    "label": "Г. Жубановой",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/16": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1836738,
+      50.2851428
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/17": {
+    "name": "Мечеть",
+    "pos": [
+      57.188675,
+      50.2835236
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/18": {
+    "name": "12-й микрорайон",
+    "pos": [
+      57.1958573,
+      50.2798015
+    ],
+    "label": "12-й м-н",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/19": {
+    "name": "Дастан",
+    "pos": [
+      57.196635,
+      50.2773266
+    ],
+    "label": "Дастан",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/20": {
+    "name": "Бокенбай Батыра",
+    "pos": [
+      57.1937557,
+      50.2729586
+    ],
+    "label": "Бокенбай Батыра",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/21": {
+    "name": "Кен дала",
+    "pos": [
+      57.1887573,
+      50.2683343
+    ],
+    "label": "Кен дала",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/22": {
+    "name": "Коктем (Бокенбай Батыра)",
+    "pos": [
+      57.1922134,
+      50.2638355
+    ],
+    "label": "Коктем (Бокенбай Батыра)",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/23": {
+    "name": "Болашак",
+    "pos": [
+      57.2005189,
+      50.2606178
+    ],
+    "label": "Болашак",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/24": {
+    "name": "Авиатор",
+    "pos": [
+      57.2071254,
+      50.2603889
+    ],
+    "label": "Авиатор",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/25": {
+    "name": "Пугачёва",
+    "pos": [
+      57.2075916,
+      50.2637692
+    ],
+    "label": "Пугачёва",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/26": {
+    "name": "М. Арынова",
+    "pos": [
+      57.2139345,
+      50.265866
+    ],
+    "label": "М. Арынова",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/27": {
+    "name": "Тарлан",
+    "pos": [
+      57.2217929,
+      50.2700581
+    ],
+    "label": "Дуние",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/28": {
+    "name": "Рамазан",
+    "pos": [
+      57.2314885,
+      50.2738011
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/29": {
+    "name": "Краснощёкова",
+    "pos": [
+      57.2267841,
+      50.2735842
+    ],
+    "label": "Краснощёкова",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/30": {
+    "name": "Орталык базар",
+    "pos": [
+      57.2259115,
+      50.2803018
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/31": {
+    "name": "Казахстан",
+    "pos": [
+      57.2256846,
+      50.2841054
+    ],
+    "label": "Казахстан",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/32": {
+    "name": "Байганина",
+    "pos": [
+      57.2144451,
+      50.2852705
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/33": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/34": {
+    "name": "Герцен",
+    "pos": [
+      57.2237354,
+      50.276057
+    ],
+    "label": "Герцен",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/35": {
+    "name": "Краснощёкова",
+    "pos": [
+      57.2270288,
+      50.2735914
+    ],
+    "label": "Краснощёкова",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/36": {
+    "name": "Рамазан",
+    "pos": [
+      57.2316913,
+      50.2731034
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/37": {
+    "name": "Тарлан",
+    "pos": [
+      57.2211081,
+      50.2697476
+    ],
+    "label": "Дуние",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/38": {
+    "name": "М. Арынова",
+    "pos": [
+      57.2138484,
+      50.2658736
+    ],
+    "label": "М. Арынова",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/39": {
+    "name": "Пугачёва",
+    "pos": [
+      57.2070794,
+      50.2636434
+    ],
+    "label": "Пугачёва",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/40": {
+    "name": "Авиатор",
+    "pos": [
+      57.2071863,
+      50.2599582
+    ],
+    "label": "Авиатор",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/41": {
+    "name": "Болашак",
+    "pos": [
+      57.2001269,
+      50.2607969
+    ],
+    "label": "Болашак",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/42": {
+    "name": "Коктем (Бокенбай Батыра)",
+    "pos": [
+      57.1921749,
+      50.2639338
+    ],
+    "label": "Коктем (Бокенбай Батыра)",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/43": {
+    "name": "Кен дала",
+    "pos": [
+      57.1894565,
+      50.2685767
+    ],
+    "label": "Кен дала",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/44": {
+    "name": "Бокенбай Батыра",
+    "pos": [
+      57.19375,
+      50.2727206
+    ],
+    "label": "Бокенбай Батыра",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/45": {
+    "name": "Дастан",
+    "pos": [
+      57.1952441,
+      50.275891
+    ],
+    "label": "Дастан",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/46": {
+    "name": "11-й микрорайон",
+    "pos": [
+      57.1953292,
+      50.280348
+    ],
+    "label": "11-й м-н",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/47": {
+    "name": "Мечеть",
+    "pos": [
+      57.1887535,
+      50.283732
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/48": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1834749,
+      50.2854368
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/49": {
+    "name": "Г. Жубановой",
+    "pos": [
+      57.1777462,
+      50.2815563
+    ],
+    "label": "Г. Жубановой",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/50": {
+    "name": "Колледж связи",
+    "pos": [
+      57.1744662,
+      50.275855
+    ],
+    "label": "Колледж связи",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/51": {
+    "name": "Лицей 7",
+    "pos": [
+      57.1695176,
+      50.2777471
+    ],
+    "label": "Лицей 7",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/52": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.167619,
+      50.2827468
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/53": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.1578944,
+      50.2848824
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/54": {
+    "name": "Дару",
+    "pos": [
+      57.1533056,
+      50.2812682
+    ],
+    "label": "Дару",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/55": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.1426153,
+      50.2842483
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/56": {
+    "name": "Кулагер",
+    "pos": [
+      57.1358231,
+      50.284837
+    ],
+    "label": "Кулагер",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/57": {
+    "name": "Тайманова",
+    "pos": [
+      57.1320715,
+      50.2881841
+    ],
+    "label": "Тайманова",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/58": {
+    "name": "Табыс",
+    "pos": [
+      57.1286533,
+      50.2914653
+    ],
+    "label": "Табыс",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/59": {
+    "name": "Трансэнерго",
+    "pos": [
+      57.1327876,
+      50.2928469
+    ],
+    "label": "Трансэнерго",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/60": {
+    "name": "Алатау (Санкибай Батыра)",
+    "pos": [
+      57.1307647,
+      50.298828
+    ],
+    "label": "Алатау (Санкибай Батыра)",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/61": {
+    "name": "Кондитерская фабрика",
+    "pos": [
+      57.1256161,
+      50.3056659
+    ],
+    "label": "Кондитерская фабрика",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/62": {
+    "name": "Данекер",
+    "pos": [
+      57.1329739,
+      50.3082557
+    ],
+    "label": "Данекер",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/63": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.1299963,
+      50.3146109
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "7/64": {
+    "name": "Чернышевского",
+    "pos": [
+      57.1268573,
+      50.3187528
+    ],
+    "label": "Чернышевского (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-7/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/0": {
+    "name": "Жанкожа Батыра",
+    "pos": [
+      57.2205341,
+      50.2823784
+    ],
+    "label": "Жанкожа Батыра",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/1": {
+    "name": "Музыкальный колледж",
+    "pos": [
+      57.2255195,
+      50.2809765
+    ],
+    "label": "Музыкальная школа",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/2": {
+    "name": "Орталык базар",
+    "pos": [
+      57.232005,
+      50.2793878
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/3": {
+    "name": "Рамазан",
+    "pos": [
+      57.2316913,
+      50.2731034
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/4": {
+    "name": "Геотехника",
+    "pos": [
+      57.232807,
+      50.2724465
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/5": {
+    "name": "Жазыкова",
+    "pos": [
+      57.2369559,
+      50.2708125
+    ],
+    "label": "Жазыкова",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/6": {
+    "name": "Тажибаева",
+    "pos": [
+      57.2360927,
+      50.2689846
+    ],
+    "label": "Тажибаева",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/7": {
+    "name": "Кандыагаш",
+    "pos": [
+      57.2389855,
+      50.2663321
+    ],
+    "label": "Кандыагаш",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/8": {
+    "name": "Коктем (Жиенбаева)",
+    "pos": [
+      57.2424926,
+      50.2642227
+    ],
+    "label": "Коктем (Жиенбаева)",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/9": {
+    "name": "Сады (Жиенбаева)",
+    "pos": [
+      57.2483422,
+      50.2598545
+    ],
+    "label": "Сады (Жиенбаева)",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/10": {
+    "name": "Школа 5",
+    "pos": [
+      57.2462609,
+      50.2553356
+    ],
+    "label": "Школа 5",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/11": {
+    "name": "Поликлиника (Гастелло)",
+    "pos": [
+      57.2417447,
+      50.2542533
+    ],
+    "label": "Поликлиника (Гастелло)",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/12": {
+    "name": "Шевченко",
+    "pos": [
+      57.2384267,
+      50.2534619
+    ],
+    "label": "Шевченко",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/13": {
+    "name": "Товарный двор",
+    "pos": [
+      57.2406922,
+      50.2491946
+    ],
+    "label": "Товарный двор",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/14": {
+    "name": "Таможня",
+    "pos": [
+      57.2509039,
+      50.2443996
+    ],
+    "label": "Таможня",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/15": {
+    "name": "Сервис",
+    "pos": [
+      57.2517925,
+      50.2407925
+    ],
+    "label": "Сервис",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/16": {
+    "name": "Кристалл",
+    "pos": [
+      57.2526565,
+      50.2375227
+    ],
+    "label": "Кристалл",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/17": {
+    "name": "Оптовый рынок",
+    "pos": [
+      57.2607115,
+      50.2307526
+    ],
+    "label": "Оптовый рынок",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/18": {
+    "name": "Актобе электрод",
+    "pos": [
+      57.2636142,
+      50.2283837
+    ],
+    "label": "Актобе электрод",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/19": {
+    "name": "Камила",
+    "pos": [
+      57.2675524,
+      50.224884
+    ],
+    "label": "Камила",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/20": {
+    "name": "Каир ЛТД",
+    "pos": [
+      57.2712769,
+      50.2202873
+    ],
+    "label": "Каир ЛТД",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/21": {
+    "name": "Су коймасы",
+    "pos": [
+      57.2767027,
+      50.2135973
+    ],
+    "label": "Су коймасы",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/22": {
+    "name": "Зан институты",
+    "pos": [
+      57.2792103,
+      50.210495
+    ],
+    "label": "Зан институты",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/23": {
+    "name": "Элеватор",
+    "pos": [
+      57.2781822,
+      50.2045577
+    ],
+    "label": "Элеватор",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/24": {
+    "name": "Ясный",
+    "pos": [
+      57.2762008,
+      50.2017452
+    ],
+    "label": "Ясный",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/25": {
+    "name": "Элеватор",
+    "pos": [
+      57.2784144,
+      50.2047309
+    ],
+    "label": "Элеватор",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/26": {
+    "name": "Зан институты",
+    "pos": [
+      57.2795082,
+      50.2102694
+    ],
+    "label": "Зан институты",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/27": {
+    "name": "Су коймасы",
+    "pos": [
+      57.2768485,
+      50.2135478
+    ],
+    "label": "Су коймасы",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/28": {
+    "name": "Су коймасы (платформа 2)",
+    "pos": [
+      57.2751615,
+      50.2156321
+    ],
+    "label": "Су коймасы",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/29": {
+    "name": "Каир ЛТД",
+    "pos": [
+      57.2710402,
+      50.2207113
+    ],
+    "label": "Каир ЛТД",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/30": {
+    "name": "Камила",
+    "pos": [
+      57.2676616,
+      50.2248836
+    ],
+    "label": "Камила",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/31": {
+    "name": "Актобе электрод",
+    "pos": [
+      57.2637171,
+      50.2283938
+    ],
+    "label": "Актобе электрод",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/32": {
+    "name": "Оптовый рынок",
+    "pos": [
+      57.2599511,
+      50.2314731
+    ],
+    "label": "Оптовый рынок",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/33": {
+    "name": "Кристалл",
+    "pos": [
+      57.2527384,
+      50.2375695
+    ],
+    "label": "Кристалл",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/34": {
+    "name": "Сервис",
+    "pos": [
+      57.2517134,
+      50.2415238
+    ],
+    "label": "Сервис",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/35": {
+    "name": "Таможня",
+    "pos": [
+      57.2509263,
+      50.2446785
+    ],
+    "label": "Таможня",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/36": {
+    "name": "Товарный двор",
+    "pos": [
+      57.2406825,
+      50.249244
+    ],
+    "label": "Товарный двор",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/37": {
+    "name": "Шевченко",
+    "pos": [
+      57.2389076,
+      50.2535393
+    ],
+    "label": "Шевченко",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/38": {
+    "name": "Поликлиника (Гастелло)",
+    "pos": [
+      57.2421313,
+      50.2543079
+    ],
+    "label": "Поликлиника (Гастелло)",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/39": {
+    "name": "Школа 5",
+    "pos": [
+      57.2464129,
+      50.2553371
+    ],
+    "label": "Школа 5",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/40": {
+    "name": "Сады (Жиенбаева)",
+    "pos": [
+      57.2478879,
+      50.2603003
+    ],
+    "label": "Сады (Жиенбаева)",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/41": {
+    "name": "Коктем (Жиенбаева)",
+    "pos": [
+      57.2423336,
+      50.2644417
+    ],
+    "label": "Коктем (Жиенбаева)",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/42": {
+    "name": "Кандыагаш",
+    "pos": [
+      57.2391957,
+      50.2662841
+    ],
+    "label": "Кандыагаш",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/43": {
+    "name": "Тажибаева",
+    "pos": [
+      57.2359317,
+      50.2687415
+    ],
+    "label": "Тажибаева",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/44": {
+    "name": "Жазыкова",
+    "pos": [
+      57.2369163,
+      50.27086
+    ],
+    "label": "Жазыкова",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/45": {
+    "name": "Рамазан",
+    "pos": [
+      57.2327753,
+      50.2725023
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/46": {
+    "name": "Рамазан (платформа 2)",
+    "pos": [
+      57.2314885,
+      50.2738011
+    ],
+    "label": "Геотехника",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/47": {
+    "name": "Краснощёкова",
+    "pos": [
+      57.2267841,
+      50.2735842
+    ],
+    "label": "Краснощёкова",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/48": {
+    "name": "Орталык базар",
+    "pos": [
+      57.2259115,
+      50.2803018
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/49": {
+    "name": "Казахстан",
+    "pos": [
+      57.2256846,
+      50.2841054
+    ],
+    "label": "Казахстан",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "14/50": {
+    "name": "Жанкожа Батыра",
+    "pos": [
+      57.2205341,
+      50.2823784
+    ],
+    "label": "Жанкожа Батыра",
+    "source": "https://busti.me/aktobe/bus-14/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/0": {
+    "name": "АХКЗ",
+    "pos": [
+      57.1252176,
+      50.3349119
+    ],
+    "label": "АХКЗ",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/1": {
+    "name": "Арнаулы курылыс",
+    "pos": [
+      57.1326431,
+      50.3304727
+    ],
+    "label": "Арнаулы курылыс",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/2": {
+    "name": "Саяжай",
+    "pos": [
+      57.1364113,
+      50.3276837
+    ],
+    "label": "Саяжай",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/3": {
+    "name": "Чернышевского (Победы)",
+    "pos": [
+      57.1391222,
+      50.3231588
+    ],
+    "label": "Чернышевского (Победы)",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/4": {
+    "name": "Дукен (Чернышевского)",
+    "pos": [
+      57.1430233,
+      50.3242252
+    ],
+    "label": "Дукен (Чернышевского)",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/5": {
+    "name": "Улпан",
+    "pos": [
+      57.1523481,
+      50.3210339
+    ],
+    "label": "Улпан",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/6": {
+    "name": "Дом 40",
+    "pos": [
+      57.1553561,
+      50.3173224
+    ],
+    "label": "Дом 40",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/7": {
+    "name": "Пожарная часть",
+    "pos": [
+      57.1608494,
+      50.309983
+    ],
+    "label": "Пожарная часть",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/8": {
+    "name": "Юридический институт",
+    "pos": [
+      57.1649179,
+      50.3049765
+    ],
+    "label": "Юридический институт",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/9": {
+    "name": "Анвар (Абая)",
+    "pos": [
+      57.1652025,
+      50.3041948
+    ],
+    "label": "Анвар (Абая)",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/10": {
+    "name": "Жастар",
+    "pos": [
+      57.1602288,
+      50.3026555
+    ],
+    "label": "Жастар",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/11": {
+    "name": "Дом ветеранов",
+    "pos": [
+      57.1612812,
+      50.2995366
+    ],
+    "label": "Дом ветеранов",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/12": {
+    "name": "Жанар",
+    "pos": [
+      57.166067,
+      50.2953551
+    ],
+    "label": "Жанар",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/13": {
+    "name": "5-й микрорайон",
+    "pos": [
+      57.1725219,
+      50.2934853
+    ],
+    "label": "5-й м-н",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/14": {
+    "name": "Гипермаркет Анвар",
+    "pos": [
+      57.1935885,
+      50.2990117
+    ],
+    "label": "Гипермаркет Анвар",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/15": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1976055,
+      50.296091
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/16": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1996585,
+      50.292396
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/17": {
+    "name": "Карасай Батыра",
+    "pos": [
+      57.2062633,
+      50.2875125
+    ],
+    "label": "Карасай Батыра",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/18": {
+    "name": "Байганина",
+    "pos": [
+      57.2119485,
+      50.2853243
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/19": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/20": {
+    "name": "Шернияз",
+    "pos": [
+      57.2261643,
+      50.2812439
+    ],
+    "label": "Шернияз",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/21": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/22": {
+    "name": "Жамбыла",
+    "pos": [
+      57.2283018,
+      50.2905859
+    ],
+    "label": "Жамбыла",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/23": {
+    "name": "Кунаева",
+    "pos": [
+      57.2327774,
+      50.2917743
+    ],
+    "label": "Кунаева",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/24": {
+    "name": "Зеленстрой",
+    "pos": [
+      57.225218,
+      50.2925861
+    ],
+    "label": "Зеленстрой",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/25": {
+    "name": "Жургенова",
+    "pos": [
+      57.2169249,
+      50.2934717
+    ],
+    "label": "Жургенова",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/26": {
+    "name": "Кулымбетова",
+    "pos": [
+      57.2113948,
+      50.2940695
+    ],
+    "label": "Кулымбетова",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/27": {
+    "name": "Акимжанова",
+    "pos": [
+      57.2080456,
+      50.2944275
+    ],
+    "label": "Акимжанова",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/28": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/29": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1975643,
+      50.296661
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/30": {
+    "name": "Гипермаркет Анвар",
+    "pos": [
+      57.1915431,
+      50.2986293
+    ],
+    "label": "Гипермаркет Анвар",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/31": {
+    "name": "ЦОН",
+    "pos": [
+      57.1734168,
+      50.2975053
+    ],
+    "label": "ЦОН",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/32": {
+    "name": "Манас",
+    "pos": [
+      57.1694503,
+      50.3010686
+    ],
+    "label": "Манас",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/33": {
+    "name": "Юридический институт",
+    "pos": [
+      57.1644688,
+      50.3054244
+    ],
+    "label": "Юридический институт",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/34": {
+    "name": "Пожарная часть",
+    "pos": [
+      57.1604925,
+      50.3108593
+    ],
+    "label": "Пожарная часть",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/35": {
+    "name": "Дом 40",
+    "pos": [
+      57.1555895,
+      50.3170941
+    ],
+    "label": "Дом 40",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/36": {
+    "name": "Улпан",
+    "pos": [
+      57.1523337,
+      50.3211278
+    ],
+    "label": "Улпан",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/37": {
+    "name": "Дукен (Чернышевского)",
+    "pos": [
+      57.1429143,
+      50.3242305
+    ],
+    "label": "Дукен (Чернышевского)",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/38": {
+    "name": "Чернышевского (Победы)",
+    "pos": [
+      57.1391974,
+      50.3231322
+    ],
+    "label": "Чернышевского (Победы)",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/39": {
+    "name": "Саяжай",
+    "pos": [
+      57.1364264,
+      50.3277596
+    ],
+    "label": "Саяжай",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/40": {
+    "name": "Арнаулы курылыс",
+    "pos": [
+      57.1325725,
+      50.3305717
+    ],
+    "label": "Арнаулы курылыс",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/41": {
+    "name": "АХКЗ (платформа 2)",
+    "pos": [
+      57.1255542,
+      50.3350658
+    ],
+    "label": "АХКЗ",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "16/42": {
+    "name": "АХКЗ",
+    "pos": [
+      57.1252176,
+      50.3349119
+    ],
+    "label": "АХКЗ",
+    "source": "https://busti.me/aktobe/bus-16/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/0": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/1": {
+    "name": "Планетарий",
+    "pos": [
+      57.2209775,
+      50.2876937
+    ],
+    "label": "Планетарий",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/2": {
+    "name": "Кулымбетова",
+    "pos": [
+      57.2124605,
+      50.2886061
+    ],
+    "label": "Кулымбетова",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/3": {
+    "name": "Акимжанова",
+    "pos": [
+      57.2056447,
+      50.2893388
+    ],
+    "label": "Акимжанова",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/4": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/5": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1975643,
+      50.296661
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/6": {
+    "name": "Гипермаркет Анвар",
+    "pos": [
+      57.1915431,
+      50.2986293
+    ],
+    "label": "Гипермаркет Анвар",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/7": {
+    "name": "5-й микрорайон",
+    "pos": [
+      57.1712645,
+      50.2932289
+    ],
+    "label": "5-й м-н",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/8": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1653451,
+      50.2913773
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/9": {
+    "name": "Алия",
+    "pos": [
+      57.1593853,
+      50.2895132
+    ],
+    "label": "Алия",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/10": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1554853,
+      50.2882913
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/11": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1523903,
+      50.2873204
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/12": {
+    "name": "АПК",
+    "pos": [
+      57.1499593,
+      50.2881465
+    ],
+    "label": "АПК",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/13": {
+    "name": "Школа 23",
+    "pos": [
+      57.1478775,
+      50.2909281
+    ],
+    "label": "Школа 23",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/14": {
+    "name": "Баспахана",
+    "pos": [
+      57.1446436,
+      50.2952387
+    ],
+    "label": "Баспахана",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/15": {
+    "name": "Автопарк",
+    "pos": [
+      57.1389051,
+      50.2968702
+    ],
+    "label": "Автопарк",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/16": {
+    "name": "Троллейбусный парк",
+    "pos": [
+      57.1347383,
+      50.2998226
+    ],
+    "label": "Троллейбусный парк",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/17": {
+    "name": "Алатау (Санкибай Батыра)",
+    "pos": [
+      57.1316237,
+      50.2976073
+    ],
+    "label": "Алатау (Санкибай Батыра)",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/18": {
+    "name": "Трансэнерго",
+    "pos": [
+      57.1312091,
+      50.2925659
+    ],
+    "label": "Трансэнерго",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/19": {
+    "name": "Табыс",
+    "pos": [
+      57.1250692,
+      50.2913114
+    ],
+    "label": "Табыс",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/20": {
+    "name": "Таракулы",
+    "pos": [
+      57.1221967,
+      50.2895341
+    ],
+    "label": "Таракулы",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/21": {
+    "name": "Тайманова (№ 20)",
+    "pos": [
+      57.1242116,
+      50.2861844
+    ],
+    "label": "Тайманова",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/22": {
+    "name": "Перекрёсток (Тайманова)",
+    "pos": [
+      57.1209003,
+      50.2851562
+    ],
+    "label": "Перекрёсток (Тайманова)",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/23": {
+    "name": "Юго-Запад-1 (Жадыра)",
+    "pos": [
+      57.1162503,
+      50.2836834
+    ],
+    "label": "Юго-Запад-1 (Жадыра)",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/24": {
+    "name": "Юго-Запад-2",
+    "pos": [
+      57.1066868,
+      50.2838869
+    ],
+    "label": "Юго-Запад-2",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/25": {
+    "name": "МунайГаз",
+    "pos": [
+      57.1029166,
+      50.2830477
+    ],
+    "label": "МунайГаз",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/26": {
+    "name": "Казакай Ахуна",
+    "pos": [
+      57.1051919,
+      50.2800487
+    ],
+    "label": "Казакай Ахуна",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/27": {
+    "name": "Конечная (Казакай Ахуна)",
+    "pos": [
+      57.1072603,
+      50.2773323
+    ],
+    "label": "Конечная (Казакай Ахуна)",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/28": {
+    "name": "Казакай Ахуна",
+    "pos": [
+      57.1052227,
+      50.2800925
+    ],
+    "label": "Казакай Ахуна",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/29": {
+    "name": "МунайГаз",
+    "pos": [
+      57.1031623,
+      50.2828127
+    ],
+    "label": "МунайГаз",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/30": {
+    "name": "Юго-Запад-2",
+    "pos": [
+      57.1065811,
+      50.2839447
+    ],
+    "label": "Юго-Запад-2",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/31": {
+    "name": "Юго-Запад-1 (Жадыра)",
+    "pos": [
+      57.116345,
+      50.2836769
+    ],
+    "label": "Юго-Запад-1 (Жадыра)",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/32": {
+    "name": "Перекрёсток (Тайманова)",
+    "pos": [
+      57.1210025,
+      50.2851456
+    ],
+    "label": "Перекрёсток (Тайманова)",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/33": {
+    "name": "Тайманова (№ 20)",
+    "pos": [
+      57.1241288,
+      50.2861284
+    ],
+    "label": "Тайманова",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/34": {
+    "name": "Таракулы",
+    "pos": [
+      57.1221407,
+      50.2896857
+    ],
+    "label": "Таракулы",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/35": {
+    "name": "Табыс",
+    "pos": [
+      57.1252515,
+      50.2911833
+    ],
+    "label": "Табыс",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/36": {
+    "name": "Трансэнерго",
+    "pos": [
+      57.1327876,
+      50.2928469
+    ],
+    "label": "Трансэнерго",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/37": {
+    "name": "Алатау (Санкибай Батыра)",
+    "pos": [
+      57.1313303,
+      50.2980797
+    ],
+    "label": "Алатау (Санкибай Батыра)",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/38": {
+    "name": "Троллейбусный парк",
+    "pos": [
+      57.1356282,
+      50.2994967
+    ],
+    "label": "Троллейбусный парк",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/39": {
+    "name": "Автопарк",
+    "pos": [
+      57.1394169,
+      50.2969573
+    ],
+    "label": "Автопарк",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/40": {
+    "name": "Баспахана",
+    "pos": [
+      57.1448054,
+      50.2949367
+    ],
+    "label": "Баспахана",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/41": {
+    "name": "Школа 23",
+    "pos": [
+      57.1482882,
+      50.2902929
+    ],
+    "label": "Школа 23",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/42": {
+    "name": "АПК",
+    "pos": [
+      57.1497705,
+      50.2883227
+    ],
+    "label": "АПК",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/43": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1524327,
+      50.2871919
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/44": {
+    "name": "Алия",
+    "pos": [
+      57.1590515,
+      50.2892641
+    ],
+    "label": "Алия",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/45": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1659306,
+      50.2914191
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/46": {
+    "name": "5-й микрорайон",
+    "pos": [
+      57.1725219,
+      50.2934853
+    ],
+    "label": "5-й м-н",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/47": {
+    "name": "Гипермаркет Анвар",
+    "pos": [
+      57.1935885,
+      50.2990117
+    ],
+    "label": "Гипермаркет Анвар",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/48": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1976055,
+      50.296091
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/49": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1996585,
+      50.292396
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/50": {
+    "name": "Карасай Батыра",
+    "pos": [
+      57.2053334,
+      50.2882469
+    ],
+    "label": "Карасай Батыра",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/51": {
+    "name": "Байганина",
+    "pos": [
+      57.2119485,
+      50.2853243
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/52": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/53": {
+    "name": "Орталык базар",
+    "pos": [
+      57.2289923,
+      50.281029
+    ],
+    "label": "Орталык базар",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "20/54": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-20/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/0": {
+    "name": "Кунаева",
+    "pos": [
+      57.2327774,
+      50.2917743
+    ],
+    "label": "Кунаева",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/1": {
+    "name": "Зеленстрой",
+    "pos": [
+      57.225218,
+      50.2925861
+    ],
+    "label": "Зеленстрой",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/2": {
+    "name": "Жургенова",
+    "pos": [
+      57.2169249,
+      50.2934717
+    ],
+    "label": "Жургенова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/3": {
+    "name": "Кулымбетова",
+    "pos": [
+      57.2113948,
+      50.2940695
+    ],
+    "label": "Кулымбетова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/4": {
+    "name": "Акимжанова",
+    "pos": [
+      57.2080456,
+      50.2944275
+    ],
+    "label": "Акимжанова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/5": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/6": {
+    "name": "Маметовой",
+    "pos": [
+      57.1952495,
+      50.2894255
+    ],
+    "label": "Маметовой",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/7": {
+    "name": "Школа №9",
+    "pos": [
+      57.1979914,
+      50.2849594
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/8": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.2014887,
+      50.2820251
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/9": {
+    "name": "11-й микрорайон",
+    "pos": [
+      57.1953292,
+      50.280348
+    ],
+    "label": "11-й м-н",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/10": {
+    "name": "Мечеть",
+    "pos": [
+      57.1887535,
+      50.283732
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/11": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1834749,
+      50.2854368
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/12": {
+    "name": "Сазды",
+    "pos": [
+      57.1768765,
+      50.2871734
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/13": {
+    "name": "Оспанова",
+    "pos": [
+      57.1721373,
+      50.2828062
+    ],
+    "label": "Оспанова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/14": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.167619,
+      50.2827468
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/15": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.1578944,
+      50.2848824
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/16": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1525737,
+      50.2886422
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/17": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1491645,
+      50.2931871
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/18": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1464901,
+      50.296752
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/19": {
+    "name": "Вавилова",
+    "pos": [
+      57.1413829,
+      50.3033538
+    ],
+    "label": "Вавилова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/20": {
+    "name": "Хмельницкого",
+    "pos": [
+      57.1391286,
+      50.3063651
+    ],
+    "label": "Хмельницкого",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/21": {
+    "name": "Пожарского",
+    "pos": [
+      57.1361686,
+      50.3092854
+    ],
+    "label": "Пожарского",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/22": {
+    "name": "Садик (Рыскулова)",
+    "pos": [
+      57.1328769,
+      50.3108458
+    ],
+    "label": "Садик (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/23": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.1299963,
+      50.3146109
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/24": {
+    "name": "Чернышевского",
+    "pos": [
+      57.1268573,
+      50.3187528
+    ],
+    "label": "Чернышевского (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/25": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.130358,
+      50.3140514
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/26": {
+    "name": "Пожарского",
+    "pos": [
+      57.1340813,
+      50.3091741
+    ],
+    "label": "Пожарского",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/27": {
+    "name": "Хмельницкого",
+    "pos": [
+      57.136878,
+      50.305498
+    ],
+    "label": "Хмельницкого",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/28": {
+    "name": "Вавилова",
+    "pos": [
+      57.1392974,
+      50.3022814
+    ],
+    "label": "Вавилова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/29": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1467494,
+      50.2961973
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/30": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1490583,
+      50.2931096
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/31": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1519498,
+      50.2892658
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/32": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1539259,
+      50.2866269
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/33": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/34": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/35": {
+    "name": "Оспанова",
+    "pos": [
+      57.1733465,
+      50.2849675
+    ],
+    "label": "Оспанова",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/36": {
+    "name": "Сазды",
+    "pos": [
+      57.1761317,
+      50.2871133
+    ],
+    "label": "Сазды",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/37": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1836738,
+      50.2851428
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/38": {
+    "name": "Мечеть",
+    "pos": [
+      57.188675,
+      50.2835236
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/39": {
+    "name": "12-й микрорайон",
+    "pos": [
+      57.1958573,
+      50.2798015
+    ],
+    "label": "12-й м-н",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/40": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.201371,
+      50.281538
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/41": {
+    "name": "Школа №9",
+    "pos": [
+      57.1973488,
+      50.2852875
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/42": {
+    "name": "Маметовой",
+    "pos": [
+      57.195438,
+      50.2897579
+    ],
+    "label": "Маметовой",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/43": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1996585,
+      50.292396
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/44": {
+    "name": "Карасай Батыра",
+    "pos": [
+      57.2053334,
+      50.2882469
+    ],
+    "label": "Карасай Батыра",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/45": {
+    "name": "Байганина",
+    "pos": [
+      57.2119485,
+      50.2853243
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/46": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/47": {
+    "name": "Шернияз",
+    "pos": [
+      57.2261643,
+      50.2812439
+    ],
+    "label": "Шернияз",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/48": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/49": {
+    "name": "Жамбыла",
+    "pos": [
+      57.2283018,
+      50.2905859
+    ],
+    "label": "Жамбыла",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/50": {
+    "name": "Ряхов",
+    "pos": [
+      57.2297478,
+      50.2970075
+    ],
+    "label": "Ряхов",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/51": {
+    "name": "Гулдаурен",
+    "pos": [
+      57.2338636,
+      50.2945122
+    ],
+    "label": "Гулдаурен",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/52": {
+    "name": "Спорт кешени",
+    "pos": [
+      57.2374041,
+      50.2915685
+    ],
+    "label": "Спорт кешени",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "27/53": {
+    "name": "Кунаева",
+    "pos": [
+      57.2327774,
+      50.2917743
+    ],
+    "label": "Кунаева",
+    "source": "https://busti.me/aktobe/bus-27/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/0": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/1": {
+    "name": "Планетарий",
+    "pos": [
+      57.2209775,
+      50.2876937
+    ],
+    "label": "Планетарий",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/2": {
+    "name": "Кулымбетова",
+    "pos": [
+      57.2124605,
+      50.2886061
+    ],
+    "label": "Кулымбетова",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/3": {
+    "name": "Акимжанова",
+    "pos": [
+      57.2056447,
+      50.2893388
+    ],
+    "label": "Акимжанова",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/4": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1995122,
+      50.2926374
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/5": {
+    "name": "АКМК",
+    "pos": [
+      57.1992692,
+      50.2894708
+    ],
+    "label": "АКМК",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/6": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.2014887,
+      50.2820251
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/7": {
+    "name": "11-й микрорайон",
+    "pos": [
+      57.1953292,
+      50.280348
+    ],
+    "label": "11-й м-н",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/8": {
+    "name": "12-й микрорайон",
+    "pos": [
+      57.188928,
+      50.2774481
+    ],
+    "label": "12-й м-н",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/9": {
+    "name": "Алпамыс Батыр",
+    "pos": [
+      57.1848096,
+      50.2750363
+    ],
+    "label": "Аида",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/10": {
+    "name": "Аль-Фараби",
+    "pos": [
+      57.1871547,
+      50.273349
+    ],
+    "label": "Дом 50",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/11": {
+    "name": "Бокенбай Батыра",
+    "pos": [
+      57.1933462,
+      50.2720173
+    ],
+    "label": "Бокенбай Батыра",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/12": {
+    "name": "Кен дала",
+    "pos": [
+      57.1887573,
+      50.2683343
+    ],
+    "label": "Кен дала",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/13": {
+    "name": "Камаз центр",
+    "pos": [
+      57.1824562,
+      50.2686282
+    ],
+    "label": "Камаз центр",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/14": {
+    "name": "Тойота центр",
+    "pos": [
+      57.1771448,
+      50.2713678
+    ],
+    "label": "Тойота центр",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/15": {
+    "name": "Акбобек",
+    "pos": [
+      57.173202,
+      50.2734353
+    ],
+    "label": "Акбобек",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/16": {
+    "name": "Колледж связи",
+    "pos": [
+      57.1737921,
+      50.2750479
+    ],
+    "label": "Колледж связи",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/17": {
+    "name": "Автодорожный колледж",
+    "pos": [
+      57.1716367,
+      50.2774559
+    ],
+    "label": "Автодорожный колледж",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/18": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.167619,
+      50.2827468
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/19": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.1578944,
+      50.2848824
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/20": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1523903,
+      50.2873204
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/21": {
+    "name": "АПК",
+    "pos": [
+      57.1499593,
+      50.2881465
+    ],
+    "label": "АПК",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/22": {
+    "name": "Школа 23",
+    "pos": [
+      57.1478775,
+      50.2909281
+    ],
+    "label": "Школа 23",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/23": {
+    "name": "Баспахана",
+    "pos": [
+      57.1446436,
+      50.2952387
+    ],
+    "label": "Баспахана",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/24": {
+    "name": "БСМП",
+    "pos": [
+      57.1446889,
+      50.2989405
+    ],
+    "label": "БСМП",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/25": {
+    "name": "Вавилова",
+    "pos": [
+      57.1413829,
+      50.3033538
+    ],
+    "label": "Вавилова",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/26": {
+    "name": "Хмельницкого",
+    "pos": [
+      57.1391286,
+      50.3063651
+    ],
+    "label": "Хмельницкого",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/27": {
+    "name": "Пожарского",
+    "pos": [
+      57.1361686,
+      50.3092854
+    ],
+    "label": "Пожарского",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/28": {
+    "name": "Садик (Рыскулова)",
+    "pos": [
+      57.1328769,
+      50.3108458
+    ],
+    "label": "Садик (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/29": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.1299963,
+      50.3146109
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/30": {
+    "name": "Чернышевского",
+    "pos": [
+      57.1268573,
+      50.3187528
+    ],
+    "label": "Чернышевского (Рыскулова)",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/31": {
+    "name": "Бейбитшилик",
+    "pos": [
+      57.130358,
+      50.3140514
+    ],
+    "label": "Бейбитшилик",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/32": {
+    "name": "Пожарского",
+    "pos": [
+      57.1340813,
+      50.3091741
+    ],
+    "label": "Пожарского",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/33": {
+    "name": "Хмельницкого",
+    "pos": [
+      57.136878,
+      50.305498
+    ],
+    "label": "Хмельницкого",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/34": {
+    "name": "Вавилова",
+    "pos": [
+      57.1392974,
+      50.3022814
+    ],
+    "label": "Вавилова",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/35": {
+    "name": "Баспахана",
+    "pos": [
+      57.1448054,
+      50.2949367
+    ],
+    "label": "Баспахана",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/36": {
+    "name": "Школа 23",
+    "pos": [
+      57.1482882,
+      50.2902929
+    ],
+    "label": "Школа 23",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/37": {
+    "name": "АПК",
+    "pos": [
+      57.1497705,
+      50.2883227
+    ],
+    "label": "АПК",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/38": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1524327,
+      50.2871919
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/39": {
+    "name": "Лётное училище (платформа 2)",
+    "pos": [
+      57.1539259,
+      50.2866269
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/40": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/41": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/42": {
+    "name": "Автодорожный колледж",
+    "pos": [
+      57.1709205,
+      50.2775754
+    ],
+    "label": "Автодорожный колледж",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/43": {
+    "name": "Колледж связи",
+    "pos": [
+      57.1744662,
+      50.275855
+    ],
+    "label": "Колледж связи",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/44": {
+    "name": "Акбобек",
+    "pos": [
+      57.1727552,
+      50.273588
+    ],
+    "label": "Акбобек",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/45": {
+    "name": "Тойота центр",
+    "pos": [
+      57.1765212,
+      50.2716083
+    ],
+    "label": "Тойота центр",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/46": {
+    "name": "Камаз центр",
+    "pos": [
+      57.1818711,
+      50.2688466
+    ],
+    "label": "Камаз центр",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/47": {
+    "name": "Кен дала",
+    "pos": [
+      57.1894565,
+      50.2685767
+    ],
+    "label": "Кен дала",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/48": {
+    "name": "Бокенбай Батыра",
+    "pos": [
+      57.1932899,
+      50.2722207
+    ],
+    "label": "Бокенбай Батыра",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/49": {
+    "name": "Аль-Фараби",
+    "pos": [
+      57.1883845,
+      50.2731586
+    ],
+    "label": "Дом 50",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/50": {
+    "name": "Алпамыс Батыр",
+    "pos": [
+      57.1851711,
+      50.2753344
+    ],
+    "label": "Аида",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/51": {
+    "name": "12-й микрорайон",
+    "pos": [
+      57.190115,
+      50.2783725
+    ],
+    "label": "12-й м-н",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/52": {
+    "name": "12-й микрорайон (платформа 2)",
+    "pos": [
+      57.1958573,
+      50.2798015
+    ],
+    "label": "12-й м-н",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/53": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.201371,
+      50.281538
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/54": {
+    "name": "(Аз Наурыз)",
+    "pos": [
+      57.2026396,
+      50.2846474
+    ],
+    "label": "(Аз Наурыз)",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/55": {
+    "name": "АКМК",
+    "pos": [
+      57.1996126,
+      50.2893236
+    ],
+    "label": "АКМК",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/56": {
+    "name": "Автовокзал Сапар",
+    "pos": [
+      57.1996585,
+      50.292396
+    ],
+    "label": "Автовокзал Сапар",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/57": {
+    "name": "Карасай Батыра",
+    "pos": [
+      57.2062633,
+      50.2875125
+    ],
+    "label": "Карасай Батыра",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/58": {
+    "name": "Байганина",
+    "pos": [
+      57.2119485,
+      50.2853243
+    ],
+    "label": "Байганина",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/59": {
+    "name": "Железнодорожный вокзал",
+    "pos": [
+      57.217321,
+      50.2817486
+    ],
+    "label": "Ж/д вокзал",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/60": {
+    "name": "Шернияз",
+    "pos": [
+      57.2261643,
+      50.2812439
+    ],
+    "label": "Шернияз",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "28/61": {
+    "name": "Парк Пушкина",
+    "pos": [
+      57.2273053,
+      50.2860397
+    ],
+    "label": "Парк Пушкина",
+    "source": "https://busti.me/aktobe/bus-28/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/0": {
+    "name": "Колик ХККО",
+    "pos": [
+      57.1317469,
+      50.2614086
+    ],
+    "label": "Колик ХККО",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/1": {
+    "name": "Нектар",
+    "pos": [
+      57.1502416,
+      50.272748
+    ],
+    "label": "Нектар",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/2": {
+    "name": "Ару",
+    "pos": [
+      57.151303,
+      50.2741673
+    ],
+    "label": "Ару",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/3": {
+    "name": "Муз айдыны",
+    "pos": [
+      57.145045,
+      50.2766784
+    ],
+    "label": "Муз айдыны",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/4": {
+    "name": "Жекпе-жек",
+    "pos": [
+      57.138375,
+      50.2770046
+    ],
+    "label": "Жекпе-жек",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/5": {
+    "name": "Назарбаев Интеллектуальная школа",
+    "pos": [
+      57.1342768,
+      50.2776912
+    ],
+    "label": "Назарбаев Интеллектуальная школа",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/6": {
+    "name": "Золотой квартал",
+    "pos": [
+      57.1333916,
+      50.2812551
+    ],
+    "label": "Золотой квартал",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/7": {
+    "name": "Облыстык ЖПК",
+    "pos": [
+      57.1369679,
+      50.2823779
+    ],
+    "label": "Областык ЖПК",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/8": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.143955,
+      50.2845306
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/9": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1524327,
+      50.2871919
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/10": {
+    "name": "Алия",
+    "pos": [
+      57.1590515,
+      50.2892641
+    ],
+    "label": "Алия",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/11": {
+    "name": "Центральный стадион",
+    "pos": [
+      57.1606122,
+      50.2925562
+    ],
+    "label": "Центральный стадион",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/12": {
+    "name": "Казактелеком (Абилкайыр-хана)",
+    "pos": [
+      57.1571668,
+      50.2971428
+    ],
+    "label": "Казактелеком (Абилкайыр-хана)",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/13": {
+    "name": "Электрон",
+    "pos": [
+      57.1524034,
+      50.3035146
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/14": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1502193,
+      50.3064128
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/15": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473336,
+      50.3102533
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/16": {
+    "name": "Школа №16",
+    "pos": [
+      57.1453103,
+      50.3125863
+    ],
+    "label": "Школа 16",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/17": {
+    "name": "Площадь",
+    "pos": [
+      57.1437801,
+      50.3173633
+    ],
+    "label": "Площадь",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/18": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1479808,
+      50.318759
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/19": {
+    "name": "Актобеэнерго",
+    "pos": [
+      57.1545431,
+      50.3230463
+    ],
+    "label": "Актобеэнерго",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/20": {
+    "name": "Махамбет",
+    "pos": [
+      57.1513832,
+      50.3269704
+    ],
+    "label": "Махамбет",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/21": {
+    "name": "ТЭЦ",
+    "pos": [
+      57.1483158,
+      50.3336195
+    ],
+    "label": "ТЭЦ",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/22": {
+    "name": "4-й цех Казхром",
+    "pos": [
+      57.1459654,
+      50.3400399
+    ],
+    "label": "4-й цех Казхром",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/23": {
+    "name": "ТЭЦ",
+    "pos": [
+      57.1432677,
+      50.3313434
+    ],
+    "label": "ТЭЦ",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/24": {
+    "name": "Махамбет",
+    "pos": [
+      57.1503084,
+      50.3276495
+    ],
+    "label": "Махамбет",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/25": {
+    "name": "Актобеэнерго",
+    "pos": [
+      57.1550242,
+      50.3222739
+    ],
+    "label": "Актобеэнерго",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/26": {
+    "name": "Жилгородок",
+    "pos": [
+      57.148073,
+      50.3193931
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/27": {
+    "name": "Филармония",
+    "pos": [
+      57.1498637,
+      50.313912
+    ],
+    "label": "Филармония",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/28": {
+    "name": "Самал",
+    "pos": [
+      57.1526651,
+      50.3101744
+    ],
+    "label": "Самал",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/29": {
+    "name": "Жастар",
+    "pos": [
+      57.1564719,
+      50.3051029
+    ],
+    "label": "Жастар",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/30": {
+    "name": "Дом ветеранов",
+    "pos": [
+      57.1612812,
+      50.2995366
+    ],
+    "label": "Дом ветеранов",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/31": {
+    "name": "Жанар",
+    "pos": [
+      57.166067,
+      50.2953551
+    ],
+    "label": "Жанар",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/32": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1653451,
+      50.2913773
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/33": {
+    "name": "Алия",
+    "pos": [
+      57.1593853,
+      50.2895132
+    ],
+    "label": "Алия",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/34": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1554853,
+      50.2882913
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/35": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1523903,
+      50.2873204
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/36": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.1426153,
+      50.2842483
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/37": {
+    "name": "Облыстык ЖПК",
+    "pos": [
+      57.1374889,
+      50.2826075
+    ],
+    "label": "Областык ЖПК",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/38": {
+    "name": "Золотой квартал",
+    "pos": [
+      57.1328506,
+      50.2811536
+    ],
+    "label": "Золотой квартал",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/39": {
+    "name": "Назарбаев Интеллектуальная школа",
+    "pos": [
+      57.1344783,
+      50.2773206
+    ],
+    "label": "Назарбаев Интеллектуальная школа",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/40": {
+    "name": "Жекпе-жек",
+    "pos": [
+      57.1383276,
+      50.2769492
+    ],
+    "label": "Жекпе-жек",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/41": {
+    "name": "Муз айдыны",
+    "pos": [
+      57.1450604,
+      50.2766312
+    ],
+    "label": "Муз айдыны",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/42": {
+    "name": "Ару",
+    "pos": [
+      57.1510549,
+      50.2742204
+    ],
+    "label": "Ару",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/43": {
+    "name": "Нектар",
+    "pos": [
+      57.1507062,
+      50.2727785
+    ],
+    "label": "Нектар",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "40/44": {
+    "name": "Колик ХККО",
+    "pos": [
+      57.1317469,
+      50.2614086
+    ],
+    "label": "Колик ХККО",
+    "source": "https://busti.me/aktobe/bus-40/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/0": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1479808,
+      50.318759
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/1": {
+    "name": "Улпан",
+    "pos": [
+      57.1523337,
+      50.3211278
+    ],
+    "label": "Улпан",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/2": {
+    "name": "Пятак",
+    "pos": [
+      57.1491755,
+      50.3253029
+    ],
+    "label": "Пятак",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/3": {
+    "name": "Улпан",
+    "pos": [
+      57.1523481,
+      50.3210339
+    ],
+    "label": "Улпан",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/4": {
+    "name": "Жилгородок",
+    "pos": [
+      57.148073,
+      50.3193931
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/5": {
+    "name": "Жилгородок (платформа 2)",
+    "pos": [
+      57.1468899,
+      50.3178694
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/6": {
+    "name": "Филармония",
+    "pos": [
+      57.1498637,
+      50.313912
+    ],
+    "label": "Филармония",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/7": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473218,
+      50.3101277
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/8": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1499548,
+      50.3066295
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/9": {
+    "name": "Электрон",
+    "pos": [
+      57.1528183,
+      50.3028121
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/10": {
+    "name": "Областной акимат",
+    "pos": [
+      57.1517881,
+      50.3007932
+    ],
+    "label": "Областной акимат",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/11": {
+    "name": "БСМП",
+    "pos": [
+      57.1464198,
+      50.299142
+    ],
+    "label": "БСМП",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/12": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1467494,
+      50.2961973
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/13": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1490583,
+      50.2931096
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/14": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1519498,
+      50.2892658
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/15": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1523903,
+      50.2873204
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/16": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.1426153,
+      50.2842483
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/17": {
+    "name": "Кулагер",
+    "pos": [
+      57.1358231,
+      50.284837
+    ],
+    "label": "Кулагер",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/18": {
+    "name": "Тайманова",
+    "pos": [
+      57.1320715,
+      50.2881841
+    ],
+    "label": "Тайманова",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/19": {
+    "name": "Табыс",
+    "pos": [
+      57.1250692,
+      50.2913114
+    ],
+    "label": "Табыс",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/20": {
+    "name": "Юго-Запад-1 (Жадыра)",
+    "pos": [
+      57.1198149,
+      50.2904929
+    ],
+    "label": "Юго-Запад-1 (Жадыра)",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/21": {
+    "name": "Детская больница",
+    "pos": [
+      57.111713,
+      50.2888406
+    ],
+    "label": "Детская больница",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/22": {
+    "name": "Юго-Запад-2",
+    "pos": [
+      57.1079056,
+      50.2881634
+    ],
+    "label": "Юго-Запад-2",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/23": {
+    "name": "Томенги такта",
+    "pos": [
+      57.1021382,
+      50.2871387
+    ],
+    "label": "Томенги такта",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/24": {
+    "name": "Жогаргы такта",
+    "pos": [
+      57.0869994,
+      50.2844324
+    ],
+    "label": "Жогаргы такта",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/25": {
+    "name": "Таншолпан",
+    "pos": [
+      57.078597,
+      50.2843716
+    ],
+    "label": "Таншолпан",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/26": {
+    "name": "Мечеть (№ 45)",
+    "pos": [
+      57.0775533,
+      50.288807
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/27": {
+    "name": "Перекрёсток (с. Жанаконыс)",
+    "pos": [
+      57.0769102,
+      50.2913928
+    ],
+    "label": "Перекрёсток (с. Жанаконыс)",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/28": {
+    "name": "Алматы",
+    "pos": [
+      57.0759113,
+      50.2937591
+    ],
+    "label": "Алматы",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/29": {
+    "name": "Айдана",
+    "pos": [
+      57.0724427,
+      50.2932411
+    ],
+    "label": "Айдана",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/30": {
+    "name": "Поликлиника",
+    "pos": [
+      57.0686323,
+      50.2926716
+    ],
+    "label": "Поликлиника",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/31": {
+    "name": "Новая школа",
+    "pos": [
+      57.0680354,
+      50.2898386
+    ],
+    "label": "Новая школа",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/32": {
+    "name": "Садик (Руханият)",
+    "pos": [
+      57.0675998,
+      50.2856594
+    ],
+    "label": "Садик (Руханият)",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/33": {
+    "name": "Саяхат",
+    "pos": [
+      57.065701,
+      50.2848833
+    ],
+    "label": "Саяхат",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/34": {
+    "name": "Областная больница",
+    "pos": [
+      57.058536,
+      50.2819506
+    ],
+    "label": "Областная больница",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/35": {
+    "name": "Медицина орталыгы",
+    "pos": [
+      57.056387,
+      50.2868301
+    ],
+    "label": "Медицина орталыгы",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/36": {
+    "name": "Автогород",
+    "pos": [
+      57.0586096,
+      50.291068
+    ],
+    "label": "Автогород",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/37": {
+    "name": "5-ти этажки",
+    "pos": [
+      57.0646827,
+      50.2921082
+    ],
+    "label": "5-ти этажки",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/38": {
+    "name": "Перекрёсток (с. Жанаконыс)",
+    "pos": [
+      57.0768163,
+      50.2915093
+    ],
+    "label": "Перекрёсток (с. Жанаконыс)",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/39": {
+    "name": "Мечеть (№ 45)",
+    "pos": [
+      57.0774798,
+      50.2888822
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/40": {
+    "name": "Таншолпан",
+    "pos": [
+      57.0786644,
+      50.2838324
+    ],
+    "label": "Таншолпан",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/41": {
+    "name": "Жогаргы такта",
+    "pos": [
+      57.0864657,
+      50.2841901
+    ],
+    "label": "Жогаргы такта",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/42": {
+    "name": "Томенги такта",
+    "pos": [
+      57.103043,
+      50.2871457
+    ],
+    "label": "Томенги такта",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/43": {
+    "name": "Юго-Запад-2",
+    "pos": [
+      57.1073305,
+      50.2879125
+    ],
+    "label": "Юго-Запад-2",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/44": {
+    "name": "Детская больница",
+    "pos": [
+      57.1136585,
+      50.2889556
+    ],
+    "label": "Детская больница",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/45": {
+    "name": "Юго-Запад-1 (Жадыра)",
+    "pos": [
+      57.1207936,
+      50.2903416
+    ],
+    "label": "Юго-Запад-1 (Жадыра)",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/46": {
+    "name": "Табыс",
+    "pos": [
+      57.1252515,
+      50.2911833
+    ],
+    "label": "Табыс",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/47": {
+    "name": "Табыс (платформа 2)",
+    "pos": [
+      57.1280627,
+      50.291022
+    ],
+    "label": "Табыс",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/48": {
+    "name": "Тайманова",
+    "pos": [
+      57.1333519,
+      50.2869397
+    ],
+    "label": "Тайманова",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/49": {
+    "name": "Кулагер",
+    "pos": [
+      57.1371571,
+      50.2838283
+    ],
+    "label": "Кулагер",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/50": {
+    "name": "Капитал плаза",
+    "pos": [
+      57.143955,
+      50.2845306
+    ],
+    "label": "Капитал плаза",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/51": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1524327,
+      50.2871919
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/52": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1525737,
+      50.2886422
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/53": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1491645,
+      50.2931871
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/54": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1464901,
+      50.296752
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/55": {
+    "name": "БСМП",
+    "pos": [
+      57.1461571,
+      50.2989974
+    ],
+    "label": "БСМП",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/56": {
+    "name": "Областной акимат",
+    "pos": [
+      57.1529212,
+      50.3010714
+    ],
+    "label": "Областной акимат",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/57": {
+    "name": "Электрон",
+    "pos": [
+      57.1524034,
+      50.3035146
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/58": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1502193,
+      50.3064128
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/59": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473336,
+      50.3102533
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/60": {
+    "name": "Филармония",
+    "pos": [
+      57.1496734,
+      50.3143072
+    ],
+    "label": "Филармония",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "45/61": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1479808,
+      50.318759
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-45/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/0": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1468899,
+      50.3178694
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/1": {
+    "name": "Филармония",
+    "pos": [
+      57.1498637,
+      50.313912
+    ],
+    "label": "Филармония",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/2": {
+    "name": "Тлеу батыр",
+    "pos": [
+      57.1473218,
+      50.3101277
+    ],
+    "label": "Спутник",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/3": {
+    "name": "Ш. Калдаякова",
+    "pos": [
+      57.1499548,
+      50.3066295
+    ],
+    "label": "Ш. Калдаякова",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/4": {
+    "name": "Электрон",
+    "pos": [
+      57.1528183,
+      50.3028121
+    ],
+    "label": "Электрон",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/5": {
+    "name": "Областной акимат",
+    "pos": [
+      57.1517881,
+      50.3007932
+    ],
+    "label": "Областной акимат",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/6": {
+    "name": "БСМП",
+    "pos": [
+      57.1464198,
+      50.299142
+    ],
+    "label": "БСМП",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/7": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1467494,
+      50.2961973
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/8": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1490583,
+      50.2931096
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/9": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1519498,
+      50.2892658
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/10": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1539259,
+      50.2866269
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/11": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/12": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/13": {
+    "name": "Автодорожный колледж",
+    "pos": [
+      57.1709205,
+      50.2775754
+    ],
+    "label": "Автодорожный колледж",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/14": {
+    "name": "Г. Жубановой",
+    "pos": [
+      57.1779808,
+      50.2818153
+    ],
+    "label": "Г. Жубановой",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/15": {
+    "name": "Областная прокуратура",
+    "pos": [
+      57.1844938,
+      50.2920782
+    ],
+    "label": "Областная прокуратура",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/16": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1934037,
+      50.2906586
+    ],
+    "label": "Керуен сити",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/17": {
+    "name": "Маметовой",
+    "pos": [
+      57.1952495,
+      50.2894255
+    ],
+    "label": "Маметовой",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/18": {
+    "name": "Школа №9",
+    "pos": [
+      57.1979914,
+      50.2849594
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/19": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.2014887,
+      50.2820251
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/20": {
+    "name": "Дастан",
+    "pos": [
+      57.196635,
+      50.2773266
+    ],
+    "label": "Дастан",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/21": {
+    "name": "Бокенбай Батыра",
+    "pos": [
+      57.1937557,
+      50.2729586
+    ],
+    "label": "Бокенбай Батыра",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/22": {
+    "name": "Кен дала",
+    "pos": [
+      57.1887573,
+      50.2683343
+    ],
+    "label": "Кен дала",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/23": {
+    "name": "Коктем (Бокенбай Батыра)",
+    "pos": [
+      57.1922134,
+      50.2638355
+    ],
+    "label": "Коктем (Бокенбай Батыра)",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/24": {
+    "name": "Болашак",
+    "pos": [
+      57.2005189,
+      50.2606178
+    ],
+    "label": "Болашак",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/25": {
+    "name": "Юнис Сити",
+    "pos": [
+      57.2120963,
+      50.2555254
+    ],
+    "label": "Юнис Сити",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/26": {
+    "name": "Поликлиника №7",
+    "pos": [
+      57.221989,
+      50.2545764
+    ],
+    "label": "Поликлиника (Бакыт)",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/27": {
+    "name": "Гулдер",
+    "pos": [
+      57.2219998,
+      50.2585213
+    ],
+    "label": "Гулдер",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/28": {
+    "name": "Авиагородок",
+    "pos": [
+      57.2249761,
+      50.260669
+    ],
+    "label": "Авиагородок",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/29": {
+    "name": "Анвар (Авиагородок)",
+    "pos": [
+      57.229333,
+      50.2592619
+    ],
+    "label": "Анвар (Авиагородок)",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/30": {
+    "name": "Старый аэропорт",
+    "pos": [
+      57.2278802,
+      50.2563499
+    ],
+    "label": "Старый аэропорт",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/31": {
+    "name": "Поликлиника №7",
+    "pos": [
+      57.2217982,
+      50.254577
+    ],
+    "label": "Поликлиника (Бакыт)",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/32": {
+    "name": "Юнис Сити",
+    "pos": [
+      57.2114871,
+      50.2560178
+    ],
+    "label": "Юнис Сити",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/33": {
+    "name": "Болашак",
+    "pos": [
+      57.2001269,
+      50.2607969
+    ],
+    "label": "Болашак",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/34": {
+    "name": "Коктем (Бокенбай Батыра)",
+    "pos": [
+      57.1921749,
+      50.2639338
+    ],
+    "label": "Коктем (Бокенбай Батыра)",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/35": {
+    "name": "Кен дала",
+    "pos": [
+      57.1894565,
+      50.2685767
+    ],
+    "label": "Кен дала",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/36": {
+    "name": "Бокенбай Батыра",
+    "pos": [
+      57.19375,
+      50.2727206
+    ],
+    "label": "Бокенбай Батыра",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/37": {
+    "name": "Дастан",
+    "pos": [
+      57.1952441,
+      50.275891
+    ],
+    "label": "Дастан",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/38": {
+    "name": "Аз Наурыз",
+    "pos": [
+      57.201371,
+      50.281538
+    ],
+    "label": "Аз Наурыз",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/39": {
+    "name": "Школа №9",
+    "pos": [
+      57.1973488,
+      50.2852875
+    ],
+    "label": "Школа 9",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/40": {
+    "name": "Маметовой",
+    "pos": [
+      57.195438,
+      50.2897579
+    ],
+    "label": "Маметовой",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/41": {
+    "name": "Керуен сити",
+    "pos": [
+      57.1927217,
+      50.2908171
+    ],
+    "label": "Керуен сити",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/42": {
+    "name": "Областная прокуратура",
+    "pos": [
+      57.1847973,
+      50.2920129
+    ],
+    "label": "Областная прокуратура",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/43": {
+    "name": "Г. Жубановой",
+    "pos": [
+      57.1777462,
+      50.2815563
+    ],
+    "label": "Г. Жубановой",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/44": {
+    "name": "Автодорожный колледж",
+    "pos": [
+      57.1716367,
+      50.2774559
+    ],
+    "label": "Автодорожный колледж",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/45": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.167619,
+      50.2827468
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/46": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.1578944,
+      50.2848824
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/47": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1525737,
+      50.2886422
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/48": {
+    "name": "Сатпаева",
+    "pos": [
+      57.1491645,
+      50.2931871
+    ],
+    "label": "Сатпаева (Братьев Жубановых)",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/49": {
+    "name": "Областной центр крови",
+    "pos": [
+      57.1464901,
+      50.296752
+    ],
+    "label": "Макаренко",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/50": {
+    "name": "БСМП",
+    "pos": [
+      57.1461571,
+      50.2989974
+    ],
+    "label": "БСМП",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/51": {
+    "name": "Областной акимат",
+    "pos": [
+      57.1496025,
+      50.3005305
+    ],
+    "label": "Областной акимат",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/52": {
+    "name": "Сервисный колледж",
+    "pos": [
+      57.1471072,
+      50.3038643
+    ],
+    "label": "Сервисный колледж",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/53": {
+    "name": "Лицей",
+    "pos": [
+      57.1433938,
+      50.3088066
+    ],
+    "label": "Сервисный колледж",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/54": {
+    "name": "Стадион",
+    "pos": [
+      57.1404706,
+      50.3126954
+    ],
+    "label": "Стадион",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/55": {
+    "name": "Поликлиника №1",
+    "pos": [
+      57.1385193,
+      50.3158553
+    ],
+    "label": "Поликлиника 1",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/56": {
+    "name": "Площадь",
+    "pos": [
+      57.1434976,
+      50.317385
+    ],
+    "label": "Площадь",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "48/57": {
+    "name": "Жилгородок",
+    "pos": [
+      57.1468899,
+      50.3178694
+    ],
+    "label": "Жилгородок",
+    "source": "https://busti.me/aktobe/bus-48/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/0": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/1": {
+    "name": "Хлебокомбинат",
+    "pos": [
+      57.1661896,
+      50.2829473
+    ],
+    "label": "Хлебокомбинат",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/2": {
+    "name": "Г. Жубановой",
+    "pos": [
+      57.1779808,
+      50.2818153
+    ],
+    "label": "Г. Жубановой",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/3": {
+    "name": "Парк Президента",
+    "pos": [
+      57.1836738,
+      50.2851428
+    ],
+    "label": "Парк президента",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/4": {
+    "name": "Мечеть",
+    "pos": [
+      57.188675,
+      50.2835236
+    ],
+    "label": "Мечеть",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/5": {
+    "name": "11-й микрорайон",
+    "pos": [
+      57.193871,
+      50.2843634
+    ],
+    "label": "11-й м-н",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/6": {
+    "name": "Маметовой",
+    "pos": [
+      57.195438,
+      50.2897579
+    ],
+    "label": "Маметовой",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/7": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1975643,
+      50.296661
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/8": {
+    "name": "К. Нокина",
+    "pos": [
+      57.2015697,
+      50.3017886
+    ],
+    "label": "К. Нокина",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/9": {
+    "name": "Баянас",
+    "pos": [
+      57.2087817,
+      50.3046214
+    ],
+    "label": "Баянас",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/10": {
+    "name": "Ярмарка Батыс",
+    "pos": [
+      57.2181617,
+      50.3063642
+    ],
+    "label": "Ярмарка Батыс",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/11": {
+    "name": "Тамаша",
+    "pos": [
+      57.2243576,
+      50.3054711
+    ],
+    "label": "Тамаша",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/12": {
+    "name": "Кирпичный завод",
+    "pos": [
+      57.2393904,
+      50.3115017
+    ],
+    "label": "Кирпичный завод",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/13": {
+    "name": "Взрывпром",
+    "pos": [
+      57.2458202,
+      50.314224
+    ],
+    "label": "Взрывпром",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/14": {
+    "name": "Теннисный корт",
+    "pos": [
+      57.2524796,
+      50.3171321
+    ],
+    "label": "Теннисный корт",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/15": {
+    "name": "Шангы кешени",
+    "pos": [
+      57.2609296,
+      50.3207632
+    ],
+    "label": "Шангы кешени",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/16": {
+    "name": "Казмунайгаз (Акжар-2)",
+    "pos": [
+      57.2689743,
+      50.324383
+    ],
+    "label": "Казмунайгаз (Акжар-2)",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/17": {
+    "name": "Жана Каргалы",
+    "pos": [
+      57.2769183,
+      50.3283688
+    ],
+    "label": "Жана Каргалы",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/18": {
+    "name": "Акжар-2 д.314",
+    "pos": [
+      57.2851156,
+      50.3327799
+    ],
+    "label": "Акжар-2 д.314",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/19": {
+    "name": "Жана мектеп",
+    "pos": [
+      57.2928034,
+      50.3365577
+    ],
+    "label": "Жана мектеп",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/20": {
+    "name": "Бутак",
+    "pos": [
+      57.3062922,
+      50.3398445
+    ],
+    "label": "Бутак",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/21": {
+    "name": "Акжар",
+    "pos": [
+      57.3217163,
+      50.3397327
+    ],
+    "label": "Акжар",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/22": {
+    "name": "Акжар (платформа 2)",
+    "pos": [
+      57.3253859,
+      50.3383096
+    ],
+    "label": "Акжар",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/23": {
+    "name": "Буровик",
+    "pos": [
+      57.3296703,
+      50.3359422
+    ],
+    "label": "Буровик",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/24": {
+    "name": "Поиск",
+    "pos": [
+      57.3325004,
+      50.3327917
+    ],
+    "label": "Поиск",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/25": {
+    "name": "Сатпаева (Каныша Сатпаева)",
+    "pos": [
+      57.3341661,
+      50.3270452
+    ],
+    "label": "Сатпаева (Каныша Сатпаева)",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/26": {
+    "name": "Дукен (Каныша Сатпаева)",
+    "pos": [
+      57.3284087,
+      50.3246441
+    ],
+    "label": "Дукен (Каныша Сатпаева)",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/27": {
+    "name": "Поисковый",
+    "pos": [
+      57.3224268,
+      50.3221781
+    ],
+    "label": "Поисковый",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/28": {
+    "name": "Поворот",
+    "pos": [
+      57.3173132,
+      50.3198422
+    ],
+    "label": "Поворот",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/29": {
+    "name": "Больница",
+    "pos": [
+      57.3210102,
+      50.3159449
+    ],
+    "label": "Больница",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/30": {
+    "name": "Перзентхана",
+    "pos": [
+      57.3231307,
+      50.3163022
+    ],
+    "label": "Перзентхана",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/31": {
+    "name": "Наурыз",
+    "pos": [
+      57.328387,
+      50.3197589
+    ],
+    "label": "Наурыз",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/32": {
+    "name": "Анвар (с. Каргалинское)",
+    "pos": [
+      57.33696,
+      50.3184522
+    ],
+    "label": "Анвар (с. Каргалинское)",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/33": {
+    "name": "Наурыз",
+    "pos": [
+      57.3281904,
+      50.3197632
+    ],
+    "label": "Наурыз",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/34": {
+    "name": "Перзентхана",
+    "pos": [
+      57.3229311,
+      50.3163034
+    ],
+    "label": "Перзентхана",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/35": {
+    "name": "Поворот",
+    "pos": [
+      57.31728,
+      50.319945
+    ],
+    "label": "Поворот",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/36": {
+    "name": "Поисковый",
+    "pos": [
+      57.3223742,
+      50.3221133
+    ],
+    "label": "Поисковый",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/37": {
+    "name": "Дукен (Каныша Сатпаева)",
+    "pos": [
+      57.3292182,
+      50.3249408
+    ],
+    "label": "Дукен (Каныша Сатпаева)",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/38": {
+    "name": "Сатпаева (Каныша Сатпаева)",
+    "pos": [
+      57.3353621,
+      50.3274206
+    ],
+    "label": "Сатпаева (Каныша Сатпаева)",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/39": {
+    "name": "Поиск",
+    "pos": [
+      57.3329659,
+      50.3323085
+    ],
+    "label": "Поиск",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/40": {
+    "name": "Буровик",
+    "pos": [
+      57.3297725,
+      50.3359148
+    ],
+    "label": "Буровик",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/41": {
+    "name": "Акжар",
+    "pos": [
+      57.3248403,
+      50.3385651
+    ],
+    "label": "Акжар",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/42": {
+    "name": "Бутак",
+    "pos": [
+      57.3062144,
+      50.3398664
+    ],
+    "label": "Бутак",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/43": {
+    "name": "Жана мектеп",
+    "pos": [
+      57.2923194,
+      50.3363818
+    ],
+    "label": "Жана мектеп",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/44": {
+    "name": "Акжар-2 д.314",
+    "pos": [
+      57.2845022,
+      50.3325366
+    ],
+    "label": "Акжар-2 д.314",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/45": {
+    "name": "Жана Каргалы",
+    "pos": [
+      57.2764232,
+      50.3281353
+    ],
+    "label": "Жана Каргалы",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/46": {
+    "name": "Казмунайгаз (Акжар-2)",
+    "pos": [
+      57.2690286,
+      50.3244545
+    ],
+    "label": "Казмунайгаз (Акжар-2)",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/47": {
+    "name": "Шангы кешени",
+    "pos": [
+      57.2609845,
+      50.3208304
+    ],
+    "label": "Шангы кешени",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/48": {
+    "name": "Теннисный корт",
+    "pos": [
+      57.2536077,
+      50.3176587
+    ],
+    "label": "Теннисный корт",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/49": {
+    "name": "Взрывпром",
+    "pos": [
+      57.2458539,
+      50.3142825
+    ],
+    "label": "Взрывпром",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/50": {
+    "name": "Кирпичный завод",
+    "pos": [
+      57.239035,
+      50.311382
+    ],
+    "label": "Кирпичный завод",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/51": {
+    "name": "Тамаша",
+    "pos": [
+      57.2243726,
+      50.3055717
+    ],
+    "label": "Тамаша",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/52": {
+    "name": "Ярмарка Батыс",
+    "pos": [
+      57.219947,
+      50.3062682
+    ],
+    "label": "Ярмарка Батыс",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/53": {
+    "name": "Баянас",
+    "pos": [
+      57.2098083,
+      50.3051263
+    ],
+    "label": "Баянас",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/54": {
+    "name": "К. Нокина",
+    "pos": [
+      57.2013079,
+      50.3017835
+    ],
+    "label": "К. Нокина",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/55": {
+    "name": "Шыгыс",
+    "pos": [
+      57.1976055,
+      50.296091
+    ],
+    "label": "Шыгыс",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/56": {
+    "name": "РСУ",
+    "pos": [
+      57.1900508,
+      50.2961101
+    ],
+    "label": "РСУ",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/57": {
+    "name": "5-й микрорайон",
+    "pos": [
+      57.1712645,
+      50.2932289
+    ],
+    "label": "5-й м-н",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/58": {
+    "name": "Г. Ибатова",
+    "pos": [
+      57.1653451,
+      50.2913773
+    ],
+    "label": "Г. Ибатова",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/59": {
+    "name": "Алия",
+    "pos": [
+      57.1593853,
+      50.2895132
+    ],
+    "label": "Алия",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/60": {
+    "name": "Университет им. Жубанова",
+    "pos": [
+      57.1554853,
+      50.2882913
+    ],
+    "label": "Университет им. Жубанова",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/61": {
+    "name": "Лётное училище",
+    "pos": [
+      57.1539259,
+      50.2866269
+    ],
+    "label": "Лётное училище",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
+  },
+  "51/62": {
+    "name": "8-й микрорайон",
+    "pos": [
+      57.158605,
+      50.284614
+    ],
+    "label": "8-й м-н",
+    "source": "https://busti.me/aktobe/bus-51/",
+    "platform": true,
+    "estimate": false
   }
 }

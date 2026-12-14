@@ -21,7 +21,7 @@ def preview(client):
     assert response.status_code == 200, response.text
     data = response.json()
     assert data["estimated"] and len(data["options"]) == 3
-    assert set(data["rules"]) == {"8", "15", "22", "24", "46"}
+    assert set(data["rules"]) == set(SERVICE)
     first = data["options"][0]
     a, b = first["legs"]
     assert len(a["times"]) == len(trip["legs"][0]["stops"])
@@ -78,3 +78,36 @@ def test_city_pass(client, search_db):
     for leg in ticket["legs"]:
         verify = f"/api/segments/{leg['route_segment_id']}/validate"
         assert not client.post(verify, headers=operator, json=qr).json()["valid"]
+
+
+def test_all_city_lines_issue_valid_passes(client):
+    passenger, operator = login(client, "passenger"), login(client, "operator")
+    routes = client.get("/api/city/routes").json()
+    assert len(routes) == 15 and {r["number"] for r in routes} == set(SERVICE)
+    for route in routes:
+        number = route["number"]
+        end = 32 if number == "51" else 1
+        rides = [dict(number=number, start_index=0, end_index=end)]
+        options = client.post("/api/city/timetable", json={"rides": rides}).json()["options"]
+        assert len(options) == 3
+        body = dict(rides=rides, departures=[options[0]["legs"][0]["run"]],
+                    expected_total=options[0]["total"], checkout_id=str(uuid4()))
+        result = client.post("/api/city/bookings", headers=passenger, json=body)
+        assert result.status_code == 201, (number, result.text)
+        ticket = result.json()
+        leg = ticket["legs"][0]["route_segment"]
+        assert leg["destination"] == route["stops"][end]
+        qr = {"payload": ticket["qr_code_payload"]}
+        verify = f"/api/segments/{leg['id']}/validate"
+        assert client.post(verify, headers=operator, json=qr).json()["valid"]
+        assert client.post(f"/api/bookings/{ticket['id']}/cancel", headers=passenger).status_code == 200
+        assert not client.post(verify, headers=operator, json=qr).json()["valid"]
+
+
+def test_bus_51_both_directions(client):
+    for a, b in [("8-й микрорайон", "Анвар (с. Каргалинское)"),
+                 ("Анвар (с. Каргалинское)", "8-й микрорайон")]:
+        result = client.post("/api/city/journey", json=dict(start=a, end=b, max_transfers=0))
+        leg, = result.json()["journey"]["legs"]
+        assert leg["number"] == "51"
+        assert leg["stops"][0] == a and leg["stops"][-1] == b

@@ -164,3 +164,6 @@ TripUpdates.jsx polls bookings every 15 seconds while the passenger tab is visib
 
 ## Sprint 2.9.1 in progress
 Next timetable reads city/routes and filters by number or stop. 51 is reference-only because Yandex lists Farhad to Regional Hospital while 24kz route 336 describes a loop. Verify before seeding. Four Node tests, Next build and focused Edge 375px search check passed.
+
+## Sprint 2.9.1 — 15 lines
+Route 51 now uses the explicitly labelled Bustime demo snapshot. See docs/guide.md for conflicting directories. Keep the original five pattern positions stable for booked trips. New lines use 20-minute demo headways. Verified 60 pytest tests including all 15 QR lifecycles, 4 Node tests and Edge browser smoke, plus 51 on 375 and 1360px screens.

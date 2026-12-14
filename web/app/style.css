@@ -869,10 +869,10 @@ summary,
     margin: 0;
   }
   .zoom {
-    top: 95px;
+    top: 145px;
   }
   .locate {
-    top: 195px;
+    top: 245px;
   }
   .mapbox.fullscreen {
     min-height: 0;

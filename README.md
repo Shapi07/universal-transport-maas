@@ -16,7 +16,7 @@ Plan a bus ride across Aktobe, add a taxi to the station and catch a train to At
 
 <div align="center">
 
-**5 city bus routes**　 ·　 **2 intercity destinations**　 ·　 **Қазақша / Русский / English**
+**15 city bus routes**　 ·　 **2 intercity destinations**　 ·　 **Қазақша / Русский / English**
 
 <sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</sub>
 
@@ -157,7 +157,7 @@ The [browser smoke test](web/tests/browser.py) exercises registration, all three
 
 ## Data and limits
 
-- **Buses** · [Routes 8, 15, 22, 24 and 46](app/aktobe.json) use local stop patterns and estimated headways. The map leaves gaps where road geometry is missing.
+- **Buses** · [Routes 7, 8, 14, 15, 16, 20, 22, 24, 27, 28, 40, 45, 46, 48 and 51](app/aktobe.json) use local stop patterns and estimated headways. The map leaves gaps where road geometry is missing. [Route 51](https://busti.me/aktobe/bus-51/) uses a Bustime snapshot. Other directories disagree, so verify the route with the operator before travelling.
 - **Taxi and rail** · Prices and availability are synthetic. Taxi distance uses a detour factor. Rail times are reference snapshots.
 - **Location** · Browser geolocation is opt-in. The countdown uses schedule data. Vehicles do not transmit GPS positions.
 - **Accessibility** · Three interface languages, high contrast and semantic status updates are available. Manual screen-reader verification remains open.

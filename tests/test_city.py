@@ -9,12 +9,12 @@ from test_search_api import client, search_db
 def test_city_patterns_and_seed(client, search_db):
     init_db(search_db)
     routes = client.get("/api/city/routes").json()
-    assert [r["number"] for r in routes] == ["8", "15", "22", "24", "46"]
+    assert [r["number"] for r in routes] == ["7","8","14","15","16","20","22","24","27","28","40","45","46","48","51"]
     assert all(r["stops"][0] == r["stops"][-1] for r in routes)
-    stops = routes[3]["stops"]
+    stops = next(r["stops"] for r in routes if r["number"] == "24")
     assert stops.index("Железнодорожный вокзал") < stops.index("Орталык базар")
     with Session(search_db) as db:
-        for table, count in [(RouteStop, 262), (Trip, 0), (StopTime, 0)]:
+        for table, count in [(RouteStop, sum(len(r["stops"]) for r in routes)), (Trip, 0), (StopTime, 0)]:
             assert db.scalar(select(func.count()).select_from(table)) == count
 
 
@@ -27,7 +27,8 @@ def test_city_transfer_and_direction(client):
     assert trip["estimate_kzt"] == 160
     assert trip["legs"][0]["stops"][-1] == trip["legs"][1]["stops"][0]
     direct = search("Орталык базар", "Железнодорожный вокзал", 0).json()["journey"]
-    assert direct["legs"][0]["number"] == "15"
+    assert direct["legs"][0]["number"] == "7"
+    assert direct["legs"][0]["stops"] == ["Орталык базар", "Казахстан", "Байганина", "Железнодорожный вокзал"]
     assert direct["estimate_kzt"] == 80
     assert search("Актобе-2", "Аэропорт").status_code == 422
     assert search("Аэропорт", "Аэропорт").status_code == 422
@@ -68,7 +69,7 @@ def test_directional_road_and_walk_data(client):
         assert route["stops"][int(index)] == point["name"]
         assert point["source"].startswith("https://")
         lon, lat = point["pos"]
-        assert 57.1 < lon < 57.26 and 50.22 < lat < 50.38
+        assert 57.02 < lon < 57.34 and 50.18 < lat < 50.38
     assert len(PATHS["roads"]) >= 250
     for route in routes:
         assert any(len(link["path"]) > 2 for link in map_data([route])[1])

@@ -25,24 +25,11 @@ function useData(path) {
     err ? <p role="alert">{err}</p> : !rows ? <p>…</p> : null,
   ];
 }
-const reference51 = {
-  number: "51",
-  stops: ["Фархад", "Областная больница"],
-  source:
-    "https://yandex.kz/maps/ru/20273/aktobe/routes/bus_51/796d617073626d313a2f2f7472616e7369742f6c696e653f69643d32303436333636333439266c6c3d35372e31393435303925324335302e323837363930266e616d653d353126723d313530303026747970653d627573/",
-  reference: true,
-};
 export function Board({ t }) {
   const [routes, reload, status] = useData("city/routes");
   const [query, setQuery] = useState("");
   const [selected, select] = useState("");
-  const directory = routes || [];
-  const matches = filterRoutes(
-    directory.some((r) => r.number === "51")
-      ? directory
-      : [...directory, reference51],
-    query,
-  );
+  const matches = filterRoutes(routes || [], query);
   const current = matches.find((r) => r.number === selected) || matches[0];
   const label = t(
     "Номер автобуса или остановка",
@@ -74,26 +61,7 @@ export function Board({ t }) {
           </button>
         ))}
       </div>
-      {current?.reference ? (
-        <section className="route-reference stack" aria-live="polite">
-          <b>№ 51 · Фархад → Областная больница</b>
-          <p>
-            {t(
-              "Справочно. Остановки и интервалы уточняются. Бронирование недоступно.",
-              "Анықтама. Аялдамалар мен аралықтар тексерілуде. Брондау қолжетімсіз.",
-              "Reference only. Stops and intervals are under review. Booking unavailable.",
-            )}
-          </p>
-          <a href={current.source} target="_blank" rel="noreferrer">
-            {t(
-              "Открыть в Яндекс Картах",
-              "Яндекс Карталарда ашу",
-              "Open in Yandex Maps",
-            )}{" "}
-            ↗
-          </a>
-        </section>
-      ) : current ? (
+      {current ? (
         <Arrivals key={current.number} n={current.number} t={t} />
       ) : (
         routes && (
@@ -113,9 +81,12 @@ function Arrivals({ n, t }) {
       {data && (
         <>
           <p>
-            {data.service.first} – {data.service.last} · {data.service.low}–
+            {data.service.first} – {data.service.last} ·{" "}
+            {!data.service.synthetic && data.service.low + "–"}
             {data.service.high} {t("мин", "мин", "min")} ·{" "}
-            <a href={data.service.source}>24kz</a>
+            <a href={data.service.source}>
+              {data.service.synthetic ? "Bustime" : "24kz"}
+            </a>
           </p>
           <p className="note">
             {t(
@@ -124,6 +95,24 @@ function Arrivals({ n, t }) {
               "Estimated arrivals · Aktobe time",
             )}
           </p>
+          {data.service.synthetic && (
+            <p className="note">
+              {t(
+                "Демоинтервал. Реальные рейсы уточняйте у перевозчика.",
+                "Демо аралық. Кестені тасымалдаушыдан тексеріңіз.",
+                "Simulated frequency. Check with the operator.",
+              )}
+            </p>
+          )}
+          {n === "51" && (
+            <p className="route-reference">
+              {t(
+                "№ 51 · Демо по схеме Bustime. В других справочниках маршрут отличается.",
+                "№ 51 · Bustime үлгісі. Басқа анықтамалықтардағы бағыт өзгеше.",
+                "Route 51 · Bustime demo pattern. Other directories disagree.",
+              )}
+            </p>
+          )}
           {data.stops.map((s, i) => (
             <div className="arrival" key={i}>
               <b>

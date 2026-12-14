@@ -76,7 +76,8 @@ def check(page):
     search=page.get_by_role("searchbox")
     search.fill("51")
     page.locator(".route-reference").wait_for()
-    assert not page.locator(".arrival").count()
+    assert page.locator(".arrival").count() == 63
+    assert "8-й микрорайон" in page.locator(".arrival").first.inner_text()
     search.fill("Сункар")
     click("№ 46")
     page.locator(".arrival").first.wait_for()

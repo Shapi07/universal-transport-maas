@@ -57,7 +57,7 @@ def board(db, routes):
         data = db.request("GET", "/api/city/arrivals", params={"number": number})
         rule = data["service"]
         st.write(tr("First {first} · Last {last} · Every {low}–{high} min · Model {interval} min", **rule))
-        st.markdown(f"[24kz · № {number}]({rule['source']})")
+        st.markdown(f"[{'Bustime' if rule.get('synthetic') else '24kz'} · № {number}]({rule['source']})")
         st.caption(tr("Next three estimated arrivals · Aktobe time"))
         st.dataframe([{tr("Stop"): f"{i+1}. {row['name']}", "1": row["times"][0],
                        "2": row["times"][1], "3": row["times"][2]}

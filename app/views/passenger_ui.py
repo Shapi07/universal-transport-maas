@@ -353,4 +353,4 @@ def _city_search(db):
     for route in routes:
         with st.expander(f"№ {route['number']} · {route['stops'][0]}"):
             st.write(" → ".join(route["stops"]))
-            st.markdown(f"[2GIS · {route['checked']}]({route['source']})")
+            st.markdown(f"[{'Bustime' if 'busti.me' in route['source'] else '2GIS'} · {route['checked']}]({route['source']})")

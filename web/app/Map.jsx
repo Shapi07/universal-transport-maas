@@ -44,17 +44,17 @@ export default function Map({ geo, trip, mode, t, from, to, onPickup }) {
       zoomControl: false,
       attributionControl: false,
       zoomSnap: 0.1,
-      minZoom: 11,
+      minZoom: 10,
       maxZoom: 17,
       maxBounds: [
-        [50.2, 57.06],
-        [50.4, 57.31],
+        [50.12, 56.94],
+        [50.46, 57.44],
       ],
     }).setView([50.282, 57.18], 13);
     ref.current = m;
     L.imageOverlay("/aktobe.svg", [
-      [50.22, 57.1],
-      [50.38, 57.26],
+      [50.18, 57.02],
+      [50.38, 57.34],
     ]).addTo(m);
     const observer = new ResizeObserver(() => {
       m.invalidateSize();
@@ -179,10 +179,16 @@ export default function Map({ geo, trip, mode, t, from, to, onPickup }) {
     fit.current = () => {
       if (coords.length) {
         const narrow = m.getSize().x < 550;
+        const wideRoute = trip?.legs.some((l) =>
+          l.stops.some((stop) => stop.length > 20),
+        );
         m.fitBounds(coords, {
-          paddingTopLeft: [narrow ? (mode ? 81 : 33) : 86, narrow ? 68 : 100],
+          paddingTopLeft: [
+            wideRoute ? (narrow ? 74 : 112) : narrow ? (mode ? 81 : 33) : 86,
+            narrow ? 68 : 100,
+          ],
           paddingBottomRight: [
-            narrow ? (mode ? 108 : 83) : 122,
+            wideRoute ? (narrow ? 128 : 182) : narrow ? (mode ? 108 : 83) : 122,
             narrow ? 52 : 90,
           ],
           maxZoom: 15,

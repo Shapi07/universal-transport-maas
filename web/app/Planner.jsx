@@ -865,11 +865,17 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                         "Демо · бағыт сызбасы",
                         "Demo · schematic path",
                       )
-                    : t(
-                        "Время и тариф расчётные",
-                        "Уақыт пен тариф болжамды",
-                        "Estimated time and fare",
-                      )}
+                    : trip.legs.some((l) => l.number === "51")
+                      ? t(
+                          "№ 51 · Демо по схеме Bustime. Путь и время уточняйте у перевозчика.",
+                          "№ 51 · Bustime үлгісі. Бағыт пен уақытты тасымалдаушыдан тексеріңіз.",
+                          "Route 51 · Bustime demo. Confirm the route and times with the operator.",
+                        )
+                      : t(
+                          "Время и тариф расчётные",
+                          "Уақыт пен тариф болжамды",
+                          "Estimated time and fare",
+                        )}
               </p>
             </>
           ) : (
