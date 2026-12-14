@@ -347,3 +347,13 @@ The driver API uses GET /api/driver and POST /api/driver/{booking_id}/{state}. S
 Choose a date and one of the four destinations. The board lists departures in Aktobe time, including the next-day arrival date. Times for [034Т to Almaty-1](https://rasp.yandex.ru/all-transport/aktobe--almaty) and [007Р to Oral](https://rasp.yandex.ru/all-transport/aktobe--uralsk) are reference snapshots. The seven daily repetitions are simulated even for services running on alternate days.
 
 Set boarding_minutes to 30 (default), 45 or 60 in both the preview and purchase. The mixed option schedules taxi pickup ten minutes after the bus arrives. station_minutes is the actual wait before the train. It may be longer when buses end early. The selected margin is checked again at checkout.
+
+### Sprint 3.0.4–3.0.5 · Interactive stops and demo movement
+
+On a selected city itinerary click a mapped stop or use the Stops selector while Layers is enabled. The card shows the next stop and up to three local estimated arrivals for each matching route at the same platform. It refreshes once a minute. Choose From here or To here to replan.
+
+The Demo control pauses and resumes the accelerated preview. Buses follow their selected legs and pause at mapped stops. The taxi preview follows the displayed route, including approximate connectors when road geometry is unavailable. These markers loop independently of the booking clock and driver status. No live vehicle locations are used. Reduced-motion preferences start the preview paused.
+
+### Location on startup
+
+On the passenger screen the browser requests a single location fix after session restoration. Guests and passengers can allow it or choose stops manually. The automatic lookup compares coordinates to the local platform directory and computes the walk in the browser. It does not track the user in the background or send the fix to the server. Choosing a location explicitly as a trip endpoint is a separate action. Localhost or HTTPS is required.

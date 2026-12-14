@@ -104,6 +104,15 @@ export function glMap(node, url) {
     remove: () => map.remove(),
     zoomIn: () => map.zoomIn({ duration: 230 }),
     zoomOut: () => map.zoomOut({ duration: 230 }),
+    project: (pos) => map.project(pos),
+    onMove(fn) {
+      map.on("move", fn);
+      return () => map.off("move", fn);
+    },
+    onLabel(fn) {
+      node.addEventListener("click", fn);
+      return () => node.removeEventListener("click", fn);
+    },
     pick(fn) {
       const handler = (e) => fn(e.lngLat.toArray());
       map.on("click", handler);

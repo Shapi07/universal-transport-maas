@@ -74,11 +74,11 @@ function Point({ point, update, names, t, start, onLocation }) {
     if (!navigator.geolocation) return fail();
     navigator.geolocation.getCurrentPosition(
       ({ coords: c }) => {
-        onLocation?.([c.longitude, c.latitude]);
         select({
           name: t("Моё местоположение", "Менің орным", "My location"),
           pos: [c.longitude, c.latitude],
         });
+        onLocation?.([c.longitude, c.latitude]);
       },
       fail,
       { timeout: 10000 },
@@ -183,6 +183,22 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     [segments, S] = useState([]),
     [pick, P] = useState(0);
   const [selected, selectStop] = useState(null);
+  // Wait for account restoration. A later manual selection always wins.
+  useEffect(() => {
+    if (
+      user === undefined ||
+      (user && user.role !== "PASSENGER") ||
+      attempt.current
+    )
+      return;
+    const timer = setTimeout(() => {
+      if (!attempt.current) locateStops();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [user]);
+  useEffect(() => {
+    if (user && user.role !== "PASSENGER") showLocation(null);
+  }, [user]);
   const [network, setNetwork] = useState(null);
   const nearby = useMemo(
     () =>
@@ -627,7 +643,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 )}
               </p>
             )}
-            {near && (
+            {near && geo && directory.length > 0 && (
               <div className="near-results">
                 <div className="row justify-between">
                   <b role="status">
@@ -732,17 +748,29 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             <div className="points">
               <Point
                 point={from}
-                update={F}
+                update={(point) => {
+                  showLocation(null);
+                  F(point);
+                }}
                 names={names}
                 t={t}
                 start
                 onLocation={mode === 0 ? showLocation : undefined}
               />
-              <Point point={to} update={T} names={names} t={t} />
+              <Point
+                point={to}
+                update={(point) => {
+                  showLocation(null);
+                  T(point);
+                }}
+                names={names}
+                t={t}
+              />
               <button
                 className="swap"
                 aria-label={t("Поменять местами", "Ауыстыру", "Swap")}
                 onClick={() => {
+                  showLocation(null);
                   F(to);
                   T(from);
                 }}
@@ -1237,6 +1265,12 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       ) : (
         <MapView
           {...{ geo, trip, mode, t, from, to }}
+          directory={directory}
+          onStop={(name, start) => {
+            showLocation(null);
+            if (start) F({ name });
+            else T({ name });
+          }}
           nearby={destination}
           approach={approach}
           position={near}

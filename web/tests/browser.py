@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 def check(page):
     page.goto('http://127.0.0.1:' + os.getenv("WEB_TEST_PORT", "3000"))
     page.locator(".result").wait_for()
+    page.locator(".nearby [role=alert]").wait_for(timeout=15000)
 
     def click(label):
         page.get_by_role("button", name=label, exact=True).click()
@@ -22,6 +23,25 @@ def check(page):
     assert int(page.locator(".map").get_attribute("data-paths")) > 0
     assert page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/tiles/'))")
     assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('/aktobe.svg'))")
+    def check_motion(kind):
+        marker=page.locator(f'[data-vehicle="{kind}"]').first
+        marker.wait_for()
+        page.wait_for_function("""([kind,old])=>document.querySelector('[data-vehicle="'+kind+'"]').style.transform !== old""",
+                               arg=[kind,marker.evaluate("el=>el.style.transform")])
+        click("Приостановить движение")
+        page.wait_for_timeout(100)
+        still=marker.evaluate("el=>el.style.transform")
+        page.wait_for_timeout(300)
+        assert marker.evaluate("el=>el.style.transform")==still
+        click("Запустить движение")
+
+    check_motion("bus")
+    page.locator(".terminal.start").first.click()
+    page.locator(".stop-card").filter(has_text="ЖК Сункар").wait_for()
+    click("Закрыть")
+    page.locator(".stop-picker").select_option("1")
+    page.locator(".stop-times").filter(has_text="№ 46").wait_for()
+    click("Закрыть")
     if page.locator(".map").get_attribute("data-engine") == "maplibre":
         before = float(page.locator(".map").get_attribute("data-zoom"))
         click("+")
@@ -51,6 +71,7 @@ def check(page):
         click(mode)
         page.locator(".result").filter(has_text=mode).wait_for()
         if mode == "Такси":
+            check_motion("taxi")
             click("Выбрать точку подачи")
             page.locator(".map").click(position={"x": 160, "y": 200}, force=True)
             page.get_by_role("button",name="Сохранить точку подачи как дом на этом устройстве").click()
@@ -130,7 +151,7 @@ def check(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.context.grant_permissions(["geolocation"])
     page.context.set_geolocation({"longitude":57.217321,"latitude":50.2817486})
-    click("Остановки рядом")
+    page.reload()
     page.locator(".near-results").filter(has_text="Железнодорожный вокзал").wait_for()
     assert page.locator(".near-line:visible").count() >= 2
     page.locator(".near-line:visible").filter(has_text="№ 51").filter(has_text="Акация").first.wait_for()
@@ -178,7 +199,10 @@ if __name__ == "__main__":
             page.set_default_timeout(8000)
             page.route("**/api/**", proxy)
             try:
+                errors=[]
+                page.on("pageerror",lambda e: errors.append(str(e)))
                 check(page)
+                assert not errors, errors
                 from app.database import DEMO_PASSWORD
                 driver = page.context.new_page()
                 driver.route("**/api/**",proxy)

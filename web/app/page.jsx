@@ -48,7 +48,11 @@ export default function Home() {
     if (sessionStorage.session)
       api("auth/me")
         .then(U)
-        .catch(() => sessionStorage.removeItem("session"));
+        .catch(() => {
+          sessionStorage.removeItem("session");
+          U(null);
+        });
+    else U(null);
   }, []);
   useEffect(() => {
     document.documentElement.lang = ["ru", "kk", "en"][lang];

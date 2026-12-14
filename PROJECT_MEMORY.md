@@ -188,3 +188,6 @@ Keep bus geometry and stops in longitude/latitude order through busPaths. Conver
 
 ## Sprint 3.0.1–3.0.3
 MapLibre uses local 512 CSS-pixel XYZ WebP tiles and a GeoJSON overlay. Leaflet uses the same tiles with a zoom offset of -1. Run node build-tiles.mjs in web after updating aktobe.svg. The SVG is a build input only. Test with WebGL enabled and disabled.
+
+## Sprint 3.0.4–3.0.5
+Import Traffic.jsx with its explicit extension on Windows to distinguish traffic.mjs. Demo movement uses distance along the selected route. Platform matching requires stop name and coordinates, with direction from the route index.

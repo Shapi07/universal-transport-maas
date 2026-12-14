@@ -1,4 +1,6 @@
 "use client";
+import Traffic from "./Traffic.jsx";
+import { makeTrack } from "./traffic.mjs";
 import tiles from "./tiles.json";
 import { place, busPaths } from "./planner.mjs";
 import { useEffect, useRef, useState } from "react";
@@ -42,6 +44,8 @@ export default function Map({
   to,
   onPickup,
   onDropoff,
+  directory,
+  onStop,
   nearby,
   approach,
   position,
@@ -52,6 +56,7 @@ export default function Map({
     fit = useRef(() => {});
   const [detail, setDetail] = useState(true),
     [full, setFull] = useState(false);
+  const [overlay, setOverlay] = useState(null);
   const [engine, setEngine] = useState(null);
   useEffect(() => {
     let disposed = false,
@@ -89,6 +94,8 @@ export default function Map({
   }, []);
   useEffect(() => {
     if (!engine) return;
+    const tracks = [],
+      platforms = [];
     const coords = [],
       pins = [],
       lines = [],
@@ -104,7 +111,6 @@ export default function Map({
       coords.push(...path);
     };
     const ends = [],
-      badges = [],
       dots = [];
     const label = (name) => (place[name] ? t(...place[name]) : name);
     if (nearby && position) {
@@ -145,22 +151,42 @@ export default function Map({
           }
         });
         if (mode === 0) {
-          for (const part of busPaths(
+          const parts = busPaths(
             positions,
             geo.roads,
             leg.number,
             leg.start_index,
-          )) {
+          );
+          for (const part of parts)
             line(part.path.map(flip), c, part.estimate ? "9 7" : undefined);
-          }
+          const track = makeTrack(
+            parts.map((part) => part.path),
+            true,
+          );
+          if (track)
+            tracks.push({ track, bus: true, number: leg.number, color: c });
+          if (detail)
+            positions.forEach((pos, j) => {
+              if (pos)
+                platforms.push({ pos, name: leg.stops[j], number: leg.number });
+            });
         } else if (leg.path?.length) {
+          if (leg.number === "TAXI") {
+            const track = makeTrack([leg.path], false);
+            if (track) tracks.push({ track, bus: false, color: "#ffbb33" });
+          }
           const path = leg.path.map(flip);
           line([stops[0], path[0]], c, "3 6");
           line(path, c);
           line([path.at(-1), stops.at(-1)], c, "3 6");
-        } else line(stops.filter(Boolean), c, "10 9");
-        const mid = stops[Math.floor(stops.length * 0.45)];
-        if (mid && mode === 0) badges.push([mid, "№ " + leg.number, c]);
+        } else {
+          line(stops.filter(Boolean), c, "10 9");
+          if (leg.number === "TAXI" && leg.points) {
+            const track = makeTrack([leg.points], false);
+            if (track) tracks.push({ track, bus: false, color: "#ffbb33" });
+          }
+        }
+
         if (!i && stops[0])
           ends.push([stops[0], label(leg.stops[0]), "start", c]);
         if (stops.at(-1))
@@ -177,7 +203,7 @@ export default function Map({
         for (const [p, label, c] of dots) {
           circles.push({ p, name: label, color: c, fill: "#fff", radius: 4 });
         }
-      for (const [p, text, c] of badges) pin(p, text, "badge", c, 600);
+
       for (const [p, text, kind, c] of ends)
         pin(p, text, "terminal " + kind, c, 900);
       for (const point of [from, to])
@@ -187,10 +213,12 @@ export default function Map({
           circles.push({ p, radius: 9, color: "#fff", fill: "#1467ff" });
         }
     }
+    setOverlay({ tracks, stops: platforms });
     const clear = engine.draw({ lines, pins, circles });
     node.current.dataset.paths = String(lines.length);
     node.current.dataset.dashed = String(lines.some((l) => l.dash));
     fit.current = () => {
+      if (!node.current) return;
       const w = node.current.clientWidth,
         h = node.current.clientHeight;
       if (!coords.length || !w || !h) return;
@@ -243,7 +271,11 @@ export default function Map({
   }, [engine, placing, onPickup, onDropoff]);
   return (
     <section
-      className={"mapbox " + (full ? "fullscreen" : "")}
+      className={
+        "mapbox " +
+        (overlay?.stops.length ? "interactive-stops " : "") +
+        (full ? "fullscreen" : "")
+      }
       aria-label={t("Карта", "Карта", "Map")}
     >
       <div
@@ -251,6 +283,16 @@ export default function Map({
         ref={node}
         style={placing ? { cursor: "crosshair" } : undefined}
       />
+      {engine && overlay && (
+        <Traffic
+          engine={engine}
+          overlay={overlay}
+          t={t}
+          geo={geo}
+          directory={directory}
+          onStop={onStop}
+        />
+      )}
       {onPickup && (
         <button
           className="float pin-picker"

@@ -1603,3 +1603,129 @@ main.driver-main {
   background: var(--surface);
   color: var(--ink);
 }
+
+.fleet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fleet span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  will-change: transform;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px #16112050;
+  border-radius: 20px;
+  color: white;
+  font-size: 12px;
+  font-weight: 850;
+  line-height: 1;
+  padding: 5px 7px;
+}
+.fleet [data-vehicle="taxi"] {
+  color: #251a07;
+  padding: 6px;
+}
+.traffic-controls {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.traffic-controls > * {
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 10px #2625531c;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 750;
+}
+.stop-picker {
+  width: 118px;
+}
+.stop-card {
+  position: absolute;
+  z-index: 420;
+  bottom: 26px;
+  left: 16px;
+  width: min(362px, calc(100% - 32px));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 6px 16px 14px;
+  box-shadow: 0 8px 32px #21131b33;
+  max-height: calc(100% - 40px);
+  overflow: auto;
+}
+.stop-card small {
+  color: var(--muted);
+}
+.stop-card .row button {
+  min-height: 44px;
+}
+.stop-times {
+  font-size: 13px;
+  margin: 8px 0;
+  max-height: 138px;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+}
+.stop-times > div {
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+.stop-times b {
+  color: var(--accent);
+}
+.mapbox {
+  container-type: inline-size;
+}
+@container (max-width:590px) {
+  .traffic-controls {
+    top: 9px;
+  }
+  .traffic-controls > * {
+    font-size: 12px;
+    padding: 0 5px;
+    gap: 3px;
+  }
+  .stop-picker {
+    width: 96px;
+  }
+  .mapbox .layers {
+    font-size: 0;
+    gap: 0;
+    left: 8px;
+    top: 9px;
+    padding: 0;
+  }
+  .mapbox .expand {
+    right: 8px;
+    top: 9px;
+  }
+  .mapbox .zoom,
+  .mapbox .locate {
+    right: 8px;
+  }
+  .stop-times {
+    max-height: 100px;
+  }
+}
+
+.interactive-stops .terminal {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.interactive-stops .terminal:hover {
+  outline: 2px solid var(--pink);
+}
+.fleet [data-vehicle="bus"] {
+  text-shadow: 0 1px 2px #0008;
+}

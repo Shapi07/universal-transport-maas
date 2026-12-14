@@ -36,6 +36,15 @@ export function tileMap(node, url) {
     remove: () => map.remove(),
     zoomIn: () => map.zoomIn(),
     zoomOut: () => map.zoomOut(),
+    project: (pos) => map.latLngToContainerPoint([pos[1], pos[0]]),
+    onMove(fn) {
+      map.on("move", fn);
+      return () => map.off("move", fn);
+    },
+    onLabel(fn) {
+      node.addEventListener("click", fn);
+      return () => node.removeEventListener("click", fn);
+    },
     pick(fn) {
       const handler = (e) => fn([e.latlng.lng, e.latlng.lat]);
       map.on("click", handler);

@@ -183,3 +183,47 @@ test("all local XYZ tiles covering Aktobe are present and encoded as WebP", () =
       }
   }
 });
+
+import { makeTrack, trackPosition, platformLines } from "../app/traffic.mjs";
+test("demo follows distance along turns and waits at stops", () => {
+  const a = [57, 50],
+    b = [57.001, 50],
+    c = [57.001, 50.002];
+  const track = makeTrack(
+    [
+      [a, a, b],
+      [b, c],
+    ],
+    true,
+  );
+  assert.deepEqual(trackPosition(track, 0), a);
+  assert.deepEqual(trackPosition(track, track.duration), c);
+  assert.deepEqual(trackPosition(track, track.steps[0].end + 200), b);
+  assert.ok(trackPosition(track, track.duration * 0.75)[1] > 50);
+  assert.equal(makeTrack([[a, a]], true), null);
+});
+test("platform lines retain direction and distinct repeated stops", () => {
+  const pos = [57, 50],
+    station = { name: "A", pos };
+  const routes = [
+    { number: "51А", stops: ["A", "B", "A", "C", "A"] },
+    { number: "51", stops: ["A", "C"] },
+  ];
+  const points = {
+    "51А/0": station,
+    "51А/2": station,
+    "51А/4": station,
+    "51/0": { name: "A", pos: [57.01, 50] },
+  };
+  assert.deepEqual(
+    platformLines(station, routes, points).map((l) => [
+      l.number,
+      l.index,
+      l.next,
+    ]),
+    [
+      ["51А", 0, "B"],
+      ["51А", 2, "C"],
+    ],
+  );
+});
