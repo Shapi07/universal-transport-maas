@@ -9,8 +9,8 @@ from test_search_api import client, search_db
 def test_city_patterns_and_seed(client, search_db):
     init_db(search_db)
     routes = client.get("/api/city/routes").json()
-    assert [r["number"] for r in routes] == ["7","8","14","15","16","20","22","24","27","28","40","45","46","48","51"]
-    assert all(r["stops"][0] == r["stops"][-1] for r in routes)
+    assert [r["number"] for r in routes] == ["7","8","14","15","16","20","22","24","27","28","40","45","46","48","51","51А"]
+    assert all(r["stops"][0] == r["stops"][-1] for r in routes if r["number"] != "51")
     stops = next(r["stops"] for r in routes if r["number"] == "24")
     assert stops.index("Железнодорожный вокзал") < stops.index("Орталык базар")
     with Session(search_db) as db:
@@ -35,7 +35,7 @@ def test_city_transfer_and_direction(client):
 
 
 def test_osm_map_and_transfer(client):
-    from app.views.city_map import POINTS, map_data
+    from app.views.city_map import POINTS, PLATFORMS, map_data
     from app.services.city import plan
 
     routes = client.get("/api/city/routes").json()
@@ -49,7 +49,10 @@ def test_osm_map_and_transfer(client):
     for route in routes:
         markers, links, missing = map_data([route])
         assert links and markers
-        assert set(missing) == set(route["stops"]) - POINTS
+        assert set(missing) == {
+            name for i, name in enumerate(route["stops"])
+            if f"{route['number']}/{i}" not in PLATFORMS
+        }
     trip = plan(routes, "ЖК Сункар", "Аэропорт", 1)
     markers, links, missing = map_data(trip["legs"])
     changes = [m for m in markers if m["transfer"]]
@@ -69,7 +72,7 @@ def test_directional_road_and_walk_data(client):
         assert route["stops"][int(index)] == point["name"]
         assert point["source"].startswith("https://")
         lon, lat = point["pos"]
-        assert 57.02 < lon < 57.34 and 50.18 < lat < 50.38
+        assert 57.02 < lon < 57.42 and 50.18 < lat < 50.38
     assert len(PATHS["roads"]) >= 250
     for route in routes:
         assert any(len(link["path"]) > 2 for link in map_data([route])[1])
@@ -118,3 +121,27 @@ def test_addresses_and_nearby(client):
     for origin in ([0, 0], [50.3, 57.1], [57.2]):
         assert client.post("/api/city/journey", json=dict(origin=origin, end="Пятак")).status_code == 422
     assert client.post("/api/city/journey", json=dict(origin=[57.34, 50.39], end="Пятак")).json()["starts"] == []
+
+
+def test_corrected_lines_and_upgrade(client, search_db):
+    from app.models import Route, Trip
+    with Session(search_db) as db:
+        old = db.get(Route,"51")
+        old.source = "https://busti.me/aktobe/bus-51/"
+        db.add(Trip(number="51", source="estimate:51:2026-12-15T01:30:00"))
+        db.commit()
+    init_db(search_db)
+    init_db(search_db)
+    with Session(search_db) as db:
+        assert db.scalar(select(Trip.source)).startswith("legacy:")
+    routes = {r["number"]:r for r in client.get("/api/city/routes").json()}
+    assert len(routes)==16
+    direct, loop = routes["51"]["stops"], routes["51А"]["stops"]
+    assert len(direct)==55 and len(loop)==84
+    assert direct[0]=="Областная больница" and direct[-1]=="Кызылжарская средняя школа"
+    assert loop[0]==loop[-1]=="4-микрорайон"
+    assert loop.count("Керуен сити")==2
+    assert direct[3]!=loop[45] and direct[28]!=loop[24]
+    for n in ("51А","51а","51a","51A"):
+        board=client.get("/api/city/arrivals",params={"number":n}).json()
+        assert len(board["stops"])==84

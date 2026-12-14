@@ -76,8 +76,11 @@ def check(page):
     search=page.get_by_role("searchbox")
     search.fill("51")
     page.locator(".route-reference").wait_for()
-    assert page.locator(".arrival").count() == 63
-    assert "8-й микрорайон" in page.locator(".arrival").first.inner_text()
+    assert "Кызылжарская средняя школа" in page.locator(".route-reference").inner_text()
+    assert page.locator(".arrival").count()==55
+    search.fill("51a")
+    page.locator(".route-reference").filter(has_text="4-микрорайон").wait_for()
+    assert page.locator(".arrival").count()==84
     search.fill("Сункар")
     click("№ 46")
     page.locator(".arrival").first.wait_for()
@@ -86,6 +89,14 @@ def check(page):
     page.set_viewport_size({"width": 375, "height": 812})
     page.locator(".slots button").first.wait_for()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.context.grant_permissions(["geolocation"])
+    page.context.set_geolocation({"longitude":57.217321,"latitude":50.2817486})
+    click("Остановки рядом")
+    page.locator(".near-results").filter(has_text="Железнодорожный вокзал").wait_for()
+    assert page.locator(".near-line:visible").count() >= 2
+    page.locator(".near-line:visible").filter(has_text="№ 51").filter(has_text="Акация").first.wait_for()
+    page.get_by_role("button",name="Отсюда").first.click()
+    assert page.get_by_label("Откуда",exact=True).input_value()=="Железнодорожный вокзал"
     page.locator(".lang select").select_option("1")
     page.get_by_text("Қайда барамыз?").wait_for()
     page.locator(".lang select").select_option("2")

@@ -62,3 +62,28 @@ test("route directory matches bus number or a stop without confusing 51 and 51а
   assert.deepEqual(filterRoutes(rows, "фарх"), [rows[0]]);
   assert.deepEqual(filterRoutes(rows, ""), rows);
 });
+
+import { nearestPlatforms } from "../app/planner.mjs";
+test("nearest platforms group identical boarding points, not opposite directions or terminal arrivals", () => {
+  const rows = [
+    { number: "7", stops: ["A", "B", "A", "C"] },
+    { number: "8", stops: ["A", "D"] },
+  ];
+  const point = (x) => ({ pos: [x, 50.3], name: "A" });
+  const points = {
+    "7/0": point(57.2),
+    "7/2": point(57.201),
+    "8/0": point(57.2),
+    "7/3": { name: "C", pos: [57.2, 50.3] },
+  };
+  const stops = nearestPlatforms([57.2, 50.3], rows, points);
+  assert.equal(stops.length, 2);
+  assert.equal(stops[0].meters, 0);
+  assert.deepEqual(stops[0].buses, [
+    { number: "7", next: "B" },
+    { number: "8", next: "D" },
+  ]);
+  assert.equal(stops[1].buses[0].next, "C");
+  assert.deepEqual(nearestPlatforms([0, 0], rows, points), []);
+  assert.equal(filterRoutes([{ number: "51А", stops: [] }], "51a").length, 1);
+});

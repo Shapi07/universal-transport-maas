@@ -282,7 +282,7 @@ def city_journey(query: CityJourney, db: DB):
     def options(name, point):
         if point is None and name in names:
             return [dict(name=name)]
-        if name is None and point and 57.05 <= point[0] <= 57.35 and 50.18 <= point[1] <= 50.40:
+        if name is None and point and 57.05 <= point[0] <= 57.42 and 50.18 <= point[1] <= 50.40:
             return nearby(point, routes)
         raise HTTPException(422, "Choose a stop or coordinates in Aktobe.")
 
@@ -311,6 +311,7 @@ def city_checkout(body: timetable.Purchase, db: DB, identity: Identity):
 @app.get("/api/city/arrivals")
 def city_arrivals(number: str, db: DB):
     from app.services.city import network
+    number = timetable.route_number(number)
     route = next((r for r in network(db) if r["number"] == number), None)
     if not route or number not in timetable.SERVICE:
         raise HTTPException(404, "Unknown bus.")

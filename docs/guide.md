@@ -315,3 +315,9 @@ The ten added patterns (7, 14, 16, 20, 27, 28, 40, 45, 48 and 51) use outbound a
 [Line 51](https://busti.me/aktobe/bus-51/) runs between 8-й микрорайон and Анвар (с. Каргалинское) in this dataset. [Yandex Maps](https://yandex.kz/maps/ru/20273/aktobe/stops/3112798431/) and [24kz](https://www.24kz.ru/aktobe/route/336/) show different patterns. This is an illustrative snapshot, not confirmation of current service. The ten new lines use simulated departures every 20 minutes from 06:30 to 21:30 and an estimated fare of 80 KZT.
 
 Across all 15 lines there are 820 ordered stop positions, 818 with coordinates. The road graph covers 792 of 805 sections. Gaps are left undrawn. The expanded map covers 57.02–57.34 E and 50.18–50.38 N. Geometry is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL, with partial coverage at the edges. Rebuild roads and map using the scripts above with the expanded extracts. Restart FastAPI to seed missing patterns without resetting prior bookings.
+
+## Nearby stops and correction to line 51
+
+Line 51 follows the supplied 55 positions from Областная больница to Кызылжарская средняя школа. No reverse pattern was provided. The 84 positions of 51А form a loop from 4-микрорайон. Repeated labels are intentional. Existing tickets retain their historical trips. These sequences could not be independently verified in 2GIS. Timetables are estimates. Coordinates cover 42 and 61 positions respectively, including estimated matches.
+
+The Next.js Stops near me button uses opt-in browser coordinates locally. It groups boarding points by exact name and coordinates, excludes final arrivals, and shows the next stop per direction. The separate address-to-address planner can send positions to FastAPI. The directory is incomplete and distances are approximate.

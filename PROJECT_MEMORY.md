@@ -167,3 +167,6 @@ Next timetable reads city/routes and filters by number or stop. 51 is reference-
 
 ## Sprint 2.9.1 — 15 lines
 Route 51 now uses the explicitly labelled Bustime demo snapshot. See docs/guide.md for conflicting directories. Keep the original five pattern positions stable for booked trips. New lines use 20-minute demo headways. Verified 60 pytest tests including all 15 QR lifecycles, 4 Node tests and Edge browser smoke, plus 51 on 375 and 1360px screens.
+
+## Nearby stops
+Replaced historical Bustime 51 with supplied one-way 51 and loop 51А (16 routes total). Keep repeated labels and check coordinates by route/index, not name. Legacy trips stay linked to old tickets. Nearby search groups by platform locally. 2GIS verification pending.

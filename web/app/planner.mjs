@@ -88,11 +88,41 @@ export function tripProgress(b, now) {
 }
 
 export function filterRoutes(routes, query) {
-  const q = query.trim().replace(/^№\s*/, "").toLowerCase();
+  const q = query
+    .trim()
+    .replace(/^№\s*/, "")
+    .toLowerCase()
+    .replace(/^51a$/, "51а");
   if (!q) return routes;
   return routes.filter((r) =>
     /^\d/.test(q)
       ? r.number.toLowerCase() === q
       : r.stops.some((s) => s.toLowerCase().includes(q)),
   );
+}
+
+export function nearestPlatforms([lon, lat], routes, points) {
+  const platforms = new Map();
+  for (const { number, stops, archived } of routes) {
+    if (archived) continue;
+    stops.slice(0, -1).forEach((name, i) => {
+      if (stops[i + 1] === name) return;
+      const p = points[number + "/" + i];
+      if (!p || p.name !== name) return;
+      const [x, y] = p.pos;
+      const meters = Math.hypot((x - lon) * 71100, (y - lat) * 111200);
+      if (meters > 2000) return;
+      const key = name + "@" + p.pos.join(",");
+      if (!platforms.has(key))
+        platforms.set(key, { key, name, pos: p.pos, meters, buses: [] });
+      const { buses } = platforms.get(key);
+      const next = stops[i + 1];
+      if (!buses.some((b) => b.number === number && b.next === next))
+        buses.push({ number, next });
+    });
+  }
+  return [...platforms.values()]
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, 5)
+    .map((s) => ({ ...s, meters: Math.round(s.meters) }));
 }

@@ -83,11 +83,11 @@ def test_city_pass(client, search_db):
 def test_all_city_lines_issue_valid_passes(client):
     passenger, operator = login(client, "passenger"), login(client, "operator")
     routes = client.get("/api/city/routes").json()
-    assert len(routes) == 15 and {r["number"] for r in routes} == set(SERVICE)
+    assert len(routes) == 16 and {r["number"] for r in routes} == set(SERVICE)
     for route in routes:
         number = route["number"]
-        end = 32 if number == "51" else 1
-        rides = [dict(number=number, start_index=0, end_index=end)]
+        end = {"51":54,"51А":41}.get(number,1)
+        rides = [dict(number=number, start_index=1 if number=='51' else 0, end_index=end)]
         options = client.post("/api/city/timetable", json={"rides": rides}).json()["options"]
         assert len(options) == 3
         body = dict(rides=rides, departures=[options[0]["legs"][0]["run"]],
@@ -104,10 +104,13 @@ def test_all_city_lines_issue_valid_passes(client):
         assert not client.post(verify, headers=operator, json=qr).json()["valid"]
 
 
-def test_bus_51_both_directions(client):
-    for a, b in [("8-й микрорайон", "Анвар (с. Каргалинское)"),
-                 ("Анвар (с. Каргалинское)", "8-й микрорайон")]:
-        result = client.post("/api/city/journey", json=dict(start=a, end=b, max_transfers=0))
-        leg, = result.json()["journey"]["legs"]
-        assert leg["number"] == "51"
-        assert leg["stops"][0] == a and leg["stops"][-1] == b
+def test_user_supplied_directions(client):
+    for n,a,b in [("51","Областная больница","Кызылжарская средняя школа"),
+                  ("51А","4-микрорайон","Кирпичный завод"),
+                  ("51А","Кирпичный завод","4-микрорайон")]:
+        result=client.post("/api/city/journey",json=dict(start=a,end=b,max_transfers=0))
+        leg,=result.json()["journey"]["legs"]
+        assert leg["number"]==n and leg["stops"][0]==a and leg["stops"][-1]==b
+    reverse=client.post("/api/city/journey",json=dict(start="Кызылжарская средняя школа",
+        end="Областная больница",max_transfers=0))
+    assert reverse.json()["journey"] is None

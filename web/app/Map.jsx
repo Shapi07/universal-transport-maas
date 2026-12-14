@@ -33,7 +33,17 @@ function tag(text, kind, color) {
   e.style.setProperty("--pin", color);
   return L.divIcon({ className: "marker-wrap", html: e, iconSize: [0, 0] });
 }
-export default function Map({ geo, trip, mode, t, from, to, onPickup }) {
+export default function Map({
+  geo,
+  trip,
+  mode,
+  t,
+  from,
+  to,
+  onPickup,
+  nearby,
+  position,
+}) {
   const node = useRef(),
     ref = useRef(),
     fit = useRef(() => {});
@@ -48,13 +58,13 @@ export default function Map({ geo, trip, mode, t, from, to, onPickup }) {
       maxZoom: 17,
       maxBounds: [
         [50.12, 56.94],
-        [50.46, 57.44],
+        [50.46, 57.51],
       ],
     }).setView([50.282, 57.18], 13);
     ref.current = m;
     L.imageOverlay("/aktobe.svg", [
       [50.18, 57.02],
-      [50.38, 57.34],
+      [50.38, 57.42],
     ]).addTo(m);
     const observer = new ResizeObserver(() => {
       m.invalidateSize();
@@ -100,7 +110,19 @@ export default function Map({ geo, trip, mode, t, from, to, onPickup }) {
       badges = [],
       dots = [];
     const label = (name) => (place[name] ? t(...place[name]) : name);
-    if (trip && geo) {
+    if (nearby && position) {
+      const here = flip(position),
+        target = flip(nearby.pos);
+      coords.push(here, target);
+      L.circleMarker(here, {
+        radius: 9,
+        color: "#fff",
+        fillColor: "#1467ff",
+        fillOpacity: 1,
+        weight: 3,
+      }).addTo(g);
+      pin(target, nearby.name, "terminal start", colors[0], 900);
+    } else if (trip && geo) {
       trip.legs.forEach((leg, i) => {
         const c = mode
           ? { TAXI: "#df8212", TRAIN: "#1272d4", BUS: colors[0] }[
@@ -200,7 +222,17 @@ export default function Map({ geo, trip, mode, t, from, to, onPickup }) {
     return () => {
       m.removeLayer(g);
     };
-  }, [geo, trip, mode, detail, from, to, t("ru", "kk", "en")]);
+  }, [
+    geo,
+    trip,
+    mode,
+    detail,
+    from,
+    to,
+    position,
+    nearby?.key,
+    t("ru", "kk", "en"),
+  ]);
   const [placing, setPlacing] = useState(false);
   useEffect(() => {
     if (!onPickup) {

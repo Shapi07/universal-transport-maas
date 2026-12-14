@@ -85,7 +85,11 @@ function Arrivals({ n, t }) {
             {!data.service.synthetic && data.service.low + "–"}
             {data.service.high} {t("мин", "мин", "min")} ·{" "}
             <a href={data.service.source}>
-              {data.service.synthetic ? "Bustime" : "24kz"}
+              {["51", "51А"].includes(n)
+                ? t("Открыть 2ГИС", "2GIS ашу", "Open 2GIS")
+                : data.service.synthetic
+                  ? "Bustime"
+                  : "24kz"}
             </a>
           </p>
           <p className="note">
@@ -104,14 +108,19 @@ function Arrivals({ n, t }) {
               )}
             </p>
           )}
-          {n === "51" && (
-            <p className="route-reference">
-              {t(
-                "№ 51 · Демо по схеме Bustime. В других справочниках маршрут отличается.",
-                "№ 51 · Bustime үлгісі. Басқа анықтамалықтардағы бағыт өзгеше.",
-                "Route 51 · Bustime demo pattern. Other directories disagree.",
-              )}
-            </p>
+          {["51", "51А"].includes(n) && (
+            <div className="route-reference">
+              <b>
+                № {n} ·{" "}
+                {n === "51"
+                  ? t("В одну сторону", "Бір бағыт", "One way")
+                  : t("Кольцевой", "Айналма", "Loop")}
+              </b>
+              <p>
+                {data.stops[0].name} → {n === "51А" ? "Керуен сити → " : ""}
+                {data.stops.at(-1).name}
+              </p>
+            </div>
           )}
           {data.stops.map((s, i) => (
             <div className="arrival" key={i}>

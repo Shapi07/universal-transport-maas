@@ -3,29 +3,40 @@ import json
 from math import ceil
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 
-from app.models import Fare, Route, RouteStop, Stop
+from app.models import Fare, Route, RouteStop, Stop, Trip
 
 FARE_SOURCE = "https://bizmedia.kz/2026-10-05-do-150-tenge-mozhet-podorozhat-proezd-v-obshhestvennom-transporte-astany/"
 
 
 def seed_city(db):
-    patterns = json.loads(Path(__file__).parents[1].joinpath("aktobe.json").read_text(encoding="utf8"))
+    patterns = PATTERNS
     stops = {s.name: s for s in db.scalars(select(Stop))}
     for number, pattern in patterns.items():
-        if db.get(Route, number):
+        current = db.get(Route, number)
+        upgrade = number == "51" and current and current.source == "https://busti.me/aktobe/bus-51/"
+        if current and not upgrade:
             continue
         names = pattern["stops"]
-        if len(names) < 3 or names[0] != names[-1]:
-            raise ValueError(f"Incomplete loop {number}")
-        db.add(Route(number=number, source=pattern["source"], checked=pattern.get("checked", "2026-12-13")))
+        if len(names) < 3 or (not pattern.get("one_way") and names[0] != names[-1]):
+            raise ValueError(f"Incomplete pattern {number}")
+        if upgrade:
+            # Preserve existing booked rides and stop times, isolating their old run IDs.
+            db.execute(update(Trip).where(Trip.number == number, Trip.source.like("estimate:51:%"))
+                       .values(source="legacy:" + Trip.source))
+            db.execute(delete(RouteStop).where(RouteStop.number == number))
+            current.source = pattern["source"]
+            current.checked = pattern["checked"]
+        else:
+            db.add(Route(number=number, source=pattern["source"], checked=pattern.get("checked", "2026-12-13")))
         for name in names:
             if name not in stops:
                 stops[name] = Stop(name=name)
                 db.add(stops[name])
         db.flush()
-        db.add(Fare(number=number, estimate_kzt=80, source=FARE_SOURCE))
+        if not current:
+            db.add(Fare(number=number, estimate_kzt=80, source=FARE_SOURCE))
         db.add_all(RouteStop(number=number, position=i, stop_id=stops[name].id)
                    for i, name in enumerate(names))
 
@@ -37,10 +48,12 @@ def network(db):
     rows = select(RouteStop.number, Stop.name).join(Stop).order_by(RouteStop.number, RouteStop.position)
     for number, name in db.execute(rows):
         routes[number]["stops"].append(name)
-    return sorted(routes.values(), key=lambda route: int(route["number"]))
+    return sorted(routes.values(),
+                  key=lambda r: (int(r["number"].rstrip("аАaA")), r["number"]))
 
 
 DATA = Path(__file__).parents[1]
+PATTERNS = json.loads((DATA / "aktobe.json").read_bytes())
 PATHS = json.loads((DATA / "city_paths.json").read_bytes())
 PLATFORMS = json.loads((DATA / "city_points.json").read_bytes())
 

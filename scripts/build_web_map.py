@@ -54,7 +54,7 @@ for file in sorted(Path(sys.argv[1]).glob("osm-*.json")):
                     labels.append((length,x+dx/2,y+dy/2,math.degrees(math.atan2(dy,dx)),name))
 if not layers["major"]:
     raise SystemExit("No street data")
-out=[f'<svg xmlns="http://www.w3.org/2000/svg" width="6400" height="{height*2}" viewBox="0 0 3200 {height}" preserveAspectRatio="none"><rect width="100%" height="100%" fill="#f0f2f5"/>']
+out=[f'<svg xmlns="http://www.w3.org/2000/svg" width="8000" height="{height*2}" viewBox="0 0 4000 {height}" preserveAspectRatio="none"><rect width="100%" height="100%" fill="#f0f2f5"/>']
 for kind,fill,stroke,w in [('green','#cbe9cf','none',0),('water','#abe0f7','none',0),('river','none','#abe0f7',7),('house','#e3e7ed','none',0),('rail','none','#cbd0d8',1.4),('small','none','white',2.7),('mid','none','#dce0e7',7),('major','none','#dadee7',11),('mid','none','white',5),('major','none','white',9)]:
     out.append(f'<path stroke-linejoin="round" fill="{fill}" stroke="{stroke}" stroke-width="{w}" d="{"".join(layers[kind])}"/>')
 used=[]

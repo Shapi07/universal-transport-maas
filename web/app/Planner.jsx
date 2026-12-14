@@ -20,6 +20,7 @@ import {
 import Vehicle from "./Vehicle";
 import {
   api,
+  nearestPlatforms,
   requestFor,
   place,
   utc,
@@ -30,7 +31,7 @@ import {
 const MapView = dynamic(() => import("./Map"), { ssr: false });
 const icons = [BusFront, CarFront, TrainFront];
 const stops = [{ name: "ЖК Сункар" }, { name: "Аэропорт" }];
-function Point({ point, update, names, t, start }) {
+function Point({ point, update, names, t, start, onLocation }) {
   const [query, Q] = useState(null),
     [addresses, A] = useState([]),
     [error, E] = useState("");
@@ -71,11 +72,13 @@ function Point({ point, update, names, t, start }) {
       );
     if (!navigator.geolocation) return fail();
     navigator.geolocation.getCurrentPosition(
-      ({ coords: c }) =>
+      ({ coords: c }) => {
+        onLocation?.([c.longitude, c.latitude]);
         select({
           name: t("Моё местоположение", "Менің орным", "My location"),
           pos: [c.longitude, c.latitude],
-        }),
+        });
+      },
       fail,
       { timeout: 10000 },
     );
@@ -141,11 +144,46 @@ function Point({ point, update, names, t, start }) {
   );
 }
 export default function Planner({ t, user, open, run, busy, dialog }) {
+  const [directory, setDirectory] = useState([]);
+  const [near, setNear] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [gpsError, setGpsError] = useState(false);
+  const attempt = useRef(0);
+  function showLocation(pos) {
+    attempt.current++;
+    setLocating(false);
+    setGpsError(false);
+    setNear(pos);
+  }
+  function locateStops() {
+    const request = ++attempt.current;
+    setLocating(true);
+    setGpsError(false);
+    setNear(null);
+    function fail() {
+      if (request !== attempt.current) return;
+      setGpsError(true);
+      setLocating(false);
+    }
+    if (!navigator.geolocation) return fail();
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (request === attempt.current)
+          showLocation([coords.longitude, coords.latitude]);
+      },
+      fail,
+      { timeout: 10000, enableHighAccuracy: true, maximumAge: 0 },
+    );
+  }
   const [mode, M] = useState(0),
     [geo, G] = useState(),
     [names, N] = useState([]),
     [segments, S] = useState([]),
     [pick, P] = useState(0);
+  const nearby =
+    near && geo && directory.length
+      ? nearestPlatforms(near, directory, geo.points)
+      : [];
   const [from, F] = useState(stops[0]),
     [to, T] = useState(stops[1]),
     [priority, Y] = useState("cheapest"),
@@ -192,7 +230,10 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       .then(G)
       .catch((e) => E(e.message));
     api("city/routes")
-      .then((r) => N([...new Set(r.flatMap((x) => x.stops))].sort()))
+      .then((r) => {
+        setDirectory(r);
+        N([...new Set(r.flatMap((x) => x.stops))].sort());
+      })
       .catch((e) => E(e.message));
   }, [revision]);
   useEffect(() => {
@@ -489,6 +530,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               aria-pressed={mode === i}
               onClick={() => {
                 setRegional(false);
+                showLocation(null);
                 M(i);
                 P(0);
                 K(false);
@@ -499,10 +541,106 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             </button>
           ))}
         </div>
+        {!mode && (
+          <div className="nearby">
+            <button
+              className="find-stops"
+              disabled={locating}
+              onClick={locateStops}
+            >
+              <LocateFixed size={19} />
+              {locating
+                ? t("Ищем…", "Іздеу…", "Locating…")
+                : t("Остановки рядом", "Жақын аялдамалар", "Stops near me")}
+            </button>
+            {gpsError && (
+              <p role="alert">
+                {t(
+                  "Разрешите доступ к геолокации или выберите остановку вручную.",
+                  "Орналасуға рұқсат беріңіз немесе аялдаманы таңдаңыз.",
+                  "Allow location access or choose a stop manually.",
+                )}
+              </p>
+            )}
+            {near && (
+              <div className="near-results">
+                <div className="row justify-between">
+                  <b role="status">
+                    {nearby.length
+                      ? t(
+                          "Ближайшая остановка",
+                          "Ең жақын аялдама",
+                          "Nearest stop",
+                        )
+                      : t(
+                          "В радиусе 2 км остановок не найдено",
+                          "2 км ішінде аялдама жоқ",
+                          "No stops within 2 km",
+                        )}
+                  </b>
+                  <button onClick={() => showLocation(null)}>
+                    {t("Скрыть", "Жасыру", "Hide")}
+                  </button>
+                </div>
+                {nearby.map((s, i) => {
+                  const card = (
+                    <>
+                      <div className="row justify-between">
+                        <b>{s.name}</b>
+                        <b>
+                          ≈ {s.meters} {t("м", "м", "m")}
+                        </b>
+                      </div>
+                      {s.buses.map((b) => (
+                        <div className="near-line" key={b.number + b.next}>
+                          <b>№ {b.number}</b>
+                          <span>→ {b.next}</span>
+                        </div>
+                      ))}
+                      <button
+                        className="find-stops"
+                        onClick={() => {
+                          F({ name: s.name });
+                          showLocation(null);
+                        }}
+                      >
+                        {t("Отсюда", "Осы жерден", "Start here")}
+                      </button>
+                    </>
+                  );
+                  return i === 0 ? (
+                    <div key={s.key}>{card}</div>
+                  ) : (
+                    <details key={s.key}>
+                      <summary>
+                        {s.name} · {s.meters} {t("м", "м", "m")}
+                      </summary>
+                      {card}
+                    </details>
+                  );
+                })}
+                <small>
+                  {t(
+                    "Расстояние по прямой. Стрелка показывает следующую остановку. Только маршруты из базы приложения.",
+                    "Қашықтық түзу сызықпен. Көрсеткі келесі аялдаманы көрсетеді. Тек қолданбадағы бағыттар.",
+                    "Straight-line distance. Arrows show the next stop. Only routes in the app are listed.",
+                  )}
+                </small>
+              </div>
+            )}
+          </div>
+        )}
         {(mode === 0 || taxi) && (
           <>
             <div className="points">
-              <Point point={from} update={F} names={names} t={t} start />
+              <Point
+                point={from}
+                update={F}
+                names={names}
+                t={t}
+                start
+                onLocation={mode === 0 ? showLocation : undefined}
+              />
               <Point point={to} update={T} names={names} t={t} />
               <button
                 className="swap"
@@ -865,17 +1003,11 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                         "Демо · бағыт сызбасы",
                         "Demo · schematic path",
                       )
-                    : trip.legs.some((l) => l.number === "51")
-                      ? t(
-                          "№ 51 · Демо по схеме Bustime. Путь и время уточняйте у перевозчика.",
-                          "№ 51 · Bustime үлгісі. Бағыт пен уақытты тасымалдаушыдан тексеріңіз.",
-                          "Route 51 · Bustime demo. Confirm the route and times with the operator.",
-                        )
-                      : t(
-                          "Время и тариф расчётные",
-                          "Уақыт пен тариф болжамды",
-                          "Estimated time and fare",
-                        )}
+                    : t(
+                        "Время и тариф расчётные",
+                        "Уақыт пен тариф болжамды",
+                        "Estimated time and fare",
+                      )}
               </p>
             </>
           ) : (
@@ -907,6 +1039,8 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       ) : (
         <MapView
           {...{ geo, trip, mode, t, from, to }}
+          nearby={nearby[0]}
+          position={near}
           onPickup={
             taxi
               ? (pos) =>

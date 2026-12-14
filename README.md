@@ -16,7 +16,7 @@ Plan a bus ride across Aktobe, add a taxi to the station and catch a train to At
 
 <div align="center">
 
-**15 city bus routes**　 ·　 **2 intercity destinations**　 ·　 **Қазақша / Русский / English**
+**16 searchable bus routes**　 ·　 **2 intercity destinations**　 ·　 **Қазақша / Русский / English**
 
 <sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</sub>
 
@@ -28,6 +28,8 @@ LezdeZheT is a Mobility as a Service (MaaS) prototype for **Aktobe, Kazakhstan**
 > **Local demonstration only.** Schedules are estimates, fares and seat inventories are simulated, and QR passes work only inside the demo. The app does not charge passengers, dispatch drivers or sell railway tickets.
 
 ## Try a journey
+
+Choose **Bus → Stops near me** to see the closest boarding point, routes and next stops without entering a destination. The browser checks up to five mapped platforms within 2 km by straight-line distance. Only services in the local dataset are shown.
 
 Choose **Train → Intercity → Include station transfer**. Start at **ЖК Сункар**, select **Atyrau** and compare the routes. Here is one example from the demo with an open sleeper and Economy taxi.
 
@@ -157,7 +159,7 @@ The [browser smoke test](web/tests/browser.py) exercises registration, all three
 
 ## Data and limits
 
-- **Buses** · [Routes 7, 8, 14, 15, 16, 20, 22, 24, 27, 28, 40, 45, 46, 48 and 51](app/aktobe.json) use local stop patterns and estimated headways. The map leaves gaps where road geometry is missing. [Route 51](https://busti.me/aktobe/bus-51/) uses a Bustime snapshot. Other directories disagree, so verify the route with the operator before travelling.
+- **Buses** · [Routes 7, 8, 14, 15, 16, 20, 22, 24, 27, 28, 40, 45, 46 and 48](app/aktobe.json) use local stop patterns and estimated headways. The map leaves gaps where road geometry is missing. Line 51 runs one way in this dataset. Line 51А is a loop. Both use community-provided stop sequences pending independent verification.
 - **Taxi and rail** · Prices and availability are synthetic. Taxi distance uses a detour factor. Rail times are reference snapshots.
 - **Location** · Browser geolocation is opt-in. The countdown uses schedule data. Vehicles do not transmit GPS positions.
 - **Accessibility** · Three interface languages, high contrast and semantic status updates are available. Manual screen-reader verification remains open.

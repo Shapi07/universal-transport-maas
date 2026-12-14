@@ -4,14 +4,14 @@ from functools import lru_cache
 from math import ceil
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
 
 from app.config import settings
 from app.models import (CityRide, Fare, OperatorSegmentGrant, RouteSegment, RouteStop,
                         SegmentCapacity, StopTime, Trip, User)
 from app.services.booking import create_passenger_booking
-from app.services.city import network, transfer_walks
+from app.services.city import PATTERNS, network, transfer_walks
 from app.services.mobility import edge_seconds
 from app.timeutils import AKTOBE_TZ, local_time, utc_from_local
 
@@ -24,11 +24,16 @@ SERVICE = {
     "46": ("21:30", 15, 30, 20, 332),
     # Simulated headways only. Bustime supplies stop order, not departure times.
     **{n: ("21:30", 20, 20, 20, None)
-       for n in ("7", "14", "16", "20", "27", "28", "40", "45", "48", "51")},
+       for n in ("7", "14", "16", "20", "27", "28", "40", "45", "48", "51", "51А")},
 }
 
 
+def route_number(value):
+    return "51А" if value.strip().upper() in ("51А", "51A") else value.strip()
+
+
 class Ride(BaseModel):
+    _canonical = field_validator("number")(route_number)
     number: str
     start_index: int = Field(ge=0)
     end_index: int = Field(gt=0)
@@ -69,7 +74,7 @@ def departures(number, day):
 def rules():
     return {n: dict(first="06:30", last=end, low=low, high=high, interval=step,
                     synthetic=page is None,
-                    source=f"https://www.24kz.ru/aktobe/route/{page}/" if page else f"https://busti.me/aktobe/bus-{n}/")
+                    source=f"https://www.24kz.ru/aktobe/route/{page}/" if page else PATTERNS[n]["source"])
             for n, (end, low, high, step, page) in SERVICE.items()}
 
 
@@ -191,7 +196,7 @@ def arrivals(route, now):
     day = now.replace(tzinfo=timezone.utc).astimezone(AKTOBE_TZ).date()
     runs = [run for delta in (-1, 0, 1) for run in departures(number, day+timedelta(days=delta))]
     rows = []
-    for stop, minutes in zip(route["stops"], offsets(number, len(route["stops"]))):
+    for stop, minutes in zip(PATTERNS[number].get("labels", route["stops"]), offsets(number, len(route["stops"]))):
         offset = timedelta(minutes=minutes)
         upcoming = [run+offset for run in runs if run+offset > now][:3]
         rows.append(dict(name=stop, times=[local_time(t) for t in upcoming]))

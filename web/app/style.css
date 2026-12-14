@@ -1235,3 +1235,55 @@ summary,
   min-height: 44px;
   text-decoration: underline;
 }
+
+.find-stops {
+  width: 100%;
+  background: #f0edff;
+  color: #5131c9;
+  font-weight: 700;
+  gap: 9px;
+  border-radius: 14px;
+  font-size: 14px;
+  padding: 8px;
+}
+.near-results {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 8px;
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+}
+.near-results .row button {
+  color: #5131c9;
+}
+.near-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+.near-line b {
+  min-width: 60px;
+  text-align: center;
+  color: #125c53;
+  background: #e0f8f2;
+  padding: 5px;
+  border-radius: 9px;
+}
+.near-results summary {
+  min-height: 44px;
+  padding: 11px 0;
+  cursor: pointer;
+}
+.near-results details {
+  border-top: 1px solid var(--border);
+}
+.near-results small {
+  color: #465472;
+}
+.near-results .find-stops {
+  margin-top: 8px;
+}
