@@ -1,0 +1,23 @@
+FROM node:24-bookworm-slim AS ui
+WORKDIR /ui
+COPY web/package*.json ./
+RUN npm ci
+COPY web/ ./
+ENV BUILD_STANDALONE=1 NEXT_TELEMETRY_DISABLED=1 LEZDEZHET_API_URL=http://127.0.0.1:8000
+RUN npm run build
+
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 && apt-get clean
+COPY --from=ui /usr/local/bin/node /usr/local/bin/node
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && node --version
+COPY app/ app/
+COPY --from=ui /ui/.next/standalone ./ui/
+COPY --from=ui /ui/.next/static ./ui/.next/static/
+COPY --from=ui /ui/public ./ui/public/
+RUN mkdir -p data ui/.next/cache && chown -R nobody:nogroup data ui/.next/cache
+USER nobody
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MAP_PROVIDER=local PORT=10000 HOSTNAME=0.0.0.0
+EXPOSE 10000
+CMD ["bash", "-c", "set -e; python -m uvicorn app.api:app --host 127.0.0.1 --port 8000 & api=$!; HOSTNAME=0.0.0.0 node ui/server.js & ui=$!; trap 'kill $api $ui 2>/dev/null || true' EXIT; trap 'exit 0' TERM INT; wait -n"]
