@@ -223,6 +223,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   const [combined, K] = useState(false),
     [bag, B] = useState(false),
     [slow, A] = useState(false);
+  const [margin, setMargin] = useState(30);
   const [access, setAccess] = useState(false);
   const [stationStart, setStationStart] = useState(stops[0].name);
   const [kind, setKind] = useState("");
@@ -308,6 +309,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             number: row.number,
             coach,
             start: stationStart,
+            boarding_minutes: margin,
             tariff,
           };
           const links = await get("connections", request);
@@ -495,6 +497,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     coach,
     access,
     stationStart,
+    margin,
     kind,
   ]);
   const trip = result?.mode === mode ? result.trip : null,
@@ -869,18 +872,48 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             )}
             {rail && result?.row && (
               <>
-                <select
-                  aria-label={t("Рейс", "Рейс", "Departure")}
-                  value={train}
-                  onChange={(e) => selectTrain(Number(e.target.value))}
-                >
-                  {result.rows.map((r, i) => (
-                    <option key={i} value={i}>
-                      {shortDay(r.day)} · {translate(r.destination)} · №{" "}
-                      {r.number}
-                    </option>
-                  ))}
-                </select>
+                <div className="rail-filter">
+                  <label>
+                    {t("Дата", "Күні", "Date")}
+                    <select
+                      value={result.row.day}
+                      onChange={(e) =>
+                        selectTrain(
+                          result.rows.findIndex(
+                            (r) =>
+                              r.day === e.target.value &&
+                              r.number === result.row.number,
+                          ),
+                        )
+                      }
+                    >
+                      {[...new Set(result.rows.map((r) => r.day))].map(
+                        (day) => (
+                          <option key={day} value={day}>
+                            {shortDay(day)}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Куда", "Қайда", "To")}
+                    <select
+                      aria-label={t("Рейс", "Рейс", "Departure")}
+                      value={train}
+                      onChange={(e) => selectTrain(Number(e.target.value))}
+                    >
+                      {result.rows.map(
+                        (r, i) =>
+                          r.day === result.row.day && (
+                            <option key={r.number} value={i}>
+                              {translate(r.destination)} · № {r.number}
+                            </option>
+                          ),
+                      )}
+                    </select>
+                  </label>
+                </div>
                 <div className="departures rail-classes">
                   {Object.entries(result.row.classes).map(([key, c]) => (
                     <button
@@ -931,6 +964,23 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                           ))}
                       </select>
                     </label>
+                    <label>
+                      {t(
+                        "Запас на посадку",
+                        "Отыруға уақыт",
+                        "Boarding buffer",
+                      )}
+                      <select
+                        value={margin}
+                        onChange={(e) => setMargin(Number(e.target.value))}
+                      >
+                        {[30, 45, 60].map((m) => (
+                          <option key={m} value={m}>
+                            {m} {minute}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     <div className="rail-tabs">
                       {Object.entries(fares).map(([key, value]) => (
                         <button
@@ -942,6 +992,15 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                         </button>
                       ))}
                     </div>
+                    {result.links?.length === 0 && (
+                      <p role="status">
+                        {t(
+                          "Нет подходящей пересадки. Выберите другой рейс или остановку.",
+                          "Ауысу табылмады. Басқа рейсті немесе аялдаманы таңдаңыз.",
+                          "No connection. Choose another departure or stop.",
+                        )}
+                      </p>
+                    )}
                     <div className="departures connections">
                       {result.links?.map((l) => (
                         <button
@@ -964,6 +1023,15 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                               {l.legs[0].departure.slice(-5)} ·{" "}
                               {t("на вокзале", "вокзалда", "at station")}{" "}
                               {l.legs.at(-2).arrival.slice(-5)}
+                            </small>
+                            <small>
+                              {t("До поезда", "Пойызға дейін", "Before train")}{" "}
+                              · {format(l.station_minutes)}
+                              {l.kind === "mixed" &&
+                                " · " +
+                                  t("Такси из", "Такси", "Taxi from") +
+                                  " " +
+                                  l.legs[0].end}
                             </small>
                           </span>
                           <b>{l.total} ₸</b>

@@ -1451,3 +1451,53 @@ main.driver-main {
   min-width: 0;
   order: 0;
 }
+
+.rail-days,
+.rail-filter {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.rail-days button {
+  min-width: 0;
+  background: #edf2ff;
+  color: #214584;
+  font-size: 14px;
+  border-radius: 12px;
+  font-weight: 750;
+}
+.rail-days button[aria-pressed="true"] {
+  background: #204ca7;
+  color: white;
+}
+.rail-filter {
+  grid-template-columns: 1fr 2fr;
+  margin: 0;
+}
+.rail-filter label,
+.rail-filter select {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 620px) {
+  .rail-days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rail-board {
+    min-width: 0;
+  }
+}
+
+.demo label:has(> select) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  font-size: 13px;
+}
+.demo label > select {
+  min-width: 0;
+  font-size: 14px;
+  background: white;
+  border: 1px solid var(--border);
+}

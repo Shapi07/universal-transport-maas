@@ -28,40 +28,68 @@ export default function RailBoard({
           · UTC+5
         </p>
       </header>
+      <div
+        className="rail-days"
+        aria-label={t("Даты отправления", "Жөнелту күндері", "Departure dates")}
+      >
+        {rows.map(
+          (r, i) =>
+            r.number === rows[selected].number && (
+              <button
+                key={r.day}
+                aria-pressed={r.day === rows[selected].day}
+                onClick={() => select(i)}
+              >
+                {shortDay(r.day)}
+              </button>
+            ),
+        )}
+      </div>
       <div className="rail-list">
-        {rows.map((row, i) => {
-          const fare = row.classes[coach];
-          return (
-            <button
-              key={row.day + row.number}
-              aria-pressed={i === selected}
-              onClick={() => select(i)}
-            >
-              <span>
-                <strong>{translate(row.destination)}</strong>
-                <small>
-                  № {row.number} · {label}
-                </small>
-              </span>
-              <span>
-                <b>{fare.departure.slice(-5)}</b>
-                <small>{shortDay(fare.departure)}</small>
-              </span>
-              <ArrowRight size={16} />
-              <span>
-                <b>{fare.arrival.slice(-5)}</b>
-                <small>{shortDay(fare.arrival)}</small>
-              </span>
-              <span>
-                <b>{fare.price} ₸</b>
-                <small>
-                  {fare.left} {t("мест", "орын", "seats")}
-                </small>
-              </span>
-              {i === selected ? <CheckCircle2 size={18} /> : <i />}
-            </button>
-          );
-        })}
+        {rows
+          .map((row, i) => ({ row, i }))
+          .filter(({ row }) => row.day === rows[selected].day)
+          .sort((a, b) =>
+            a.row.classes[coach].departure.localeCompare(
+              b.row.classes[coach].departure,
+            ),
+          )
+          .map(({ row, i }) => {
+            const fare = row.classes[coach];
+            return (
+              <button
+                key={row.day + row.number}
+                aria-pressed={i === selected}
+                onClick={() => select(i)}
+              >
+                <span>
+                  <strong>{translate(row.destination)}</strong>
+                  <small>
+                    № {row.number} · {label}
+                  </small>
+                </span>
+                <span>
+                  <b>{fare.departure.slice(-5)}</b>
+                  <small>{shortDay(fare.departure)}</small>
+                  {fare.departure !== row.departure && (
+                    <small>{t("Задержка", "Кешігу", "Delayed")}</small>
+                  )}
+                </span>
+                <ArrowRight size={16} />
+                <span>
+                  <b>{fare.arrival.slice(-5)}</b>
+                  <small>{shortDay(fare.arrival)}</small>
+                </span>
+                <span>
+                  <b>{fare.price} ₸</b>
+                  <small>
+                    {fare.left} {t("мест", "орын", "seats")}
+                  </small>
+                </span>
+                {i === selected ? <CheckCircle2 size={18} /> : <i />}
+              </button>
+            );
+          })}
       </div>
       <p className="note">
         {t(

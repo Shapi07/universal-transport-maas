@@ -15,7 +15,6 @@ from app.services.walking_transfers import INTERCITY_BOARDING_MINUTES
 from app.timeutils import local_time, utc_from_local
 
 STATION = "Железнодорожный вокзал"
-BOARD = timedelta(minutes=INTERCITY_BOARDING_MINUTES)
 CHANGE = timedelta(minutes=10)
 
 
@@ -24,6 +23,7 @@ class Query(BaseModel):
     day: date
     number: str
     coach: Literal["open", "coupe"]
+    boarding_minutes: Literal[30, 45, 60] = INTERCITY_BOARDING_MINUTES
     tariff: Literal["economy", "comfort"] = "economy"
 
 
@@ -85,7 +85,7 @@ def plans(db, query):
         dt = datetime.fromisoformat(stamp)
         return utc_from_local(dt.date(), dt.time())
     departure = utc(fare["departure"])
-    deadline = departure - BOARD
+    deadline = departure - timedelta(minutes=query.boarding_minutes)
     train = leg("TRAIN", STATION, row["destination"], departure, utc(fare["arrival"]), fare["price"], query.number)
     best = {}
 
@@ -96,8 +96,10 @@ def plans(db, query):
         saves = kind == "mixed" and direct is not None and total < best["taxi"][1]["total"]
         score = (saves, legs[0]["departure"], -total)
         if kind not in best or score > best[kind][0]:
-            key = sha256(repr((legs, query.coach, query.tariff, bus)).encode()).hexdigest()
-            best[kind] = score, dict(kind=kind, legs=legs, total=total, choice=key), bus, cab
+            key = sha256(repr((legs, query.coach, query.tariff, query.boarding_minutes, bus)).encode()).hexdigest()
+            spare = int((departure - utc(legs[-2]["arrival"])).total_seconds() / 60)
+            best[kind] = score, dict(kind=kind, legs=legs, total=total, choice=key,
+                                     station_minutes=spare), bus, cab
 
     def transfer(name, pos=None):
         route = taxi.Route(start=taxi.Point(name=name, pos=pos), end=taxi.Point(name=STATION))
@@ -141,7 +143,12 @@ def plans(db, query):
                 bus = leg("BUS", origin, stop, run + timedelta(minutes=offsets[a]),
                           run + timedelta(minutes=offsets[b]), ride["fare"], n)
                 if cab:
-                    offer("mixed", [bus, cab[0]], (ride, run), cab[1])
+                    # Meet the passenger after the bus, even when the last bus is early.
+                    request, estimate, _ = cab[1]
+                    pickup = run + timedelta(minutes=offsets[b]) + CHANGE
+                    station = pickup + timedelta(minutes=estimate["minutes"])
+                    taxi_leg = leg("TAXI", stop, STATION, pickup, station, cab[0]["price"])
+                    offer("mixed", [bus, taxi_leg], (ride, run), (request, estimate, pickup))
                 else:
                     offer("bus", [bus], (ride, run))
                     break

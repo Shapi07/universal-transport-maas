@@ -179,3 +179,6 @@ Keep route/index keys stable. Cross-gap spans use number/start>end. Test continu
 
 ## Sprint 2.9.4
 Driver dispatch applies to new standalone taxi bookings only. Share MANAGED_ROLES from config across account management screens. The two-tab Edge test needs browser.new_context() for separate passenger and driver sessions. Check map labels at 375 px and gross earnings by Aktobe day.
+
+## Sprint 2.9.5
+Rail demo has four reference departures per day for seven simulated days. Preserve number/day when changing the margin. The station wait is computed from the actual arrival, including early last buses. Keep the demo calendar separate from provider operating dates.

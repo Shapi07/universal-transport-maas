@@ -294,13 +294,13 @@ POST /api/taxi/bookings requires a passenger token, tariff, expected_total and u
 
 ## Sprint 2.7.2 — intercity rail demo
 
-In the Next.js planner open Train → Intercity. GET /api/rail shows three simulated service days starting tomorrow in Aktobe time. Reference times come from [692Х to Atyrau](https://poezdato.net/raspisanie-poezda/692--aktobe--atyrau/) and [206Ц to Astana](https://poezdato.net/raspisanie-poezda/206--aktobe--nur-sultan/). These are illustrative snapshots. Actual running days and times vary. There is no live railway provider integration.
+In the Next.js planner open Train → Intercity. GET /api/rail shows seven simulated service days starting tomorrow in Aktobe time. Reference times come from [692Х to Atyrau](https://poezdato.net/raspisanie-poezda/692--aktobe--atyrau/) and [206Ц to Astana](https://poezdato.net/raspisanie-poezda/206--aktobe--nur-sultan/). These are illustrative snapshots. Actual running days and times vary. There is no live railway provider integration.
 
 POST /api/rail/bookings accepts number, day, coach (open or coupe), expected_total and checkout_id. Each coach class has separate synthetic capacity. The QR pass and cancellation follow the existing demo booking rules. The suburban and combined options retain their original demo segments.
 
 ## Sprint 2.7.3 — a single pass to the train
 
-In Train → Intercity select a train and coach, then enable “Include station transfer”. Choose a city stop and taxi class. POST /api/connections plans backwards from the selected departure, allowing 30 minutes for boarding and at least 10 minutes between a bus and a taxi. Options cover direct buses to the station, direct taxis, and one feeder bus plus taxi. They are ordered by total simulated fare. Within a mode the planner favours later starts, preferring a mixed journey cheaper than the direct taxi when possible.
+In Train → Intercity select a train and coach, then enable “Include station transfer”. Choose a city stop and taxi class. POST /api/connections plans backwards from the selected departure, allowing 30, 45 or 60 minutes for boarding and at least 10 minutes between a bus and a taxi. Options cover direct buses to the station, direct taxis, and one feeder bus plus taxi. They are ordered by total simulated fare. Within a mode the planner favours later starts, preferring a mixed journey cheaper than the direct taxi when possible.
 
 POST /api/connections/bookings rechecks the choice and fare before committing all legs under one QR pass. Restart FastAPI to create connection_receipts. Timetables, taxi availability and fares remain demo estimates.
 
@@ -341,3 +341,9 @@ Open two separate tabs. In the first, sign in as a passenger and book a new stan
 The web dashboard checks for offers every five seconds while visible. Requests expire ten minutes after the planned pickup. Offers show price, time and distance. Only the assigned driver can advance the ride. The passenger can cancel for a full simulated refund until the driver starts the ride, including when no driver accepted. Completed rides contribute the full simulated fare on the Aktobe calendar date of completion. No location tracking, payments or real dispatch occur.
 
 The driver API uses GET /api/driver and POST /api/driver/{booking_id}/{state}. States progress from waiting to accepted, arrived, riding and completed. The server serializes claims in SQLite and audits each transition. The Streamlit client includes a compact dashboard with manual refresh.
+
+### Sprint 2.9.5 · Weekly rail board
+
+Choose a date and one of the four destinations. The board lists departures in Aktobe time, including the next-day arrival date. Times for [034Т to Almaty-1](https://rasp.yandex.ru/all-transport/aktobe--almaty) and [007Р to Oral](https://rasp.yandex.ru/all-transport/aktobe--uralsk) are reference snapshots. The seven daily repetitions are simulated even for services running on alternate days.
+
+Set boarding_minutes to 30 (default), 45 or 60 in both the preview and purchase. The mixed option schedules taxi pickup ten minutes after the bus arrives. station_minutes is the actual wait before the train. It may be longer when buses end early. The selected margin is checked again at checkout.

@@ -45,7 +45,7 @@ def test_rail_checkout(client):
     def board():
         return client.get("/api/rail").json()
     rows = board()
-    assert {row["destination"] for row in rows} == {"Атырау", "Астана"}
+    assert {row["destination"] for row in rows} == {"Атырау", "Астана", "Алматы-1", "Уральск"}
     row = rows[0]
     assert datetime.fromisoformat(row["arrival"]).date() > datetime.fromisoformat(row["departure"]).date()
     fare = row["classes"]["coupe"]
@@ -146,3 +146,30 @@ def test_intercity_disruption_keeps_boarding_margin(client):
     assert updated["legs"][2]["segment_status"] == "missed_connection"
     assert updated["total_price"] == ticket["total_price"]
     assert response.json()["impacted_details"][0]["requires_assistance"]
+
+
+def test_weekly_board_and_station_margin(client):
+    from datetime import datetime, timedelta
+    from uuid import uuid4
+    from test_rest_foundation import login
+    rows = client.get("/api/rail").json()
+    assert len(rows) == 28 and len({r["day"] for r in rows}) == 7
+    user = login(client, "passenger")
+    for n in ("034Т", "007Р"):
+        row = next(r for r in reversed(rows) if r["number"] == n)
+        assert row["arrival"][:10] > row["day"]
+        query = dict(day=row["day"], number=n, coach="open", start="ЖК Сункар", boarding_minutes=60)
+        plans = client.post("/api/connections", json=query).json()
+        assert {p["kind"] for p in plans} == {"bus", "mixed", "taxi"}
+        for option in plans:
+            legs = option["legs"]
+            assert datetime.fromisoformat(legs[-1]["departure"]) - datetime.fromisoformat(legs[-2]["arrival"]) >= timedelta(hours=1)
+        mixed = next(p for p in plans if p["kind"] == "mixed")
+        bus, cab, train = mixed["legs"]
+        assert datetime.fromisoformat(cab["departure"]) - datetime.fromisoformat(bus["arrival"]) == timedelta(minutes=10)
+        body = dict(**query, choice=mixed["choice"], expected_total=mixed["total"], checkout_id=str(uuid4()))
+        assert client.post("/api/connections/bookings",headers=user,json={**body,"boarding_minutes":30}).status_code == 400
+        paid = client.post("/api/connections/bookings",headers=user,json=body)
+        assert paid.status_code == 201, paid.text
+        assert len(paid.json()["legs"]) == 3 and paid.json()["qr_code_payload"]
+    assert client.post("/api/connections",json={**query,"boarding_minutes":5}).status_code == 422

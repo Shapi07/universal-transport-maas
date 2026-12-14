@@ -15,6 +15,8 @@ OPERATOR = "Aktobe Intercity Demo"
 TRAINS = {
     "692Х": ("Атырау", time(16, 57), 923, {"open": 5900, "coupe": 9200}),
     "206Ц": ("Астана", time(17), 1378, {"open": 8300, "coupe": 13400}),
+    "034Т": ("Алматы-1", time(23, 47), 1168, {"open": 11500, "coupe": 16800}),
+    "007Р": ("Уральск", time(14, 57), 619, {"open": 3900, "coupe": 6500}),
 }
 COACHES = {"open": ("Плацкарт", 54), "coupe": ("Купе", 36)}
 
@@ -29,7 +31,7 @@ class Purchase(BaseModel):
 
 def days():
     today = datetime.now(AKTOBE_TZ).date()
-    return [today + timedelta(days=i) for i in range(1, 4)]
+    return [today + timedelta(days=i) for i in range(1, 8)]
 
 
 def title(number, coach):

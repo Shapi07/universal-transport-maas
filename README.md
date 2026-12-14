@@ -6,7 +6,7 @@
 
 **One journey. Three ways to travel. One QR pass.**
 
-Plan a bus ride across Aktobe, add a taxi to the station and catch a train to Atyrau or Astana.
+Plan a bus ride across Aktobe, add a taxi to the station and catch a train to Atyrau, Astana, Almaty-1 or Oral.
 
 [**Quick start**](#quick-start)　·　[**Try a journey**](#try-a-journey)　·　[**Демо на русском**](#демо-на-русском)　·　[**Architecture**](#architecture)　·　[**Technical guide**](docs/guide.md)
 
@@ -16,7 +16,7 @@ Plan a bus ride across Aktobe, add a taxi to the station and catch a train to At
 
 <div align="center">
 
-**16 searchable bus routes**　 ·　 **2 intercity destinations**　 ·　 **Қазақша / Русский / English**
+**16 searchable bus routes**　 ·　 **4 intercity destinations**　 ·　 **Қазақша / Русский / English**
 
 <sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</sub>
 
@@ -35,11 +35,11 @@ Choose **Train → Intercity → Include station transfer**. Start at **ЖК С�
 
 | To the station | Leave home | At the station | Total including train |
 | :--- | ---: | ---: | ---: |
-| 🚌 Bus 46 | 15:10 | 16:08 | **5,980 ₸** |
-| 🚌 Bus 46 → 🚕 Taxi | 15:30 | 16:27 | **6,580 ₸** |
+| 🚌 Bus 46 | 15:10 | 16:10 | **5,980 ₸** |
+| 🚌 Bus 46 → 🚕 Taxi | 15:30 | 16:27 | **6,620 ₸** |
 | 🚕 Taxi | 16:15 | 16:27 | **6,760 ₸** |
 
-All three options connect to the **16:57 train**. The planner allows at least 10 minutes between bus and taxi and 30 minutes at the station. Sign in to book, then open **My passes** to see the itinerary and its single QR code.
+All three options connect to the **16:57 train**. The planner allows at least 10 minutes between bus and taxi and a selectable 30, 45 or 60 minutes at the station. Sign in to book, then open **My passes** to see the itinerary and its single QR code.
 
 | Taxi · choose a pickup point | Rail · compare departures |
 | :---: | :---: |

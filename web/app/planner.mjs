@@ -17,6 +17,8 @@ export const departure = (s) =>
 export const local = (d) =>
   new Date(+d + 18000000).toISOString().slice(0, 16).replace("T", " ");
 export const place = {
+  "Алматы-1": ["Алматы-1", "Алматы-1", "Almaty-1"],
+  Уральск: ["Уральск", "Орал", "Oral"],
   Атырау: ["Атырау", "Атырау", "Atyrau"],
   Астана: ["Астана", "Астана", "Astana"],
   "Central Market": ["Орталык базар", "Орталық базар", "Central Market"],
