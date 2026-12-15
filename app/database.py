@@ -1,6 +1,6 @@
 """Database Connection, Session Management, and Data Seeding.
 
-Sets up SQLite engine with thread-safety, transaction context managers,
+Sets up SQLite or PostgreSQL with thread-safety, transaction context managers,
 table creation, and safe idempotent initial data seeding.
 """
 
@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 import os
 import json
 from typing import Generator, Optional
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text, make_url
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -26,11 +26,19 @@ from app.models import (
 # Engine and Session Configuration
 # ==============================================================================
 
-engine: Engine = create_engine(
-    settings.database_url,
-    connect_args={"check_same_thread": False} if settings.database_url.startswith("sqlite") else {},
-    echo=False,
-)
+def build_engine(uri: str) -> Engine:
+    url = make_url(uri)
+    if url.drivername in ("postgres", "postgresql", "postgresql+psycopg"):
+        url = url.set(drivername="postgresql+psycopg")
+        if url.host and url.host not in ("localhost", "127.0.0.1", "::1"):
+            if url.query.get("sslmode") not in ("verify-full", "verify-ca"):
+                url = url.update_query_dict({"sslmode": "require"})
+        return create_engine(url, pool_pre_ping=True, pool_size=4, max_overflow=2,
+                             hide_parameters=True, connect_args={"prepare_threshold": None, "connect_timeout": 12})
+    return create_engine(url, connect_args={"check_same_thread": False} if url.drivername.startswith("sqlite") else {})
+
+
+engine = build_engine(settings.database_url)
 
 SessionLocal: sessionmaker = sessionmaker(
     autocommit=False,
@@ -92,8 +100,10 @@ def migrate_booking_segments(db: Session) -> None:
 
 def init_db(bind_engine: Optional[Engine] = None) -> None:
     target_engine = bind_engine or engine
-    Base.metadata.create_all(bind=target_engine)
     with Session(target_engine) as db:
+        if target_engine.dialect.name == "postgresql":
+            db.execute(text("SELECT pg_advisory_xact_lock(310001)"))
+        Base.metadata.create_all(bind=db.connection())
         from app.services.city import seed_city
         seed_city(db)
         migrate_booking_segments(db)

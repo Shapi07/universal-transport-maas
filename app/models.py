@@ -76,6 +76,16 @@ class UserCredential(Base):
     suspended = Column(Boolean, nullable=False, default=False)
 
 
+class FavoritePlace(Base):
+    __tablename__ = "favorite_places"
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    kind = Column(String(4), primary_key=True)
+    name = Column(String(120), nullable=False)
+    longitude = Column(Float)
+    latitude = Column(Float)
+    __table_args__ = (CheckConstraint("kind IN ('home','work')"),)
+
+
 class UserSession(Base):
     __tablename__ = "user_sessions"
 

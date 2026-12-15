@@ -1,4 +1,4 @@
-"""Standalone demo taxi orders. Serialize changes with SQLite's writer lock."""
+"""Standalone demo taxi orders. Serialize assignment by driver and dispatch."""
 from datetime import datetime, timedelta
 
 from pydantic import BaseModel, Field, model_validator
@@ -104,7 +104,9 @@ def board(db, driver_id):
 
 def advance(db, driver_id, booking_id, state):
     try:
-        # Acquire the write lock before checking ownership and the one-ride limit.
+        # Different dispatch rows can be accepted concurrently on PostgreSQL.
+        if state == "accepted":
+            db.execute(select(User.id).where(User.id == driver_id).with_for_update())
         db.execute(update(TaxiDispatch).where(TaxiDispatch.segment_id.in_(
             select(BookingSegment.route_segment_id).where(BookingSegment.booking_id == booking_id)
         )).values(state=TaxiDispatch.state))

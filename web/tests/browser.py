@@ -53,7 +53,7 @@ def check_basemap(browser, proxy, errors, leaflet):
     page.close()
 
 
-def check(page):
+def check(page, proxy):
     page.goto('http://127.0.0.1:' + os.getenv("WEB_TEST_PORT", "3000"))
     page.locator(".result").wait_for()
     page.locator(".nearby [role=alert]").wait_for(timeout=15000)
@@ -130,8 +130,9 @@ def check(page):
     click("Войти")
     click("Зарегистрироваться")
     page.locator("[name=name]").fill("Demo")
-    page.locator("[name=email]").fill(f"{uuid4()}@example.test")
-    page.locator("[name=password]").fill("A1!" + str(uuid4()))
+    email, password = f"{uuid4()}@example.test", "A1!" + str(uuid4())
+    page.locator("[name=email]").fill(email)
+    page.locator("[name=password]").fill(password)
     click("Создать аккаунт")
     page.locator("dialog").wait_for(state="hidden")
     pay(1)
@@ -146,6 +147,18 @@ def check(page):
             page.locator(".map").click(position={"x": 160, "y": 200}, force=True)
             page.get_by_text("Дом",exact=True).click()
             page.locator(".saved-actions:visible button").filter(has_text="Сохранить · Откуда").click()
+            other = page.context.browser.new_page()
+            other.route("**/api/**", proxy)
+            other.goto(page.url)
+            other.get_by_role("button",name="Войти",exact=True).click()
+            other.locator("[name=email]").fill(email)
+            other.locator("[name=password]").fill(password)
+            other.locator("[name=password]").press("Enter")
+            other.locator("dialog").wait_for(state="hidden")
+            other.get_by_label("Откуда",exact=True).click()
+            other.locator(".dropdown button").filter(has_text="Дом · Точка подачи").wait_for()
+            other.close()
+            page.bring_to_front()
             click("Выбрать финиш")
             page.locator(".map").click(position={"x": 350, "y": 240}, force=True)
             page.get_by_text("Дом",exact=True).click()
@@ -287,7 +300,7 @@ if __name__ == "__main__":
                 page.on("pageerror",lambda e: errors.append(str(e)))
                 for leaflet in (False, True):
                     check_basemap(browser, proxy, errors, leaflet)
-                check(page)
+                check(page, proxy)
                 assert not errors, errors
                 from app.database import DEMO_PASSWORD
                 driver = page.context.new_page()

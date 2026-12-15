@@ -116,7 +116,7 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
 
 from app import schemas as dto
 from app.config import UserRole
-from app.models import User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
+from app.models import FavoritePlace, User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
 from app.services import connections, rail, taxi, driver, auth, booking, operations, disruption_engine, timetable
 
 security = HTTPBearer(auto_error=False)
@@ -155,6 +155,46 @@ def login(body: dto.Login, db: DB):
     if not token:
         raise HTTPException(401, "Invalid email or password, or account suspended.")
     return {"token": token}
+
+class FavoriteInput(dto.Input):
+    name: str = Field(min_length=1, max_length=120, pattern=r"\S")
+    pos: tuple[Annotated[float, Field(ge=56.85, le=57.5)],
+               Annotated[float, Field(ge=50.05, le=50.5)]] | None = None
+
+
+def favorite_owner(identity):
+    user, _ = require_role(identity, "PASSENGER")
+    if user.email.lower().endswith("@demo.lezdezhet.test"):
+        raise HTTPException(403, "Shared accounts use device storage.")
+    return user.id
+
+
+@app.get("/api/favorites")
+def favorites(db: DB, identity: Identity):
+    result = {}
+    for place in db.query(FavoritePlace).filter_by(user_id=favorite_owner(identity)):
+        result[place.kind] = {"name": place.name}
+        if place.longitude is not None:
+            result[place.kind]["pos"] = [place.longitude, place.latitude]
+    return result
+
+
+@app.put("/api/favorites/{kind}")
+def save_favorite(kind: Literal["home", "work"], body: FavoriteInput, db: DB, identity: Identity):
+    owner = favorite_owner(identity)
+    db.query(User).filter_by(id=owner).update({"id": owner})
+    lon, lat = body.pos or (None, None)
+    db.merge(FavoritePlace(user_id=owner, kind=kind, name=body.name.strip(), longitude=lon, latitude=lat))
+    db.commit()
+    return {"saved": True}
+
+
+@app.delete("/api/favorites/{kind}")
+def delete_favorite(kind: Literal["home", "work"], db: DB, identity: Identity):
+    db.query(FavoritePlace).filter_by(user_id=favorite_owner(identity), kind=kind).delete()
+    db.commit()
+    return {"saved": False}
+
 
 @app.get("/api/auth/me", response_model=dto.UserView)
 def me(identity: Identity):

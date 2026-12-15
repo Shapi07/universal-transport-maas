@@ -206,3 +206,6 @@ TaxiTracking is a separate create_all table for existing SQLite installations. O
 
 ## Sprint 3.1.0
 Only cache offline.html in the service worker. Run installability checks in a disposable persistent browser profile because Chromium disallows installation in incognito. Test geolocation using fake coordinates. Local production builds only register the worker on localhost or HTTPS.
+
+## Sprint 3.1.1
+Set DATABASE_URL in the backend only. Run the optional SQLite import before starting the app on an empty PostgreSQL schema. Sessions and live driver coordinates are excluded. Personal passenger favorites sync through /api/favorites, shared demo and guest places remain device-only. Local pgserver and two-profile Edge checks passed. Verify Neon separately after Render is configured.

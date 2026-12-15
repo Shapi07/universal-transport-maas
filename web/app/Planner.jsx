@@ -334,6 +334,11 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   useEffect(() => setDropoff(""), [to, user?.id]);
   const [entrance, setEntrance] = useState("");
   const owner = user?.id ?? "guest";
+  const syncPlaces =
+    user?.role === "PASSENGER" &&
+    !user.email.toLowerCase().endsWith("@demo.lezdezhet.test");
+  const [writingPlace, setWritingPlace] = useState(false);
+  const placeVersion = useRef(0);
   const [saved, setSaved] = useState({});
   const [saveError, setSaveError] = useState(false);
   const favorites = [
@@ -341,9 +346,39 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     ["work", t("Работа", "Жұмыс", "Work"), BriefcaseBusiness],
   ].map(([id, title, Icon]) => {
     const key = "lez." + id + "." + owner;
-    return { key, title, Icon, value: saved[key] };
+    return { id, key, title, Icon, value: saved[key] };
   });
   useEffect(() => {
+    setSaveError(false);
+    setWritingPlace(false);
+    if (syncPlaces) {
+      setSaved({});
+      const controller = new AbortController();
+      const load = async () => {
+        const version = placeVersion.current;
+        try {
+          const places = await api("favorites", null, "GET", controller.signal);
+          if (controller.signal.aborted || version !== placeVersion.current)
+            return;
+          setSaved(
+            Object.fromEntries(
+              favorites.map(({ key, id }) => [key, places[id]]),
+            ),
+          );
+          setSaveError(false);
+        } catch {
+          if (!controller.signal.aborted && version === placeVersion.current)
+            setSaveError(true);
+        }
+      };
+      load();
+      window.addEventListener("focus", load);
+      return () => {
+        controller.abort();
+        placeVersion.current++;
+        window.removeEventListener("focus", load);
+      };
+    }
     const entries = {};
     for (const { key } of favorites) {
       try {
@@ -359,17 +394,28 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       } catch {}
     }
     setSaved(entries);
-    setSaveError(false);
-  }, [owner]);
+  }, [owner, syncPlaces]);
   useEffect(() => setEntrance(""), [from, owner]);
-  function savePlace(key, value) {
+  async function savePlace(key, value) {
+    if (writingPlace) return;
+    const version = ++placeVersion.current;
+    setWritingPlace(true);
     try {
-      if (value) localStorage.setItem(key, JSON.stringify(value));
+      if (syncPlaces) {
+        const id = favorites.find((item) => item.key === key).id;
+        await api("favorites/" + id, value, value ? "PUT" : "DELETE");
+      } else if (value) localStorage.setItem(key, JSON.stringify(value));
       else localStorage.removeItem(key);
+      if (version !== placeVersion.current) return;
       setSaved((old) => ({ ...old, [key]: value }));
       setSaveError(false);
     } catch {
-      setSaveError(true);
+      if (version === placeVersion.current) setSaveError(true);
+    } finally {
+      if (version === placeVersion.current) {
+        placeVersion.current++;
+        setWritingPlace(false);
+      }
     }
   }
   function setPin(pos, start) {
@@ -953,11 +999,13 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                   <div className="saved-actions">
                     <strong>
                       {title} ·{" "}
-                      {t(
-                        "На этом устройстве",
-                        "Осы құрылғыда",
-                        "On this device",
-                      )}
+                      {syncPlaces
+                        ? t("В аккаунте", "Аккаунтта", "In your account")
+                        : t(
+                            "На этом устройстве",
+                            "Осы құрылғыда",
+                            "On this device",
+                          )}
                     </strong>
                     {value && (
                       <>
@@ -979,14 +1027,21 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                           >
                             {t("Сюда", "Осы жерге", "To here")}
                           </button>
-                          <button onClick={() => savePlace(key, null)}>
+                          <button
+                            disabled={writingPlace}
+                            onClick={() => savePlace(key, null)}
+                          >
                             {t("Удалить", "Жою", "Remove")}
                           </button>
                         </div>
                       </>
                     )}
                     {[from, to].map((point, i) => (
-                      <button key={i} onClick={() => savePlace(key, point)}>
+                      <button
+                        disabled={writingPlace}
+                        key={i}
+                        onClick={() => savePlace(key, point)}
+                      >
                         {value
                           ? t("Заменить", "Ауыстыру", "Replace")
                           : t("Сохранить", "Сақтау", "Save")}{" "}
@@ -1004,9 +1059,9 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             {saveError && (
               <p role="alert">
                 {t(
-                  "Не удалось сохранить адрес",
-                  "Мекенжай сақталмады",
-                  "Cannot save address",
+                  "Не удалось синхронизировать избранное",
+                  "Таңдаулы орындар синхрондалмады",
+                  "Could not sync favorites",
                 )}
               </p>
             )}
