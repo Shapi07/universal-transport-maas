@@ -24,7 +24,28 @@ def address_index():
             for street, (alias, houses) in data.items()]
 
 
+@lru_cache(maxsize=1)
+def place_index():
+    data = json.loads((DATA / "places.json").read_bytes())
+    return [(label, pos, kind, set(normalized(label.split(" · ")[0] + " " + aliases)))
+            for label, (aliases, pos, kind) in data.items()]
+
+
 def addresses(query):
+    houses = house_search(query)
+    words = [w for w in normalized(query) if w != "актобе"]
+    if not words or len("".join(words)) < 2:
+        return houses
+    matches = [(len(set(words) - tokens), len(tokens), label, pos, kind)
+               for label, pos, kind, tokens in place_index()
+               if all(any(t == word if word.isdigit() else t.startswith(word)
+                          for t in tokens) for word in words)]
+    places = [dict(label=label, pos=pos, kind=kind)
+              for _, _, label, pos, kind in sorted(matches)[:15]]
+    return (houses[:5] + places + houses[5:])[:30]
+
+
+def house_search(query):
     words = [w for w in normalized(query) if w not in {"ул", "улица", "дом", "д", "проспект", "актобе"}]
     if not words:
         return []

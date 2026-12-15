@@ -239,11 +239,18 @@ export default function Map({
 
       for (const [p, text, kind, c] of ends)
         pin(p, text, "terminal " + kind, c, 900);
+    }
+    if (!position && (mode === 0 || !trip)) {
       for (const point of [from, to])
-        if (point?.pos && mode === 0) {
+        if (point?.pos) {
           const p = flip(point.pos);
           coords.push(p);
-          circles.push({ p, radius: 9, color: "#fff", fill: "#1467ff" });
+          circles.push({
+            p,
+            radius: 9,
+            color: "#fff",
+            fill: point === from ? "#1467ff" : "#d32769",
+          });
         }
     }
     setOverlay({ tracks, stops: platforms });
@@ -335,11 +342,13 @@ export default function Map({
         >
           {placing === "start"
             ? t("Нажмите на карту", "Картаны басыңыз", "Tap the map")
-            : t(
-                "Выбрать точку подачи",
-                "Алып кету орнын таңдау",
-                "Set pickup pin",
-              )}
+            : mode === 0
+              ? t("Выбрать старт", "Бастау нүктесі", "Set start")
+              : t(
+                  "Выбрать точку подачи",
+                  "Алып кету орнын таңдау",
+                  "Set pickup pin",
+                )}
         </button>
       )}
       {onDropoff && (

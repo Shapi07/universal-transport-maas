@@ -17,6 +17,10 @@ import {
   Ticket,
   MapPin,
   LocateFixed,
+  House,
+  BriefcaseBusiness,
+  Building2,
+  Store,
 } from "lucide-react";
 import Vehicle from "./Vehicle";
 import {
@@ -32,7 +36,7 @@ import {
 const MapView = dynamic(() => import("./Map"), { ssr: false });
 const icons = [BusFront, CarFront, TrainFront];
 const stops = [{ name: "ЖК Сункар" }, { name: "Аэропорт" }];
-function Point({ point, update, names, t, start, onLocation }) {
+function Point({ point, update, names, t, start, onLocation, favorites }) {
   const [query, Q] = useState(null),
     [addresses, A] = useState([]),
     [error, E] = useState("");
@@ -56,6 +60,9 @@ function Point({ point, update, names, t, start, onLocation }) {
   const label = start
     ? t("Откуда", "Қайдан", "From")
     : t("Куда", "Қайда", "To");
+  const matches = names.filter((s) =>
+    s.toLowerCase().includes((query || "").trim().toLowerCase()),
+  );
   function select(item) {
     field.current.blur();
     update(item);
@@ -102,11 +109,12 @@ function Point({ point, update, names, t, start, onLocation }) {
         <input
           aria-label={label}
           ref={field}
+          maxLength={120}
           autoComplete="off"
           placeholder={t(
-            "Адрес или остановка",
-            "Мекенжай немесе аялдама",
-            "Address or stop",
+            "Адрес, организация, остановка",
+            "Мекенжай, ұйым, аялдама",
+            "Address, business or stop",
           )}
           value={query ?? point.name}
           onFocus={() => Q("")}
@@ -122,21 +130,35 @@ function Point({ point, update, names, t, start, onLocation }) {
             </button>
           )}
           {error && <p role="alert">{error}</p>}
-          {names
-            .filter((s) => s.toLowerCase().includes(query.toLowerCase()))
-            .map((s) => (
-              <button key={s} onClick={() => select({ name: s })}>
-                <BusFront />
-                {s}
-              </button>
-            ))}
+          {!query &&
+            favorites.map(
+              ({ key, title, Icon, value }) =>
+                value && (
+                  <button key={key} onClick={() => select({ ...value })}>
+                    <Icon />
+                    {title} · {value.name}
+                  </button>
+                ),
+            )}{" "}
           {addresses.map((a) => (
             <button
               key={a.label}
               onClick={() => select({ name: a.label, pos: a.pos })}
             >
-              <MapPin />
+              {a.kind === "shop" ? (
+                <Store />
+              ) : a.kind ? (
+                <Building2 />
+              ) : (
+                <MapPin />
+              )}
               {a.label}
+            </button>
+          ))}
+          {matches.map((s) => (
+            <button key={s} onClick={() => select({ name: s })}>
+              <BusFront />
+              {s}
             </button>
           ))}
         </div>
@@ -253,31 +275,52 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   };
   const taxi = mode === 1 && !combined;
   const [entrance, setEntrance] = useState("");
-  const [home, setHome] = useState(null);
-  const homeKey = user?.id ? "lez.home." + user.id : null;
+  const owner = user?.id ?? "guest";
+  const [saved, setSaved] = useState({});
+  const [saveError, setSaveError] = useState(false);
+  const favorites = [
+    ["home", t("Дом", "Үй", "Home"), House],
+    ["work", t("Работа", "Жұмыс", "Work"), BriefcaseBusiness],
+  ].map(([id, title, Icon]) => {
+    const key = "lez." + id + "." + owner;
+    return { key, title, Icon, value: saved[key] };
+  });
   useEffect(() => {
-    setEntrance("");
-    try {
-      setHome(homeKey ? JSON.parse(localStorage.getItem(homeKey)) : null);
-    } catch {
-      setHome(null);
+    const entries = {};
+    for (const { key } of favorites) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        if (
+          typeof value?.name === "string" &&
+          (!value.pos ||
+            (Array.isArray(value.pos) &&
+              value.pos.length === 2 &&
+              value.pos.every(Number.isFinite)))
+        )
+          entries[key] = value;
+      } catch {}
     }
-  }, [homeKey]);
-  useEffect(() => setEntrance(""), [from]);
-  function saveHome(value) {
+    setSaved(entries);
+    setSaveError(false);
+  }, [owner]);
+  useEffect(() => setEntrance(""), [from, owner]);
+  function savePlace(key, value) {
     try {
-      if (value) localStorage.setItem(homeKey, JSON.stringify(value));
-      else localStorage.removeItem(homeKey);
-      setHome(value);
+      if (value) localStorage.setItem(key, JSON.stringify(value));
+      else localStorage.removeItem(key);
+      setSaved((old) => ({ ...old, [key]: value }));
+      setSaveError(false);
     } catch {
-      E(
-        t(
-          "Не удалось сохранить адрес",
-          "Мекенжай сақталмады",
-          "Cannot save address",
-        ),
-      );
+      setSaveError(true);
     }
+  }
+  function setPin(pos, start) {
+    showLocation(null);
+    const title = start
+      ? t("Точка подачи", "Алып кету орны", "Pickup pin")
+      : t("Точка назначения", "Баратын жер", "Destination pin");
+    const name = title + " · " + pos[1].toFixed(5) + ", " + pos[0].toFixed(5);
+    (start ? F : T)({ name, pos });
   }
   const [tariff, choose] = useState("economy");
   const fares = {
@@ -753,6 +796,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                   F(point);
                 }}
                 names={names}
+                favorites={favorites}
                 t={t}
                 start
                 onLocation={mode === 0 ? showLocation : undefined}
@@ -764,6 +808,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                   T(point);
                 }}
                 names={names}
+                favorites={favorites}
                 t={t}
               />
               <button
@@ -778,6 +823,88 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                 <ArrowDownUp />
               </button>
             </div>
+            <div className="saved-places">
+              {favorites.map(({ key, title, Icon, value }) => (
+                <details
+                  name="favorite"
+                  key={key}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") e.currentTarget.open = false;
+                  }}
+                  onClick={(e) => {
+                    if (e.target.closest("button"))
+                      e.currentTarget.open = false;
+                  }}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget))
+                      e.currentTarget.open = false;
+                  }}
+                >
+                  <summary>
+                    <Icon />
+                    {title}
+                    <ChevronDown />
+                  </summary>
+                  <div className="saved-actions">
+                    <strong>
+                      {title} ·{" "}
+                      {t(
+                        "На этом устройстве",
+                        "Осы құрылғыда",
+                        "On this device",
+                      )}
+                    </strong>
+                    {value && (
+                      <>
+                        <span>{value.name}</span>
+                        <div>
+                          <button
+                            onClick={() => {
+                              showLocation(null);
+                              F({ ...value });
+                            }}
+                          >
+                            {t("Отсюда", "Осы жерден", "From here")}
+                          </button>
+                          <button
+                            onClick={() => {
+                              showLocation(null);
+                              T({ ...value });
+                            }}
+                          >
+                            {t("Сюда", "Осы жерге", "To here")}
+                          </button>
+                          <button onClick={() => savePlace(key, null)}>
+                            {t("Удалить", "Жою", "Remove")}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                    {[from, to].map((point, i) => (
+                      <button key={i} onClick={() => savePlace(key, point)}>
+                        {value
+                          ? t("Заменить", "Ауыстыру", "Replace")
+                          : t("Сохранить", "Сақтау", "Save")}{" "}
+                        ·{" "}
+                        {i
+                          ? t("Куда", "Қайда", "To")
+                          : t("Откуда", "Қайдан", "From")}{" "}
+                        · {point.name}
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </div>
+            {saveError && (
+              <p role="alert">
+                {t(
+                  "Не удалось сохранить адрес",
+                  "Мекенжай сақталмады",
+                  "Cannot save address",
+                )}
+              </p>
+            )}
             {taxi && (
               <div className="home-pickup">
                 <label>
@@ -793,25 +920,6 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                     onChange={(e) => setEntrance(e.target.value)}
                   />
                 </label>
-                {homeKey &&
-                  (home ? (
-                    <div className="row">
-                      <button onClick={() => F({ ...home })}>
-                        {t("Из дома", "Үйден", "From home")} · {home.name}
-                      </button>
-                      <button onClick={() => saveHome(null)}>
-                        {t("Удалить", "Жою", "Remove")}
-                      </button>
-                    </div>
-                  ) : (
-                    <button disabled={!from.pos} onClick={() => saveHome(from)}>
-                      {t(
-                        "Сохранить точку подачи как дом на этом устройстве",
-                        "Осы құрылғыда үй ретінде сақтау",
-                        "Save pickup as home on this device",
-                      )}
-                    </button>
-                  ))}
               </div>
             )}
           </>
@@ -1274,28 +1382,8 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
           nearby={destination}
           approach={approach}
           position={near}
-          onDropoff={
-            taxi
-              ? (pos) =>
-                  T({
-                    name: t(
-                      "Точка назначения",
-                      "Баратын жер",
-                      "Destination pin",
-                    ),
-                    pos,
-                  })
-              : null
-          }
-          onPickup={
-            taxi
-              ? (pos) =>
-                  F({
-                    name: t("Точка подачи", "Алып кету орны", "Pickup pin"),
-                    pos,
-                  })
-              : null
-          }
+          onDropoff={taxi || mode === 0 ? (pos) => setPin(pos, false) : null}
+          onPickup={taxi || mode === 0 ? (pos) => setPin(pos, true) : null}
         />
       )}
 

@@ -150,3 +150,14 @@ def test_sady_platform_toward_brick_factory():
     from app.services.city import PLATFORMS
     assert PLATFORMS["51А/53"]["pos"] == [57.233993, 50.3088896]
     assert PLATFORMS["51А/29"]["pos"] == [57.234022, 50.308954]
+
+def test_organization_results(client):
+    def search(q):
+        return client.post("/api/city/addresses", json={"q":q}).json()
+    stores = search("Анвар")
+    assert len(stores) >= 2 and stores[0]["label"].startswith("Анвар")
+    assert stores[0]["kind"] == "shop"
+    assert len({s["label"] for s in stores}) == len(stores)
+    assert all(57.02 <= s["pos"][0] <= 57.42 and 50.18 <= s["pos"][1] <= 50.38 for s in stores)
+    assert search("универ Жубанов")
+    assert search("улица Абилкайыр Хана 10")[0]["pos"] == search("Әбілқайыр Хан 10")[0]["pos"]

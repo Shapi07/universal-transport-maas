@@ -1749,3 +1749,71 @@ main.driver-main {
     left: 8px;
   }
 }
+
+.saved-places {
+  display: flex;
+  gap: 10px;
+  position: relative;
+}
+.saved-places details {
+  flex: 1;
+  min-width: 0;
+}
+.saved-places summary,
+.saved-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-height: 44px;
+  border-radius: 22px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.saved-places summary::-webkit-details-marker {
+  display: none;
+}
+.saved-places summary svg {
+  color: var(--accent);
+  width: 18px;
+}
+.saved-places summary svg:last-child {
+  margin-left: 8px;
+  width: 14px;
+}
+.saved-places details[open] summary,
+.saved-places summary:hover,
+.saved-actions button:hover {
+  background: var(--soft);
+}
+.saved-actions {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  z-index: 4;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 8px 40px #19204426;
+  overflow-wrap: anywhere;
+}
+.saved-actions div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.saved-actions button {
+  padding: 6px 10px;
+  flex: auto;
+}
+.dropdown button {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.dropdown svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}

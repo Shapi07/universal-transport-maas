@@ -194,3 +194,6 @@ Import Traffic.jsx with its explicit extension on Windows to distinguish traffic
 
 ## Sprint 3.0.6 · 2026-12-14
 Local tiles stay enabled. Optional 2GIS raster via Next /basemap uses server env only. Browser fixtures must match no-store headers for Leaflet image retries. Next build, 14 Node tests and Edge smoke with mocked MapLibre/Leaflet failover passed. Live 2GIS verification pending demo access.
+
+## Sprint 3.0.7
+City address suggestions combine the existing house index and app/places.json. Include OSM outer relation members when rebuilding places (Zhubanov University). Coordinates are [lon, lat]. Home and Work stay in localStorage per guest or account, preserving the original taxi home key.
