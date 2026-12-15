@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import {
+  Download,
   MapPin,
   Clock3,
   Route,
@@ -30,6 +31,30 @@ export default function Home() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [reg, R] = useState(false);
+  const [prompt, setPrompt] = useState(null);
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => {
+    setInstalled(
+      !!navigator.standalone ||
+        matchMedia("(display-mode: standalone)").matches,
+    );
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production")
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    function ready(e) {
+      e.preventDefault();
+      setPrompt(e);
+    }
+    function done() {
+      setInstalled(true);
+      setPrompt(null);
+    }
+    window.addEventListener("beforeinstallprompt", ready);
+    window.addEventListener("appinstalled", done);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", ready);
+      window.removeEventListener("appinstalled", done);
+    };
+  }, []);
   const driver = user?.role === "DRIVER";
   const trips = useTrips(user, modal === "passes");
   const dialog = useRef(null);
@@ -96,6 +121,7 @@ export default function Home() {
     });
   };
   const titles = {
+    install: t("Установить LezdeZheT", "LezdeZheT орнату", "Install LezdeZheT"),
     board: t("Расписание", "Кесте", "Timetable"),
     passes: t("Мои билеты", "Билеттерім", "My passes"),
     auth: reg
@@ -150,6 +176,16 @@ export default function Home() {
                   {label}
                 </button>
               ))}
+              {!installed && (
+                <button
+                  className="install-app"
+                  aria-label={titles.install}
+                  onClick={() => open("install")}
+                >
+                  <Download />
+                  <span>{t("Установить", "Орнату", "Install")}</span>
+                </button>
+              )}
             </nav>
           )}
           <div className="tools">
@@ -255,6 +291,65 @@ export default function Home() {
             <p role="alert" className="error">
               {error}
             </p>
+          )}
+          {modal === "install" && (
+            <div className="stack install-guide">
+              <div className="row">
+                <img src="/app-180.png" width="60" height="60" alt="" />
+                <strong>LezdeZheT · {t("Актобе", "Ақтөбе", "Aktobe")}</strong>
+              </div>
+              {prompt && (
+                <button
+                  className="primary"
+                  onClick={async () => {
+                    setPrompt(null);
+                    try {
+                      await prompt.prompt();
+                      if ((await prompt.userChoice).outcome === "accepted")
+                        open("");
+                    } catch {
+                      /* Browser menu remains available. */
+                    }
+                  }}
+                >
+                  {t("Установить", "Орнату", "Install")}
+                </button>
+              )}
+              <p>
+                <b>iPhone · iPad</b>
+                <br />
+                {t(
+                  "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+                  "Safari ішінде «Бөлісу» → «Басты экранға қосу» тармағын таңдаңыз.",
+                  "In Safari, tap Share → Add to Home Screen → Add.",
+                )}
+              </p>
+              <p>
+                <b>Android</b>
+                <br />
+                {t(
+                  "В меню Chrome выберите «Добавить на главный экран» или «Установить приложение».",
+                  "Chrome мәзірінен «Басты экранға қосу» не «Орнату» тармағын таңдаңыз.",
+                  "Open the Chrome menu and choose Add to Home screen or Install app.",
+                )}
+              </p>
+              <p>
+                <b>Windows · macOS</b>
+                <br />
+                {t(
+                  "В Chrome или Edge нажмите значок установки в адресной строке. В Safari выберите «Файл» → «Добавить в Dock».",
+                  "Chrome немесе Edge мекенжай жолағындағы орнату белгісін басыңыз. Safari ішінде «Файл» → «Dock-қа қосу».",
+                  "Use the install icon in Chrome or Edge. In Safari choose File → Add to Dock.",
+                )}
+              </p>
+              <small>
+                {t(
+                  "Для поиска и покупки нужен интернет.",
+                  "Іздеу және сатып алу үшін интернет қажет.",
+                  "Search and booking require internet access.",
+                )}
+              </small>
+            </div>
           )}
           {modal === "auth" && (
             <form onSubmit={auth} className="stack">

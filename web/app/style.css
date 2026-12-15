@@ -1883,3 +1883,61 @@ main.driver-main {
   background: var(--pink);
   color: var(--on-pink);
 }
+
+.shell {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.install-guide img {
+  border-radius: 16px;
+}
+.install-guide p {
+  line-height: 1.55;
+}
+.install-app {
+  min-width: 44px;
+  justify-content: center;
+}
+@media (max-width: 1250px) and (min-width: 861px) {
+  .install-app span {
+    display: none;
+  }
+  nav {
+    gap: 8px;
+  }
+}
+@media (max-width: 860px) {
+  nav {
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    height: calc(68px + env(safe-area-inset-bottom));
+  }
+  nav button {
+    min-width: 0;
+    padding: 0 1px;
+  }
+  .tools button,
+  .tools .lang {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .point input,
+  .shell input,
+  .shell textarea {
+    font-size: 16px;
+  }
+  dialog {
+    max-height: calc(
+      94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+  }
+  .mapbox.fullscreen {
+    inset: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+@media (max-width: 370px) {
+  nav button {
+    font-size: 10px;
+  }
+}

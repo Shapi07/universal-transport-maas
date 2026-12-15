@@ -31,6 +31,10 @@ export function tileMap(node, url) {
     .on("load", () => (node.dataset.ready = "true"))
     .addTo(map);
   node.dataset.engine = "leaflet";
+  node.dataset.zoom = map.getZoom().toFixed(2);
+  map.on("moveend", () => {
+    node.dataset.zoom = map.getZoom().toFixed(2);
+  });
   return {
     add2gis(remote, fail) {
       const layer = L.tileLayer(remote, {

@@ -31,7 +31,9 @@ def check_basemap(browser, proxy, errors, leaflet):
     view.wait_for()
     assert view.get_attribute("data-engine") == ("leaflet" if leaflet else "maplibre")
     page.locator(".terminal.start").first.wait_for()
+    page.evaluate("document.fonts.ready.then(() => true)")
     zoom = view.get_attribute("data-zoom")
+    assert zoom is not None
     switch.click()
     page.locator("[data-provider=manual]").wait_for()
     fail = True

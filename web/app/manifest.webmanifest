@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "LezdeZheT · Актобе",
+  "short_name": "LezdeZheT",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8fb",
+  "theme_color": "#ffc1d7",
+  "icons": [
+    {
+      "src": "/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

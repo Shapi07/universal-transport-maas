@@ -173,7 +173,12 @@ export default function Traffic({
           "px,0) translate(-50%,-50%)";
       });
     }
+    const interval = window.matchMedia("(pointer: coarse)").matches ? 32 : 0;
     function tick(now) {
+      if (now - last < interval) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       elapsed.current += Math.min(80, now - last);
       last = now;
       render();

@@ -21,7 +21,8 @@ export function glMap(node, url) {
     maxPitch: 0,
     renderWorldCopies: false,
     fadeDuration: 0,
-    maxTileCacheSize: 80,
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    maxTileCacheSize: window.innerWidth < 700 ? 40 : 80,
     style: {
       version: 8,
       sources: {
@@ -94,6 +95,9 @@ export function glMap(node, url) {
   map.on("mouseleave", "stops", () => popup.remove());
   let latest = data;
   map.on("load", () => map.getSource(source).setData(latest));
+  map.on("moveend", () => {
+    node.dataset.zoom = map.getZoom().toFixed(2);
+  });
   map.on("idle", () => {
     node.dataset.ready = "true";
     node.dataset.zoom = map.getZoom().toFixed(2);

@@ -203,3 +203,6 @@ Door walks use the selected trip's route number and platform index. The timetabl
 
 ## Sprint 3.0.9
 TaxiTracking is a separate create_all table for existing SQLite installations. Only the assigned active driver may send coordinates. Passenger maps for active dispatches must not play preview animations. Check stop sharing, cancellation, stale fixes and completion.
+
+## Sprint 3.1.0
+Only cache offline.html in the service worker. Run installability checks in a disposable persistent browser profile because Chromium disallows installation in incognito. Test geolocation using fake coordinates. Local production builds only register the worker on localhost or HTTPS.
