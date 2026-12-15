@@ -114,3 +114,11 @@ def test_user_supplied_directions(client):
     reverse=client.post("/api/city/journey",json=dict(start="Кызылжарская средняя школа",
         end="Областная больница",max_transfers=0))
     assert reverse.json()["journey"] is None
+
+
+def test_long_walk_limit(client):
+    rides = [dict(number="46", start_index=0, end_index=2)]
+    for minutes, status in [(55, 200), (56, 422)]:
+        response = client.post("/api/city/timetable", json=dict(
+            rides=rides, approach_minutes=minutes, exit_minutes=minutes))
+        assert response.status_code == status, response.text

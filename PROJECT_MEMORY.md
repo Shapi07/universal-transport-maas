@@ -197,3 +197,6 @@ Local tiles stay enabled. Optional 2GIS raster via Next /basemap uses server env
 
 ## Sprint 3.0.7
 City address suggestions combine the existing house index and app/places.json. Include OSM outer relation members when rebuilding places (Zhubanov University). Coordinates are [lon, lat]. Home and Work stay in localStorage per guest or account, preserving the original taxi home key.
+
+## Sprint 3.0.8
+Door walks use the selected trip's route number and platform index. The timetable and checkout must share requestFor(trip). Keep the walking limit aligned with the 4 km graph search and two 60 m endpoint links. Browser tests use simulated geolocation.

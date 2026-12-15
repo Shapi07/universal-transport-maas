@@ -227,3 +227,37 @@ test("platform lines retain direction and distinct repeated stops", () => {
     ],
   );
 });
+
+import { doorWalks, directions } from "../app/walk.mjs";
+test("door walks use the correct direction and platform offsets, or keep estimates", () => {
+  const a = [57.2, 50.3],
+    b = [57.201, 50.3],
+    c = [57.201, 50.301],
+    d = [57.202, 50.301];
+  const graph = [
+    [...a, 1],
+    [...b, 0, 2],
+    [...c, 1, 3],
+    [...d, 2],
+  ];
+  const trip = {
+    legs: [{ number: "51", start_index: 5, stops: ["A", "B"] }],
+    approach_m: 99,
+    exit_m: 97,
+  };
+  const points = {
+    "51/5": { name: "A", pos: b },
+    "51/6": { name: "B", pos: c },
+  };
+  const planned = doorWalks(trip, graph, points, a, d);
+  assert.deepEqual(planned.entry.path, [a, b]);
+  assert.deepEqual(planned.exit.path, [c, d]);
+  assert.equal(planned.approach_m, 71);
+  assert.equal(planned.exit_m, 71);
+  assert.equal(doorWalks(trip, [], points, a, d).exit_m, 97);
+  assert.equal(doorWalks(trip, graph, {}, a, d).approach_m, 99);
+  assert.deepEqual(directions([a, b, c]), [
+    { heading: 2, meters: 71 },
+    { heading: 0, meters: 111 },
+  ]);
+});

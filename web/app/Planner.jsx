@@ -1,4 +1,4 @@
-import { footRoute } from "./walk.mjs";
+import { footRoute, doorWalks, directions } from "./walk.mjs";
 import RailBoard, { shortDay } from "./RailBoard";
 import dynamic from "next/dynamic";
 import { useEffect, useState, useRef, useMemo } from "react";
@@ -85,7 +85,7 @@ function Point({ point, update, names, t, start, onLocation, favorites }) {
           name: t("Моё местоположение", "Менің орным", "My location"),
           pos: [c.longitude, c.latitude],
         });
-        onLocation?.([c.longitude, c.latitude]);
+        onLocation?.([c.longitude, c.latitude], c.accuracy);
       },
       fail,
       { timeout: 10000 },
@@ -166,13 +166,68 @@ function Point({ point, update, names, t, start, onLocation, favorites }) {
     </div>
   );
 }
+function WalkSteps({ walk, t }) {
+  if (!walk?.path.length) return null;
+  const headings = [
+    t("Север", "Солтүстік", "North"),
+    t("Северо-восток", "Солтүстік-шығыс", "Northeast"),
+    t("Восток", "Шығыс", "East"),
+    t("Юго-восток", "Оңтүстік-шығыс", "Southeast"),
+    t("Юг", "Оңтүстік", "South"),
+    t("Юго-запад", "Оңтүстік-батыс", "Southwest"),
+    t("Запад", "Батыс", "West"),
+    t("Северо-запад", "Солтүстік-батыс", "Northwest"),
+  ];
+  return (
+    <details className="walk-steps">
+      <summary>
+        {t("Пеший путь по шагам", "Жаяу жүру қадамдары", "Walking directions")}
+      </summary>
+      <ol>
+        {directions(walk.path).map(({ heading, meters }, i) => (
+          <li key={i}>
+            <span aria-hidden="true">{"↑↗→↘↓↙←↖"[heading]}</span>{" "}
+            {headings[heading]} · {meters} {t("м", "м", "m")}
+          </li>
+        ))}
+      </ol>
+      <small>
+        {t(
+          "Путь примерный. Проверяйте переходы.",
+          "Жол шамамен берілген. Өткелдерді тексеріңіз.",
+          "Estimated path. Check crossings.",
+        )}
+      </small>
+    </details>
+  );
+}
+function WalkLeg({ walk, meters, title, t }) {
+  return (
+    <div className="foot-summary">
+      <Footprints /> {title} · {meters} {t("м", "м", "m")} ·{" "}
+      {Math.ceil(meters / 75)} {t("мин", "мин", "min")}
+      {!walk && (
+        <p>
+          {t(
+            "Оценка расстояния без построенного пути",
+            "Жол табылмады, қашықтық шамамен",
+            "Distance estimate only, no path found",
+          )}
+        </p>
+      )}
+      <WalkSteps walk={walk} t={t} />
+    </div>
+  );
+}
 export default function Planner({ t, user, open, run, busy, dialog }) {
   const [directory, setDirectory] = useState([]);
   const [near, setNear] = useState(null);
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState(false);
   const attempt = useRef(0);
-  function showLocation(pos) {
+  const [accuracy, setAccuracy] = useState(null);
+  function showLocation(pos, precision) {
+    setAccuracy(Number.isFinite(precision) ? Math.ceil(precision) : null);
     attempt.current++;
     setLocating(false);
     setGpsError(false);
@@ -193,7 +248,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         if (request === attempt.current)
-          showLocation([coords.longitude, coords.latitude]);
+          showLocation([coords.longitude, coords.latitude], coords.accuracy);
       },
       fail,
       { timeout: 10000, enableHighAccuracy: true, maximumAge: 0 },
@@ -221,6 +276,11 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   useEffect(() => {
     if (user && user.role !== "PASSENGER") showLocation(null);
   }, [user]);
+  const [from, F] = useState(stops[0]),
+    [to, T] = useState(stops[1]),
+    [priority, Y] = useState("cheapest"),
+    [limit, L] = useState(2);
+  const needsWalk = mode === 0 && !!(from.pos || to.pos);
   const [network, setNetwork] = useState(null);
   const nearby = useMemo(
     () =>
@@ -231,7 +291,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   );
   const destination = nearby.find((s) => s.key === selected) ?? nearby[0];
   useEffect(() => {
-    if (!destination || network?.length) return;
+    if ((!destination && !needsWalk) || network?.length) return;
     const controller = new AbortController();
     fetch("/footpaths.json", { signal: controller.signal })
       .then((r) => {
@@ -243,16 +303,12 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         if (!controller.signal.aborted) setNetwork([]);
       });
     return () => controller.abort();
-  }, [!!destination, network?.length]);
+  }, [!!destination, needsWalk, network?.length]);
   const approach = useMemo(
     () =>
       network && destination ? footRoute(network, near, destination.pos) : null,
     [near, destination, network],
   );
-  const [from, F] = useState(stops[0]),
-    [to, T] = useState(stops[1]),
-    [priority, Y] = useState("cheapest"),
-    [limit, L] = useState(2);
   const [result, R] = useState(),
     [error, E] = useState(""),
     [loading, W] = useState(true),
@@ -477,7 +533,13 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
           ...(to.pos ? { destination: to.pos } : { end: to.name }),
         };
         const response = await get("city/journey", body);
-        const trip = response.journey;
+        const trip = doorWalks(
+          response.journey,
+          network,
+          geo?.points,
+          from.pos,
+          to.pos,
+        );
         if (!trip) return;
         const schedule = await get("city/timetable", requestFor(trip));
         return { trip, options: schedule.options, near: response.starts };
@@ -534,6 +596,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         ],
       };
     }
+    if (needsWalk && !network) return () => ctrl.abort();
     search()
       .then((v) => {
         if (!ctrl.signal.aborted) R(v && { ...v, mode });
@@ -547,6 +610,8 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     return () => ctrl.abort();
   }, [
     mode,
+    needsWalk ? network : null,
+    needsWalk ? geo : null,
     pick,
     from,
     to,
@@ -706,6 +771,40 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                     {t("Скрыть", "Жасыру", "Hide")}
                   </button>
                 </div>
+                {accuracy !== null && (
+                  <p className="gps-accuracy">
+                    {t("Точность GPS", "GPS дәлдігі", "GPS accuracy")} ±
+                    {accuracy} {t("м", "м", "m")}
+                    {accuracy > 100 &&
+                      t(
+                        " · Уточните точку на карте",
+                        " · Картада нақтылаңыз",
+                        " · Refine on the map",
+                      )}
+                  </p>
+                )}
+                {nearby.length > 0 && (
+                  <button
+                    className="find-stops"
+                    onClick={() => {
+                      F({
+                        name: t(
+                          "Моё местоположение",
+                          "Менің орным",
+                          "My location",
+                        ),
+                        pos: near,
+                      });
+                      showLocation(null);
+                    }}
+                  >
+                    {t(
+                      "Маршрут от меня",
+                      "Менен бағыт",
+                      "Route from my location",
+                    )}
+                  </button>
+                )}
                 {nearby.map((s, i) => {
                   const card = (
                     <>
@@ -744,6 +843,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                               {t("м", "м", "m")}
                             </span>
                           )}
+                          <WalkSteps walk={approach} t={t} />
                         </div>
                       ) : (
                         <button
@@ -1431,9 +1531,16 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             )}
             {trip.approach_m > 0 && (
               <>
-                <p>
-                  <Footprints /> {trip.approach_m} м
-                </p>
+                <WalkLeg
+                  walk={trip.entry}
+                  meters={trip.approach_m}
+                  title={
+                    t("До остановки", "Аялдамаға дейін", "To the stop") +
+                    " · " +
+                    trip.legs[0].stops[0]
+                  }
+                  t={t}
+                />
                 <details>
                   <summary>
                     {t(
@@ -1495,9 +1602,20 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               </div>
             ))}
             {trip.exit_m > 0 && (
-              <p>
-                <Footprints /> {trip.exit_m} м
-              </p>
+              <WalkLeg
+                walk={trip.exit}
+                meters={trip.exit_m}
+                title={
+                  t(
+                    "До места назначения",
+                    "Межелі жерге дейін",
+                    "To destination",
+                  ) +
+                  " · " +
+                  to.name
+                }
+                t={t}
+              />
             )}
             <p className="note">
               {t(

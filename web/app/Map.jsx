@@ -230,6 +230,8 @@ export default function Map({
             c,
           ]);
       });
+      for (const walk of [trip.entry, trip.exit])
+        if (walk?.path.length) line(walk.path.map(flip), "#1664c0", "3 8");
       for (const w of trip.walks || [])
         if (w.path.length) line(w.path.map(flip), "#eb7b20", "2 7");
       if (detail)

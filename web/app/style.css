@@ -1817,3 +1817,34 @@ main.driver-main {
   flex-shrink: 0;
   color: var(--accent);
 }
+
+.walk-steps summary {
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 1.5;
+  padding: 11px 0;
+}
+.walk-steps ol {
+  max-height: 200px;
+  overflow: auto;
+  list-style: decimal inside;
+  font-weight: 500;
+}
+.walk-steps li {
+  padding: 5px 0;
+}
+.walk-steps span {
+  display: inline-block;
+  width: 20px;
+}
+.gps-accuracy {
+  font-size: 14px;
+  color: var(--muted);
+}
+.shell.dark .foot-summary {
+  background: #113b36;
+  color: #e1fff7;
+}
+.foot-summary .walk-steps small {
+  color: inherit;
+}

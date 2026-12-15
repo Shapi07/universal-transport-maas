@@ -39,10 +39,11 @@ class Ride(BaseModel):
     end_index: int = Field(gt=0)
 
 
+# A 4 km path plus two 60 m endpoint links takes up to 55 minutes at 75 m/min.
 class Request(BaseModel):
     rides: list[Ride] = Field(min_length=1, max_length=3)
-    approach_minutes: int = Field(ge=0, le=40, default=0)
-    exit_minutes: int = Field(ge=0, le=40, default=0)
+    approach_minutes: int = Field(ge=0, le=55, default=0)
+    exit_minutes: int = Field(ge=0, le=55, default=0)
 
 
 class Purchase(Request):

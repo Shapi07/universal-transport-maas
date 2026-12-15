@@ -226,10 +226,21 @@ def check(page):
     assert page.locator(".near-line:visible").count() >= 2
     page.locator(".near-line:visible").filter(has_text="№ 51").filter(has_text="Акация").first.wait_for()
     page.locator(".foot-summary").filter(has_text="Вы у остановки").wait_for()
-    page.context.set_geolocation({"longitude":57.2165,"latitude":50.28175})
+    page.context.set_geolocation({"longitude":57.2165,"latitude":50.28175,"accuracy":125})
     click("Остановки рядом")
     page.locator(".foot-summary").filter(has_text="Пешком").wait_for()
     page.locator('.map[data-dashed="true"]').wait_for()
+    page.locator(".gps-accuracy").filter(has_text="125").wait_for()
+    page.locator(".near-results .walk-steps summary").first.click()
+    page.locator(".near-results .walk-steps li").first.wait_for()
+    click("Маршрут от меня")
+    assert page.get_by_label("Откуда",exact=True).input_value()=="Моё местоположение"
+    page.locator(".result").wait_for()
+    click("Найти маршрут")
+    page.locator("dialog .foot-summary").first.wait_for()
+    click("Закрыть")
+    click("Остановки рядом")
+    page.locator(".near-results").wait_for()
     page.get_by_role("button",name="Отсюда").first.click()
     assert page.get_by_label("Откуда",exact=True).input_value()=="Железнодорожный вокзал"
     page.locator(".lang select").select_option("1")

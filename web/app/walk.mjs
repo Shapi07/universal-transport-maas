@@ -49,3 +49,46 @@ export function footRoute(graph, origin, target) {
   }
   return null;
 }
+
+export function doorWalks(trip, graph, points, origin, target) {
+  if (!graph?.length || !points || !trip?.legs?.length) return trip;
+  function platform(leg, offset) {
+    const point = points[leg.number + "/" + (leg.start_index + offset)];
+    return point?.name === leg.stops[offset] ? point?.pos : null;
+  }
+  const last = trip.legs.at(-1);
+  const start = platform(trip.legs[0], 0),
+    end = platform(last, last.stops.length - 1);
+  const entry = origin && start ? footRoute(graph, origin, start) : null;
+  const exit = target && end ? footRoute(graph, end, target) : null;
+  return {
+    ...trip,
+    entry,
+    exit,
+    approach_m: entry?.meters ?? trip.approach_m,
+    exit_m: exit?.meters ?? trip.exit_m,
+  };
+}
+
+// Clockwise octants starting at north. Collapse consecutive edges with the same bearing.
+export function directions(path) {
+  const steps = [];
+  for (let i = 1; i < path.length; i++) {
+    const [x, y] = path[i - 1],
+      [u, v] = path[i];
+    const meters = distance(path[i - 1], path[i]);
+    if (meters < 0.5) continue;
+    const heading =
+      (8 +
+        Math.round(
+          (Math.atan2((u - x) * 71100, (v - y) * 111200) * 4) / Math.PI,
+        )) %
+      8;
+    if (steps.at(-1)?.heading === heading) steps.at(-1).meters += meters;
+    else steps.push({ heading, meters });
+  }
+  return steps.map(({ heading, meters }) => ({
+    heading,
+    meters: Math.round(meters),
+  }));
+}
