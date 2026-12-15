@@ -9,7 +9,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import UserRole, settings
-from app.models import TaxiDispatch, ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
+from app.models import TaxiTracking, TaxiDispatch, ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
 from app.services.auth import session_user
 from app.services.audit import record
 from app.timeutils import departure_at
@@ -165,6 +165,9 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
             if dispatch.state in ("riding", "completed") and not admin_token:
                 raise ValueError("This taxi ride has already started.")
             dispatch.state = "cancelled"
+            tracking = db.get(TaxiTracking, dispatch.segment_id)
+            if tracking:
+                tracking.clear_position()
         refund = 0
         if receipt:
             rate = 1 if admin_token or dispatch else settings.cancellation_policy.calculate_refund_rate(departure, now)

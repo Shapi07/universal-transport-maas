@@ -175,6 +175,13 @@ def booking_view(db, item, *, owner=False):
         if dispatch:
             result.taxi_status = driver.status(dispatch, item.legs[0].route_segment)
         pickup = db.get(taxi.TaxiPickup, item.segment_ids[0])
+        if dispatch:
+            tracking = db.get(taxi.TaxiTracking, dispatch.segment_id)
+            if tracking:
+                result.dropoff_entrance = tracking.dropoff_entrance
+            view = driver.passenger_view(db, dispatch, pickup, tracking)
+            if view:
+                result.taxi_tracking = dto.RideTracking(**view)
         if pickup:
             result.taxi_pickup = dto.PickupView(pos=(pickup.longitude, pickup.latitude), entrance=pickup.entrance)
     receipt = db.get(BookingSettlement, item.id)
@@ -378,6 +385,12 @@ def connection_checkout(body: connections.Purchase, db: DB, identity: Identity):
 def driver_board(db: DB, identity: Identity):
     user, _ = require_role(identity, "DRIVER")
     return driver.board(db, user.id)
+
+
+@app.post("/api/driver/{booking_id}/location")
+def driver_location(booking_id: int, body: driver.Fix, db: DB, identity: Identity):
+    user, _ = require_role(identity, "DRIVER")
+    return driver.locate(db, user.id, booking_id, body)
 
 
 @app.post("/api/driver/{booking_id}/{state}")

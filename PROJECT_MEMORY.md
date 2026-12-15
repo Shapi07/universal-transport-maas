@@ -200,3 +200,6 @@ City address suggestions combine the existing house index and app/places.json. I
 
 ## Sprint 3.0.8
 Door walks use the selected trip's route number and platform index. The timetable and checkout must share requestFor(trip). Keep the walking limit aligned with the 4 km graph search and two 60 m endpoint links. Browser tests use simulated geolocation.
+
+## Sprint 3.0.9
+TaxiTracking is a separate create_all table for existing SQLite installations. Only the assigned active driver may send coordinates. Passenger maps for active dispatches must not play preview animations. Check stop sharing, cancellation, stale fixes and completion.

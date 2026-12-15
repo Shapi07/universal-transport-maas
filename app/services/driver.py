@@ -1,9 +1,11 @@
 """Standalone demo taxi orders. Serialize changes with SQLite's writer lock."""
 from datetime import datetime, timedelta
 
+from pydantic import BaseModel, Field, model_validator
+
 from sqlalchemy import select, update, or_
 
-from app.models import Booking, BookingSegment, RouteSegment, TaxiDispatch, TaxiPickup
+from app.models import Booking, BookingSegment, RouteSegment, TaxiDispatch, TaxiPickup, TaxiTracking, User
 from app.services.audit import record
 from app.services.driving import drive
 from app.timeutils import local_time
@@ -26,6 +28,55 @@ def status(job, route):
     return job.state
 
 
+class Fix(BaseModel, extra="forbid"):
+    lon: float | None = Field(default=None, ge=56.85, le=57.5)
+    lat: float | None = Field(default=None, ge=50.05, le=50.5)
+    accuracy: float | None = Field(default=None, ge=0, le=10000)
+
+    @model_validator(mode="after")
+    def complete(self):
+        if sum(v is not None for v in (self.lon, self.lat, self.accuracy)) not in (0, 3):
+            raise ValueError("Incomplete location.")
+        return self
+
+
+def locate(db, driver_id, booking_id, fix):
+    try:
+        # Serialize with cancellation and completion before checking ownership.
+        db.execute(update(TaxiDispatch).where(TaxiDispatch.segment_id.in_(
+            select(BookingSegment.route_segment_id).where(BookingSegment.booking_id == booking_id)
+        )).values(state=TaxiDispatch.state))
+        row = db.execute(orders().where(Booking.id == booking_id,
+                         TaxiDispatch.driver_id == driver_id, TaxiDispatch.state.in_(ACTIVE))).first()
+        if not row:
+            raise PermissionError("No active assignment.")
+        segment = row[0].segment_id
+        tracking = db.get(TaxiTracking, segment) or TaxiTracking(segment_id=segment)
+        if fix.lon is None:
+            tracking.clear_position()
+        else:
+            tracking.longitude, tracking.latitude = fix.lon, fix.lat
+            tracking.accuracy, tracking.updated_at = fix.accuracy, datetime.utcnow()
+        db.add(tracking)
+        db.commit()
+        return {"sharing": fix.lon is not None}
+    except Exception:
+        db.rollback()
+        raise
+
+
+def passenger_view(db, job, pickup, tracking):
+    if job.state not in ACTIVE or not pickup or not job.driver_id:
+        return None
+    pos = None
+    if tracking and tracking.updated_at and datetime.utcnow() - tracking.updated_at < timedelta(seconds=45):
+        pos = dict(pos=[tracking.longitude, tracking.latitude], accuracy=tracking.accuracy,
+                   updated_at=tracking.updated_at.isoformat()+"Z")
+    end = [job.end_lon, job.end_lat]
+    return dict(driver=db.get(User, job.driver_id).name, end=end, position=pos,
+                path=drive([pickup.longitude, pickup.latitude], end))
+
+
 def board(db, driver_id):
     today = local_time(datetime.utcnow(), "%Y-%m-%d")
     query = orders().where(or_(TaxiDispatch.driver_id == driver_id, TaxiDispatch.state == "waiting"))
@@ -43,7 +94,8 @@ def board(db, driver_id):
         elif job.state in ACTIVE:
             pickup = db.get(TaxiPickup, job.segment_id)
             start, end = [pickup.longitude, pickup.latitude], [job.end_lon, job.end_lat]
-            active = dict(**row, origin=route.origin, destination=route.destination,
+            tracking = db.get(TaxiTracking, job.segment_id)
+            active = dict(**row, dropoff_entrance=tracking.dropoff_entrance if tracking else "", origin=route.origin, destination=route.destination,
                           pos=start, end=end, entrance=pickup.entrance, path=drive(start, end))
     history.sort(key=lambda item: item["finished"], reverse=True)
     return dict(active=active, offers=[] if active else offers, history=history,
@@ -71,6 +123,9 @@ def advance(db, driver_id, booking_id, state):
             raise PermissionError("This order belongs to another driver.")
         job.state = state
         if state == "completed":
+            tracking = db.get(TaxiTracking, job.segment_id)
+            if tracking:
+                tracking.clear_position()
             job.completed_at = datetime.utcnow()
             booking.status = "completed"
             booking.legs[0].segment_status = "completed"

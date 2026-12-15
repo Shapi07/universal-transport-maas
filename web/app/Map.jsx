@@ -255,7 +255,12 @@ export default function Map({
           });
         }
     }
-    setOverlay({ tracks, stops: platforms });
+    if (trip?.driverPos) {
+      const point = flip(trip.driverPos);
+      coords.push(point);
+      pin(point, "🚕 GPS", "driver-position", "#ffbd46", 1100);
+    }
+    setOverlay(trip?.dispatch ? null : { tracks, stops: platforms });
     const clear = engine.draw({ lines, pins, circles });
     node.current.dataset.paths = String(lines.length);
     node.current.dataset.dashed = String(lines.some((l) => l.dash));

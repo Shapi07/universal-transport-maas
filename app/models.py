@@ -401,6 +401,20 @@ class TaxiDispatch(Base):
     completed_at = Column(DateTime)
 
 
+class TaxiTracking(Base):
+    """One latest fix per dispatch, never a location history."""
+    __tablename__ = "taxi_tracking"
+    segment_id = Column(Integer, ForeignKey("taxi_dispatch.segment_id"), primary_key=True)
+    dropoff_entrance = Column(String(20), nullable=False, default="")
+    longitude = Column(Float)
+    latitude = Column(Float)
+    accuracy = Column(Float)
+    updated_at = Column(DateTime)
+
+    def clear_position(self):
+        self.longitude = self.latitude = self.accuracy = self.updated_at = None
+
+
 class TaxiPickup(Base):
     __tablename__ = "taxi_pickups"
     segment_id = Column(ForeignKey("taxi_rides.segment_id"), primary_key=True)

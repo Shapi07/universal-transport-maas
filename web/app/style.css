@@ -1848,3 +1848,38 @@ main.driver-main {
 .foot-summary .walk-steps small {
   color: inherit;
 }
+
+.ride-tracking,
+.share-location {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ride-tracking .mapbox:not(.fullscreen) {
+  height: 310px;
+  min-height: 310px;
+  width: 100%;
+}
+.ride-tracking .terminal {
+  max-width: 113px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mapbox .driver-position {
+  background: #ffcf52;
+  color: #301e08;
+  border: 2px solid white;
+  border-radius: 20px;
+  box-shadow: 0 3px 12px #241c2444;
+  padding: 7px 10px;
+  font-weight: 800;
+}
+.share-location {
+  padding: 10px 0;
+}
+.share-location button[aria-pressed="true"] {
+  background: var(--pink);
+  color: var(--on-pink);
+}

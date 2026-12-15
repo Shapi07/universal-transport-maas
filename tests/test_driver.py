@@ -9,12 +9,12 @@ def order(client, passenger):
                  end=dict(name="Центр", pos=[57.17, 50.29]))
     fare = client.post("/api/taxi/quote", json=route).json()["fares"]["economy"]
     r = client.post("/api/taxi/bookings",headers=passenger,json=dict(**route,
-        entrance="7", tariff="economy",checkout_id=str(uuid4()),expected_total=fare))
+        entrance="7", dropoff_entrance="2Б", tariff="economy",checkout_id=str(uuid4()),expected_total=fare))
     assert r.status_code == 201, r.text
     return r.json()
 
 
-def test_driver_flow(client):
+def test_driver_flow(client, search_db):
     p = login(client,"passenger")
     d = login(client,"driver")
     url = "/api/driver"
@@ -33,7 +33,15 @@ def test_driver_flow(client):
     assert move(first,"arrived").status_code == 200
     assert move(first,"riding").status_code == 200
     assert client.post(f"/api/bookings/{first['id']}/cancel",headers=p,json={}).status_code == 400
+    from app.models import TaxiTracking
+    from sqlalchemy.orm import Session
+    location = f"/api/driver/{first['id']}/location"
+    point = dict(lon=57.2, lat=50.28, accuracy=7)
+    assert client.post(location, headers=d, json=point).status_code == 200
     board = move(first,"completed").json()
+    assert client.post(location, headers=d, json=point).status_code == 403
+    with Session(search_db) as db:
+        assert not db.query(TaxiTracking).filter(TaxiTracking.longitude.isnot(None)).count()
     assert board["earnings"] == first["total_price"] and board["active"] is None
     assert move(first,"completed").status_code == 400
     assert client.get("/api/bookings",headers=p).json()[-1]["taxi_status"]=="completed"
@@ -57,6 +65,7 @@ def test_competing_drivers(client, search_db):
         results = list(pool.map(lambda h: client.post(path+"accepted",headers=h).status_code,drivers))
     assert sorted(results)==[200,400]
     other = drivers[results.index(400)]
+    assert client.post(path+"location", headers=other,json=dict(lon=57.2,lat=50.3,accuracy=8)).status_code==403
     assert client.get("/api/driver",headers=other).json()["active"] is None
     assert client.post(path+"arrived",headers=other).status_code==403
 
@@ -78,3 +87,40 @@ def test_expired_request_refundable(client, search_db):
     assert client.post(f"/api/bookings/{ride['id']}/cancel",headers=p,json={}).status_code == 200
     receipt = client.get("/api/bookings",headers=p).json()[0]["receipt"]
     assert receipt["refund_cents"] == receipt["paid_cents"]
+
+
+def test_driver_location_lifecycle(client, search_db):
+    from datetime import datetime, timedelta
+    from sqlalchemy.orm import Session
+    from app.models import TaxiTracking
+
+    p, d = login(client, "passenger"), login(client, "driver")
+    item = order(client, p)
+    url = f"/api/driver/{item['id']}/"
+    point = {"lon": 57.18, "lat": 50.28, "accuracy": 10}
+    def read():
+        return client.get("/api/bookings", headers=p).json()[0]["taxi_tracking"]
+    def send(data):
+        return client.post(url+"location", headers=d, json=data)
+    assert send(point).status_code == 403
+    active = client.post(url+"accepted", headers=d).json()["active"]
+    assert active["dropoff_entrance"] == "2Б"
+    assert client.post(url+"location", headers=p, json=point).status_code == 403
+    assert send(dict(point, lon=0)).status_code == 422
+    assert send(point).status_code == 200
+    assert read()["position"]["pos"] == [57.18, 50.28]
+    assert client.get("/api/bookings", headers=login(client,"admin")).json()[0]["taxi_tracking"] is None
+    with Session(search_db) as db:
+        row = db.query(TaxiTracking).one()
+        row.updated_at = datetime.utcnow()-timedelta(minutes=2)
+        db.commit()
+    assert read()["position"] is None
+    assert send(point).status_code == 200
+    assert send({}).status_code == 200
+    assert read()["position"] is None
+    assert send(point).status_code == 200
+    assert client.post(f"/api/bookings/{item['id']}/cancel", headers=p, json={}).status_code==200
+    assert read() is None
+    assert send(point).status_code == 403
+    with Session(search_db) as db:
+        assert db.query(TaxiTracking).one().longitude is None

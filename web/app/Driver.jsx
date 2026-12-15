@@ -12,6 +12,90 @@ import { api, taxiState } from "./planner.mjs";
 const MapView = dynamic(() => import("./Map"), { ssr: false });
 const geo = {};
 
+function ShareLocation({ id, t }) {
+  const [sharing, setSharing] = useState(false);
+  const [status, setStatus] = useState("idle");
+  useEffect(() => {
+    if (!sharing) return;
+    let stopped = false,
+      timer,
+      pending;
+    const url = "driver/" + id + "/location";
+    const fail = () => {
+      if (!stopped) {
+        setStatus("failed");
+        setSharing(false);
+      }
+    };
+    function read() {
+      if (stopped) return;
+      if (!navigator.geolocation) return fail();
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (stopped) return;
+          pending = api(url, {
+            lon: coords.longitude,
+            lat: coords.latitude,
+            accuracy: coords.accuracy,
+          });
+          pending.then(() => {
+            if (!stopped) {
+              setStatus("sent");
+              timer = setTimeout(read, 8000);
+            }
+          }, fail);
+        },
+        fail,
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
+      );
+    }
+    read();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      Promise.resolve(pending)
+        .catch(() => {})
+        .then(() => api(url, {}))
+        .catch(() => {});
+    };
+  }, [sharing, id]);
+  return (
+    <div className="share-location">
+      <small>
+        {t(
+          "Позицию увидит пассажир заказа. Для общего демо используйте тестовые координаты.",
+          "Орныңызды жолаушы көреді. Демо үшін сынақ координаттарын пайдаланыңыз.",
+          "The passenger can see your location. Use test coordinates on shared demo accounts.",
+        )}
+      </small>
+      <button
+        className="secondary"
+        aria-pressed={sharing}
+        onClick={() => {
+          setStatus("idle");
+          setSharing(!sharing);
+        }}
+      >
+        {sharing
+          ? t("Остановить передачу", "Бөлісуді тоқтату", "Stop sharing")
+          : t("Передавать геопозицию", "Орныммен бөлісу", "Share location")}
+      </button>
+      <small role="status">
+        {status === "failed"
+          ? t(
+              "Нет связи или доступа к GPS",
+              "Байланыс немесе GPS жоқ",
+              "Connection or GPS unavailable",
+            )
+          : sharing
+            ? status === "sent"
+              ? t("GPS передан", "GPS жіберілді", "GPS shared")
+              : t("Определяем…", "Ізделуде…", "Locating…")
+            : null}
+      </small>
+    </div>
+  );
+}
 export default function Driver({ t, user }) {
   const [data, set] = useState(null),
     [busy, B] = useState(false),
@@ -75,6 +159,7 @@ export default function Driver({ t, user }) {
     () =>
       active
         ? {
+            dispatch: true,
             legs: [
               {
                 number: "TAXI",
@@ -189,8 +274,14 @@ export default function Driver({ t, user }) {
                     </small>
                     <div className="row">
                       <Flag size={18} />
-                      {stops[1]}
+                      {stops[1]}{" "}
+                      {r.dropoff_entrance &&
+                        " · " +
+                          t("Вход", "Кіреберіс", "Door") +
+                          " " +
+                          r.dropoff_entrance}
                     </div>
+                    <ShareLocation id={r.id} t={t} />
                   </>
                 ) : (
                   <small>

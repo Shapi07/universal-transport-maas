@@ -149,6 +149,7 @@ def check(page):
             page.get_by_text("Дом",exact=True).click()
             page.locator(".saved-actions:visible").get_by_text("Отсюда").click()
             page.get_by_label("Подъезд").fill("3Б")
+            page.get_by_label("Вход у финиша").fill("4А")
             page.locator(".taxi-fares button").last.click()
             page.locator(".taxi-fares button[aria-pressed=true]").filter(has_text="Комфорт").wait_for()
         else:
@@ -303,13 +304,28 @@ if __name__ == "__main__":
                 assert driver.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 driver.locator(".driver .terminal").first.wait_for()
                 assert driver.locator(".driver .terminal").first.bounding_box()["height"] < 70
+                driver.get_by_text("Door 4А",exact=False).wait_for()
+                driver.get_by_role("button",name="Share location",exact=True).click()
+                driver.get_by_text("GPS shared",exact=True).wait_for()
+                page.bring_to_front()
+                page.get_by_role("button", name="My passes",exact=True).first.click()
+                marker = page.locator(".ride-tracking .driver-position")
+                marker.wait_for(timeout=18000)
+                assert page.locator(".ride-tracking [data-vehicle]").count()==0
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                driver.bring_to_front()
+                driver.get_by_role("button",name="Stop sharing").click()
+                page.bring_to_front()
+                marker.wait_for(state="detached",timeout=18000)
+                page.locator(".ride-tracking").get_by_text("No recent driver position").wait_for()
+                driver.bring_to_front()
                 for text in ["I've arrived","Start ride","Finish ride"]:
                     driver.get_by_role("button",name=text,exact=True).click()
                 driver.get_by_text("Completed · 1").wait_for()
                 driver.close()
                 page.set_viewport_size({"width":1360,"height":900})
                 page.bring_to_front()
-                page.get_by_role("button", name="My passes",exact=True).first.click()
+                page.locator(".ride-tracking").wait_for(state="detached",timeout=18000)
                 page.locator(".taxi-state").filter(has_text="Ride completed").first.wait_for(timeout=18000)
             except Exception:
                 print(errors, page.locator(".results").all_inner_texts()[:1])

@@ -330,6 +330,8 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     coupe: t("Купе", "Купе", "Compartment"),
   };
   const taxi = mode === 1 && !combined;
+  const [dropoff, setDropoff] = useState("");
+  useEffect(() => setDropoff(""), [to, user?.id]);
   const [entrance, setEntrance] = useState("");
   const owner = user?.id ?? "guest";
   const [saved, setSaved] = useState({});
@@ -663,7 +665,10 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               reduced_mobility: slow,
             }
           : { ...requestFor(trip), departures: option.legs.map((l) => l.run) });
-      if (taxi) body.entrance = entrance.trim();
+      if (taxi) {
+        body.entrance = entrance.trim();
+        body.dropoff_entrance = dropoff.trim();
+      }
       const signature = JSON.stringify([user.id, body]);
       if (token.current?.signature !== signature)
         token.current = { signature, id: crypto.randomUUID() };
@@ -1018,6 +1023,23 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
                       "Optional",
                     )}
                     onChange={(e) => setEntrance(e.target.value)}
+                  />
+                </label>
+                <label>
+                  {t(
+                    "Вход у финиша",
+                    "Межедегі кіреберіс",
+                    "Drop-off entrance",
+                  )}
+                  <input
+                    maxLength={20}
+                    placeholder={t(
+                      "Необязательно",
+                      "Міндетті емес",
+                      "Optional",
+                    )}
+                    value={dropoff}
+                    onChange={(e) => setDropoff(e.target.value)}
                   />
                 </label>
               </div>
@@ -1508,10 +1530,17 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               </>
             )}
             {result.quote && (
-              <b>
-                {fares[tariff]} · ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
-                {trip.estimate_kzt} ₸
-              </b>
+              <>
+                <div>
+                  {from.name}
+                  {entrance && " · " + entrance} → {to.name}
+                  {dropoff && " · " + dropoff}
+                </div>
+                <b>
+                  {fares[tariff]} · ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
+                  {trip.estimate_kzt} ₸
+                </b>
+              </>
             )}
             {!mode && (
               <label>

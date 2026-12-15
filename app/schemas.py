@@ -81,7 +81,22 @@ class PickupView(BaseModel):
     entrance: str
 
 
+class DriverPosition(BaseModel):
+    pos: tuple[float, float]
+    accuracy: float
+    updated_at: str
+
+
+class RideTracking(BaseModel):
+    driver: str
+    end: tuple[float, float]
+    path: list[tuple[float, float]]
+    position: DriverPosition | None
+
+
 class BookingView(View):
+    taxi_tracking: RideTracking | None = None
+    dropoff_entrance: str | None = None
     taxi_status: str | None = None
     taxi_pickup: PickupView | None = None
     id: int
