@@ -1,9 +1,12 @@
 """Single REST backend for the Streamlit client and MaaS services."""
 from contextlib import asynccontextmanager
+import os
+from sqlalchemy import select
+from app.services import accounts
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Query, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Query, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -156,6 +159,86 @@ def login(body: dto.Login, db: DB):
         raise HTTPException(401, "Invalid email or password, or account suspended.")
     return {"token": token}
 
+class ProfileChange(dto.Input):
+    name: str = Field(pattern=r"\S", max_length=100)
+    avatar: Literal["person", "bus", "train", "taxi", "bike"]
+
+
+class MailAddress(dto.Input):
+    email: str = Field(max_length=120)
+
+
+class MailCode(dto.Input):
+    code: str = Field(max_length=64)
+
+
+class ResetPassword(MailCode, dto.Login):
+    pass
+
+
+class GoogleLogin(dto.Input):
+    credential: str = Field(max_length=8192)
+
+
+@app.get("/api/auth/options")
+def options():
+    return {"google": os.getenv("GOOGLE_CLIENT_ID"), "mail": accounts.mail_enabled()}
+
+
+@app.post("/api/auth/google")
+def google(body: GoogleLogin, db: DB):
+    return {"token": accounts.google_login(db, body.credential)}
+
+
+@app.get("/api/auth/profile")
+def profile(db: DB, identity: Identity):
+    return accounts.details(db, *identity)
+
+
+@app.put("/api/auth/profile")
+def change_profile(body: ProfileChange, db: DB, identity: Identity):
+    user, _ = identity
+    accounts.personal(user)
+    user.name = body.name.strip()
+    accounts.profile(db, user).avatar = body.avatar
+    db.commit()
+    return {"name": user.name, "avatar": body.avatar}
+
+
+@app.delete("/api/auth/sessions")
+def revoke_others(db: DB, identity: Identity):
+    accounts.personal(identity[0])
+    count = accounts.revoke(db, *identity)
+    db.commit()
+    return {"revoked": count}
+
+
+@app.post("/api/auth/verify/request")
+def request_verification(db: DB, identity: Identity, tasks: BackgroundTasks):
+    accounts.personal(identity[0])
+    accounts.request_code(db, identity[0].email, "verify", tasks)
+    return {"ok": True}
+
+
+@app.post("/api/auth/verify")
+def verify_email(body: MailCode, db: DB, identity: Identity):
+    accounts.consume(db, identity[0], "verify", body.code)
+    return {"ok": True}
+
+
+@app.post("/api/auth/reset/request")
+def request_reset(body: MailAddress, db: DB, tasks: BackgroundTasks):
+    accounts.request_code(db, body.email, "reset", tasks)
+    return {"ok": True}
+
+
+@app.post("/api/auth/reset")
+def reset_password(body: ResetPassword, db: DB):
+    user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
+    accounts.consume(db, user, "reset", body.code, body.password)
+    return {"ok": True}
+
+
 class FavoriteInput(dto.Input):
     name: str = Field(min_length=1, max_length=120, pattern=r"\S")
     pos: tuple[Annotated[float, Field(ge=56.85, le=57.5)],
@@ -196,9 +279,17 @@ def delete_favorite(kind: Literal["home", "work"], db: DB, identity: Identity):
     return {"saved": False}
 
 
-@app.get("/api/auth/me", response_model=dto.UserView)
-def me(identity: Identity):
-    return identity[0]
+class CurrentUser(dto.UserView):
+    avatar: str
+
+
+@app.get("/api/auth/me", response_model=CurrentUser)
+def me(db: DB, identity: Identity):
+    from app.models import AccountProfile
+    user = identity[0]
+    item = db.get(AccountProfile, user.id)
+    return CurrentUser(**dto.UserView.model_validate(user).model_dump(),
+                       avatar=item.avatar if item else "person")
 
 @app.post("/api/auth/logout")
 def logout(db: DB, identity: Identity):
@@ -271,7 +362,7 @@ def validate(segment_id: int, body: dto.Validation, db: DB, identity: Identity):
     return {"valid": booking.verify_pass(db, identity[1], segment_id, body.payload)}
 
 @app.get("/api/admin/accounts")
-def accounts(db: DB, identity: Identity):
+def admin_accounts(db: DB, identity: Identity):
     require_role(identity, "ADMIN")
     return [{"user": dto.UserView.model_validate(user), "suspended": credential.suspended,
              "assigned_ids": [s.id for s in booking.assigned_segments(db, user.id)]}

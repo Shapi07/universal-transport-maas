@@ -1941,3 +1941,25 @@ main.driver-main {
     font-size: 10px;
   }
 }
+.avatar-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+.avatar-row button {
+  border-radius: 50%;
+  height: 46px;
+  width: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+}
+.avatar-row button[aria-pressed="true"] {
+  background: var(--pink);
+  color: #261821;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.stack summary { cursor: pointer; padding-block: 12px; }

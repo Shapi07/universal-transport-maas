@@ -86,6 +86,22 @@ class FavoritePlace(Base):
     __table_args__ = (CheckConstraint("kind IN ('home','work')"),)
 
 
+class AccountProfile(Base):
+    __tablename__ = "account_profiles"
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    avatar = Column(String(16), nullable=False, default="person")
+    verified = Column(Boolean, nullable=False, default=False)
+    google_sub = Column(String(255), unique=True)
+
+
+class EmailChallenge(Base):
+    __tablename__ = "email_challenges"
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    purpose = Column(String(10), primary_key=True)
+    digest = Column(String(64), nullable=False)
+    expires = Column(Integer, nullable=False)
+
+
 class UserSession(Base):
     __tablename__ = "user_sessions"
 

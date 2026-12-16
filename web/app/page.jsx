@@ -6,7 +6,6 @@ import {
   Clock3,
   Route,
   Ticket,
-  UserRound,
   Contrast,
   Moon,
   Sun,
@@ -16,6 +15,7 @@ import {
   X,
   LogOut,
 } from "lucide-react";
+import { Avatar, Profile, GoogleButton, Reset } from "./Account";
 import { useTrips } from "./TripUpdates";
 import Driver from "./Driver";
 import Planner from "./Planner.jsx";
@@ -31,6 +31,7 @@ export default function Home() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [reg, R] = useState(false);
+  const [options, setOptions] = useState({});
   const [prompt, setPrompt] = useState(null);
   const [installed, setInstalled] = useState(false);
   useEffect(() => {
@@ -67,6 +68,9 @@ export default function Home() {
     M(m);
   }
   useEffect(() => {
+    api("auth/options")
+      .then(setOptions)
+      .catch(() => {});
     L(+localStorage.langIndex || 0);
     setDark(localStorage.theme === "dark");
     C(localStorage.contrast === "1");
@@ -107,20 +111,27 @@ export default function Home() {
     );
     run(async () => {
       if (reg) await api("auth/register", { email, password, name });
-      const { token } = await api("auth/login", { email, password });
-      sessionStorage.session = token;
-      const u = await api("auth/me");
-      U(u);
-      open(
-        u.role === "DRIVER"
-          ? ""
-          : u.role === "PASSENGER"
-            ? resume.current
-            : "staff",
-      );
+      await login(await api("auth/login", { email, password }));
     });
   };
+  async function login({ token }) {
+    sessionStorage.session = token;
+    const u = await api("auth/me");
+    U(u);
+    open(
+      u.role === "DRIVER"
+        ? ""
+        : u.role === "PASSENGER"
+          ? resume.current
+          : "staff",
+    );
+  }
   const titles = {
+    reset: t(
+      "Восстановление доступа",
+      "Құпиясөзді қалпына келтіру",
+      "Reset password",
+    ),
     install: t("Установить LezdeZheT", "LezdeZheT орнату", "Install LezdeZheT"),
     board: t("Расписание", "Кесте", "Timetable"),
     passes: t("Мои билеты", "Билеттерім", "My passes"),
@@ -242,7 +253,7 @@ export default function Home() {
               className="login"
               onClick={() => open(user ? "profile" : "auth")}
             >
-              <UserRound />
+              <Avatar icon={user?.avatar} />
               <span>{user?.name || t("Войти", "Кіру", "Sign in")}</span>
             </button>
           </div>
@@ -408,9 +419,30 @@ export default function Home() {
               </button>
             </form>
           )}
+          {modal === "auth" && !reg && (
+            <div className="stack">
+              {options.mail && (
+                <button className="link" onClick={() => open("reset")}>
+                  {t(
+                    "Забыли пароль?",
+                    "Құпиясөзді ұмыттыңыз ба?",
+                    "Forgot password?",
+                  )}
+                </button>
+              )}
+              {options.google && (
+                <GoogleButton
+                  clientId={options.google}
+                  login={login}
+                  run={run}
+                />
+              )}
+            </div>
+          )}
+          {modal === "reset" && <Reset {...props} />}
           {modal === "profile" && user && (
             <div className="stack">
-              <strong>{user.name}</strong>
+              <Profile {...props} update={U} mail={options.mail} />
               <p>
                 {user.email} · {user.role}
               </p>

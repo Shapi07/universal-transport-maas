@@ -74,6 +74,10 @@ def sign_in(db: Session, email: str, password: str) -> str | None:
     if not PASSWORDS.verify(password, credential.password_hash) or credential.suspended:
         return None
 
+    return issue_session(db, user)
+
+
+def issue_session(db: Session, user: User) -> str:
     token = secrets.token_urlsafe(32)
     now = int(time.time())
     db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.expires_at <= now))
