@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
 
 from app.config import settings
+from app.services.fares import FareTier, bus_price
 from app.models import (CityRide, Fare, OperatorSegmentGrant, RouteSegment, RouteStop,
                         SegmentCapacity, StopTime, Trip, User)
 from app.services.booking import create_passenger_booking
@@ -41,6 +42,7 @@ class Ride(BaseModel):
 
 # A 4 km path plus two 60 m endpoint links takes up to 55 minutes at 75 m/min.
 class Request(BaseModel):
+    fare_tier: FareTier = "standard"
     rides: list[Ride] = Field(min_length=1, max_length=3)
     approach_minutes: int = Field(ge=0, le=55, default=0)
     exit_minutes: int = Field(ge=0, le=55, default=0)
@@ -49,7 +51,7 @@ class Request(BaseModel):
 class Purchase(Request):
     departures: list[str] = Field(min_length=1, max_length=3)
     checkout_id: UUID
-    expected_total: int = Field(ge=0)
+    expected_total: float = Field(ge=0, allow_inf_nan=False)
 
 
 @lru_cache(maxsize=16)
@@ -124,7 +126,7 @@ def preview(routes, body, now):
                     earliest = times[-1] + timedelta(minutes=buffer(walks[i]))
             if len(items) == len(legs):
                 options.append(dict(legs=items, arrival=local_time(times[-1]+timedelta(minutes=body.exit_minutes)),
-                                    total=sum(l["fare"] for l in legs)))
+                                    total=sum(bus_price(l["fare"], body.fare_tier) for l in legs)))
                 if len(options) == 3:
                     return options
     return options
@@ -186,7 +188,7 @@ def purchase(db, user_id, body):
             arrival = run + timedelta(minutes=leg["offsets"][a+len(leg["stops"])-1])
             ids.append(materialize(db, leg, run))
         return create_passenger_booking(db, user_id, ids, checkout_id=str(body.checkout_id),
-                                        expected_total=body.expected_total, city=True)
+                                        expected_total=body.expected_total, city=True, fare_tier=body.fare_tier)
     except Exception:
         db.rollback()
         raise

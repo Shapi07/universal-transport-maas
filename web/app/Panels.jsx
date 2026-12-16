@@ -1,3 +1,4 @@
+import { FareSaving } from "./Fares";
 import { DriverScore, ReviewForm } from "./Reviews";
 import LiveRide from "./LiveRide";
 import { useEffect, useState } from "react";
@@ -246,6 +247,13 @@ export function Passes({ t, run, busy, user, trips }) {
               <strong>{b.booking_reference}</strong>
               <b>{b.total_price} ₸</b>
             </div>
+            {b.discount && (
+              <FareSaving
+                t={t}
+                tier={b.discount.tier}
+                saved={b.discount.saved_cents / 100}
+              />
+            )}
             {b.taxi_pickup && (
               <small>
                 {t("Подача", "Алып кету", "Pickup")} ·{" "}

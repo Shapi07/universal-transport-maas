@@ -265,6 +265,15 @@ class ConnectionReceipt(Base):
     digest = Column(String(64), nullable=False)
 
 
+class BookingDiscount(Base):
+    __tablename__ = "booking_discounts"
+    __table_args__ = (CheckConstraint("saved_cents > 0"),
+                      CheckConstraint("tier IN ('student', 'social')"))
+    booking_id = Column(ForeignKey("bookings.id", ondelete="CASCADE"), primary_key=True)
+    tier = Column(String(16), nullable=False)
+    saved_cents = Column(Integer, nullable=False)
+
+
 class BookingSettlement(Base):
     """Simulated payment receipt associated with a confirmed booking."""
 

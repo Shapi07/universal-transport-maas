@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 import os
 from sqlalchemy import select
 from app.services import accounts, notifications
+from app.services.fares import FareTier, bus_price, fare_cents
+from app.models import BookingDiscount
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Literal
 
@@ -27,6 +29,7 @@ app = FastAPI(title="LezdeZheT Search API", version="1.0.0", lifespan=lifespan)
 
 
 class SearchQuery(BaseModel):
+    fare_tier: FareTier = "standard"
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     origin: str = Field(min_length=1, max_length=120)
     destination: str = Field(min_length=1, max_length=120)
@@ -77,6 +80,7 @@ class Journey(BaseModel):
     departure_time: datetime
     arrival_time: datetime
     total_duration_minutes: int
+    base_total: float
     total_price: float
     transfers_count: int
     modes: list[str]
@@ -111,9 +115,15 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
     )
     # API timestamps include explicit UTC offsets; display strings remain Aktobe local time.
     for journey in journeys:
+        journey["base_total"] = journey["total_price"]
+        for leg in journey["segments"]:
+            leg["price"] = fare_cents(leg["price"], leg["transport_type"], query.fare_tier) / 100
+        journey["total_price"] = round(sum(leg["price"] for leg in journey["segments"]), 2)
         for item in [journey, *journey["segments"]]:
             for key in ("departure_time", "arrival_time"):
                 item[key] = item[key].replace(tzinfo=timezone.utc)
+    if query.sort_by == "price":
+        journeys.sort(key=lambda row: row["total_price"])
     return {"journeys": journeys}
 
 
@@ -337,6 +347,9 @@ def booking_view(db, item, *, owner=False):
                 result.taxi_tracking = dto.RideTracking(**view)
         if pickup:
             result.taxi_pickup = dto.PickupView(pos=(pickup.longitude, pickup.latitude), entrance=pickup.entrance)
+    discount = db.get(BookingDiscount, item.id)
+    if discount:
+        result.discount = dto.DiscountView.model_validate(discount)
     receipt = db.get(BookingSettlement, item.id)
     return result.model_copy(update={"receipt": dto.ReceiptView.model_validate(receipt) if receipt else None,
                                      "passenger_name": item.user.name})
@@ -442,6 +455,7 @@ def city_plan(db: DB, origin: str, destination: str, max_transfers: int = Query(
 
 
 class CityJourney(BaseModel):
+    fare_tier: FareTier = "standard"
     start: str | None = None
     end: str | None = None
     origin: tuple[float, float] | None = None
@@ -468,8 +482,12 @@ def city_journey(query: CityJourney, db: DB):
     ends = options(query.end, query.destination)
     if query.start == query.end and query.origin == query.destination:
         raise HTTPException(422, "Choose different locations.")
+    base = {r["number"]: r["estimate_kzt"] for r in routes}
+    routes = [dict(r, estimate_kzt=bus_price(r["estimate_kzt"], query.fare_tier)) for r in routes]
     trip = ranked_plan(routes, {s["name"] for s in starts}, {s["name"] for s in ends},
                        query.max_transfers, query.priority, query.origin, query.destination)
+    if trip:
+        trip["base_total"] = sum(base[leg["number"]] for leg in trip["legs"])
     return dict(journey=trip, starts=starts, ends=ends, estimated=True)
 
 

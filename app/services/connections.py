@@ -12,6 +12,7 @@ from app.models import (Booking, BookingSegment, BookingSettlement, CityRide, Co
 from app.services import booking, rail, taxi, timetable
 from app.services.city import PLATFORMS, network
 from app.services.walking_transfers import INTERCITY_BOARDING_MINUTES
+from app.services.fares import FareTier, bus_price
 from app.timeutils import local_time, utc_from_local
 
 STATION = "Железнодорожный вокзал"
@@ -19,6 +20,7 @@ CHANGE = timedelta(minutes=10)
 
 
 class Query(BaseModel):
+    fare_tier: FareTier = "standard"
     start: str = Field(min_length=1, max_length=120)
     day: date
     number: str
@@ -30,7 +32,7 @@ class Query(BaseModel):
 class Purchase(Query):
     choice: str
     checkout_id: UUID
-    expected_total: int = Field(gt=0)
+    expected_total: int | float = Field(gt=0, allow_inf_nan=False)
 
 
 def leg(mode, start, end, departure, arrival, price, number=""):
@@ -91,6 +93,9 @@ def plans(db, query):
 
     def offer(kind, legs, bus=None, cab=None):
         legs = legs + [train]
+        base_total = sum(item["price"] for item in legs)
+        legs = [dict(item, price=bus_price(item["price"], query.fare_tier))
+                if item["mode"] == "BUS" else item for item in legs]
         total = sum(item["price"] for item in legs)
         # Prefer a feeder that saves money over a direct taxi, then a later start.
         saves = kind == "mixed" and direct is not None and total < best["taxi"][1]["total"]
@@ -98,7 +103,7 @@ def plans(db, query):
         if kind not in best or score > best[kind][0]:
             key = sha256(repr((legs, query.coach, query.tariff, query.boarding_minutes, bus)).encode()).hexdigest()
             spare = int((departure - utc(legs[-2]["arrival"])).total_seconds() / 60)
-            best[kind] = score, dict(kind=kind, legs=legs, total=total, choice=key,
+            best[kind] = score, dict(kind=kind, legs=legs, total=total, base_total=base_total, choice=key,
                                      station_minutes=spare), bus, cab
 
     def transfer(name, pos=None):
@@ -156,7 +161,8 @@ def plans(db, query):
 
 
 def purchase(db, user_id, body):
-    digest = sha256(body.model_dump_json().encode()).hexdigest()
+    exclude = {"fare_tier"} if body.fare_tier == "standard" else set()
+    digest = sha256(body.model_dump_json(exclude=exclude).encode()).hexdigest()
     key = str(body.checkout_id)
     try:
         db.execute(update(User).where(User.id == user_id).values(id=User.id))
@@ -182,7 +188,7 @@ def purchase(db, user_id, body):
             ids.append(taxi.materialize(db, request, estimate, pickup, digest))
         ids.append(rail.materialize(db, body))
         return booking.create_passenger_booking(db, user_id, ids, checkout_id=key,
-            expected_total=body.expected_total, city=True, taxi=True, connection_digest=digest)
+            expected_total=body.expected_total, city=True, taxi=True, connection_digest=digest, fare_tier=body.fare_tier)
     except Exception:
         db.rollback()
         raise

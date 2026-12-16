@@ -1,3 +1,4 @@
+import { FarePicker, FareSaving } from "./Fares";
 import { footRoute, doorWalks, directions } from "./walk.mjs";
 import RailBoard, { shortDay } from "./RailBoard";
 import dynamic from "next/dynamic";
@@ -325,6 +326,10 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   const [coach, setCoach] = useState("open");
   const [train, selectTrain] = useState(0);
   const rail = mode === 2 && !combined && !regional;
+  const [selectedTier, setTier] = useState("standard");
+  const showTier = mode === 0 || combined || (rail && access);
+  const fareTier = showTier ? selectedTier : "standard";
+  useEffect(() => setTier("standard"), [user?.id]);
   const coaches = {
     open: t("Плацкарт", "Плацкарт", "Open sleeper"),
     coupe: t("Купе", "Купе", "Compartment"),
@@ -480,6 +485,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             start: stationStart,
             boarding_minutes: margin,
             tariff,
+            fare_tier: fareTier,
           };
           const links = await get("connections", request);
           const link = links.find((l) => l.kind === kind) || links[0];
@@ -492,6 +498,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             link,
             request: { ...request, choice: link.choice },
             trip: {
+              base_total: link.base_total,
               estimate_kzt: link.total,
               legs: link.legs.map((l, i) => ({
                 number: l.mode,
@@ -576,6 +583,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
           );
         const body = {
           priority,
+          fare_tier: fareTier,
           max_transfers: limit,
           ...(from.pos ? { origin: from.pos } : { start: from.name }),
           ...(to.pos ? { destination: to.pos } : { end: to.name }),
@@ -589,7 +597,10 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
           to.pos,
         );
         if (!trip) return;
-        const schedule = await get("city/timetable", requestFor(trip));
+        const schedule = await get("city/timetable", {
+          ...requestFor(trip),
+          fare_tier: fareTier,
+        });
         return { trip, options: schedule.options, near: response.starts };
       }
       const available = (await get("segments")).filter(
@@ -608,6 +619,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
       const origin = combined ? "Central Market" : target.origin,
         destination = combined ? "11th Microdistrict" : target.destination;
       const params = new URLSearchParams({
+        fare_tier: fareTier,
         origin,
         destination,
         departure_date: localDate(departure(target)),
@@ -631,6 +643,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         journey,
         trip: {
           legs,
+          base_total: journey.base_total,
           estimate_kzt: journey.total_price,
           minutes: journey.total_duration_minutes,
         },
@@ -647,7 +660,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     if (needsWalk && !network) return () => ctrl.abort();
     search()
       .then((v) => {
-        if (!ctrl.signal.aborted) R(v && { ...v, mode });
+        if (!ctrl.signal.aborted) R(v && { ...v, mode, fareTier });
       })
       .catch((e) => {
         if (!ctrl.signal.aborted) E(e.message);
@@ -666,6 +679,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     priority,
     limit,
     revision,
+    fareTier,
     combined,
     bag,
     slow,
@@ -678,7 +692,10 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
     margin,
     kind,
   ]);
-  const trip = result?.mode === mode ? result.trip : null,
+  const trip =
+      result?.mode === mode && result.fareTier === fareTier
+        ? result.trip
+        : null,
     option = trip && result.options[slot],
     minute = t("мин", "мин", "min");
   const format = (m) =>
@@ -715,6 +732,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
         body.entrance = entrance.trim();
         body.dropoff_entrance = dropoff.trim();
       }
+      if (!result.request) body.fare_tier = fareTier;
       const signature = JSON.stringify([user.id, body]);
       if (token.current?.signature !== signature)
         token.current = { signature, id: crypto.randomUUID() };
@@ -1438,6 +1456,7 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             )}
           </div>
         )}
+        {showTier && <FarePicker t={t} tier={fareTier} onChange={setTier} />}
         <button
           className="primary"
           disabled={loading || result?.fare?.left === 0}
@@ -1469,8 +1488,20 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               >
                 <div className="row justify-between">
                   <strong>{format(duration)}</strong>
-                  <b>{trip.estimate_kzt} ₸</b>
+                  <b>
+                    {trip.base_total > trip.estimate_kzt && (
+                      <del className="mr-2 font-normal">
+                        {trip.base_total} ₸
+                      </del>
+                    )}
+                    {trip.estimate_kzt} ₸
+                  </b>
                 </div>
+                <FareSaving
+                  t={t}
+                  tier={fareTier}
+                  saved={trip.base_total - trip.estimate_kzt}
+                />
                 <div className="badges">{segmentsView}</div>
                 <div className="row muted">
                   <Clock3 />
@@ -1573,6 +1604,11 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
               {segmentsView}
               <strong className="ml-auto">{format(duration)}</strong>
             </div>
+            <FareSaving
+              t={t}
+              tier={fareTier}
+              saved={trip.base_total - trip.estimate_kzt}
+            />
             {result.row && (
               <>
                 <b>

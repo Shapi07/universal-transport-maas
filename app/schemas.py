@@ -2,6 +2,7 @@
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 from app.config import UserRole
+from app.services.fares import FareTier
 
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -14,6 +15,7 @@ class Registration(Login):
     name: str = Field(min_length=1, max_length=100)
 
 class Checkout(Input):
+    fare_tier: FareTier = "standard"
     segment_ids: list[int] = Field(min_length=1, max_length=3)
     checkout_id: str = Field(min_length=1, max_length=36)
     expected_total: float = Field(ge=0)
@@ -118,7 +120,13 @@ class DriverRating(View):
     count: int
 
 
+class DiscountView(View):
+    tier: FareTier
+    saved_cents: int
+
+
 class BookingView(View):
+    discount: DiscountView | None = None
     driver_rating: DriverRating | None = None
     review: ReviewView | None = None
     taxi_tracking: RideTracking | None = None

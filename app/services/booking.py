@@ -1,7 +1,9 @@
 """Atomic simulated checkout, cancellation, and operator pass verification."""
 
 from datetime import datetime, timedelta
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
+from app.services.fares import cents as _cents, fare_cents, FareTier
+from app.models import BookingDiscount
 import secrets
 from uuid import uuid4
 
@@ -65,15 +67,11 @@ def _capacity(db: Session, segment: RouteSegment) -> int:
     return configured.seats if configured else DEFAULT_SEATS.get(segment.transport_type.lower(), 20)
 
 
-def _cents(amount: float) -> int:
-    return int((Decimal(str(amount)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-
-
 def create_passenger_booking(
     db: Session, user_id: int, segment_ids: list[int], payment_method: str = "mock_credit_card",
     *, checkout_id: str | None = None, expected_total: float | None = None,
     heavy_luggage: bool = False, reduced_mobility: bool = False, city: bool = False, taxi: bool = False,
-    connection_digest: str | None = None,
+    connection_digest: str | None = None, fare_tier: FareTier = "standard",
 ) -> Booking:
     if not segment_ids or len(segment_ids) != len(set(segment_ids)):
         raise ValueError("Select existing, distinct segments to book.")
@@ -91,6 +89,10 @@ def create_passenger_booking(
             existing = db.get(Booking, receipt.booking_id)
             if existing is None or existing.user_id != user_id or existing.segment_ids != segment_ids:
                 raise ValueError("This checkout reference was already used.")
+            saved = db.get(BookingDiscount, existing.id)
+            applied = fare_tier if any(s.transport_type.upper() == "BUS" and s.price > 0 for s in segments) else "standard"
+            if (saved.tier if saved else "standard") != applied:
+                raise ValueError("Checkout reference already used for a different fare.")
             db.commit()
             return existing
 
@@ -113,7 +115,8 @@ def create_passenger_booking(
             for left, right in zip(segments, segments[1:])
         ):
             raise ValueError("The itinerary no longer has a valid connection.")
-        total_cents = _cents(sum(Decimal(str(segment.price)) for segment in segments))
+        base_cents = sum(_cents(s.price) for s in segments)
+        total_cents = sum(fare_cents(s.price, s.transport_type, fare_tier) for s in segments)
         if expected_total is not None and total_cents != _cents(expected_total):
             raise ValueError("The fare changed. Select the route again to review the new price.")
         counts = _seat_counts(db, set(segment_ids))
@@ -131,6 +134,8 @@ def create_passenger_booking(
         db.add(booking)
         db.flush()
         booking.qr_code_payload = f"LEZDEZHET:{booking.booking_reference}:{secrets.token_urlsafe(24)}"
+        if base_cents > total_cents:
+            db.add(BookingDiscount(booking_id=booking.id, tier=fare_tier, saved_cents=base_cents-total_cents))
         if connection_digest:
             db.add(ConnectionReceipt(booking_id=booking.id, digest=connection_digest))
         db.add(BookingSettlement(booking_id=booking.id, checkout_id=request_id, paid_cents=total_cents))
