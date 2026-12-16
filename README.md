@@ -89,6 +89,12 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 
+For Neon, replace the Uvicorn command above with the following after linking the repository with Neon CLI. Check the selected branch first. Startup creates tables and seeds demo records in that branch. Keep `.env.local` private and use a separate database for tests.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.api:app --env-file .env.local --host 127.0.0.1 --port 8000
+```
+
 In a second terminal, start Next.js from the repository root.
 
 ```powershell
