@@ -265,6 +265,24 @@ class ConnectionReceipt(Base):
     digest = Column(String(64), nullable=False)
 
 
+class Benefit(Base):
+    __tablename__ = "benefits"
+    __table_args__ = (CheckConstraint("tier IN ('student','social')"),
+                      CheckConstraint("status IN ('pending','approved','rejected','revoked')"))
+    user_id = Column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    revision = Column(Integer, nullable=False)
+    __mapper_args__ = {"version_id_col": revision}
+    tier = Column(String(16), nullable=False)
+    status = Column(String(16), nullable=False)
+    requested_at = Column(DateTime, nullable=False)
+    expires_at = Column(DateTime)
+
+    def state(self):
+        if self.status == "approved" and (not self.expires_at or self.expires_at <= datetime.utcnow()):
+            return "expired"
+        return self.status
+
+
 class BookingDiscount(Base):
     __tablename__ = "booking_discounts"
     __table_args__ = (CheckConstraint("saved_cents > 0"),

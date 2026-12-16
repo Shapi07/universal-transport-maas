@@ -4,7 +4,9 @@ import os
 from sqlalchemy import select
 from app.services import accounts, notifications
 from app.services.fares import FareTier, bus_price, fare_cents
-from app.models import BookingDiscount
+from app.models import BookingDiscount, Benefit
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Literal
 
@@ -406,6 +408,79 @@ def disrupt(segment_id: int, body: dto.Delay, db: DB, identity: Identity):
 @app.post("/api/segments/{segment_id}/validate")
 def validate(segment_id: int, body: dto.Validation, db: DB, identity: Identity):
     return {"valid": booking.verify_pass(db, identity[1], segment_id, body.payload)}
+
+class BenefitRequest(BaseModel):
+    tier: Literal["student", "social"]
+
+
+class BenefitDecision(BaseModel):
+    revision: int
+    action: Literal["approve", "reject", "revoke"]
+
+
+def benefit_view(row):
+    if not row:
+        return {"status": "none"}
+    return dict(user_id=row.user_id, tier=row.tier, status=row.state(), revision=row.revision,
+                requested_at=row.requested_at.replace(tzinfo=timezone.utc),
+                expires_at=row.expires_at.replace(tzinfo=timezone.utc) if row.expires_at else None)
+
+
+def save_benefit(db, row, actor, action):
+    db.add(AuditLog(actor_id=actor.id, action="benefit_" + action, target_type="benefit",
+                    target_id=row.user_id, details=row.tier))
+    try:
+        db.flush()
+        result = benefit_view(row)
+        db.commit()
+        return result
+    except (IntegrityError, StaleDataError) as exc:
+        db.rollback()
+        raise HTTPException(409, "Refresh the benefit request.") from exc
+
+
+@app.get("/api/benefit")
+def my_benefit(db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return benefit_view(db.get(Benefit, user.id))
+
+
+@app.post("/api/benefit")
+def request_benefit(body: BenefitRequest, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    row = db.get(Benefit, user.id)
+    if row and row.state() in ("pending", "approved"):
+        raise HTTPException(409, "Benefit already pending or approved.")
+    if not row:
+        row = Benefit(user_id=user.id)
+        db.add(row)
+    row.tier, row.status = body.tier, "pending"
+    row.requested_at, row.expires_at = datetime.utcnow(), None
+    return save_benefit(db, row, user, "request")
+
+
+@app.get("/api/admin/benefits")
+def benefit_queue(db: DB, identity: Identity):
+    require_role(identity, "ADMIN")
+    rows = db.query(Benefit, User).join(User).filter(
+        Benefit.status.in_(("pending", "approved")), User.role == "PASSENGER"
+    ).order_by(Benefit.status.desc(), Benefit.requested_at)
+    return [dict(benefit_view(row), name=user.name, email=user.email)
+            for row, user in rows if row.state() != "expired"]
+
+
+@app.post("/api/admin/benefits/{user_id}")
+def review_benefit(user_id: int, body: BenefitDecision, db: DB, identity: Identity):
+    actor, _ = require_role(identity, "ADMIN")
+    row = db.get(Benefit, user_id)
+    required = "approved" if body.action == "revoke" else "pending"
+    if (not row or row.revision != body.revision or row.state() != required
+            or actor.id == user_id or db.get(User, user_id).role != "PASSENGER"):
+        raise HTTPException(409, "Refresh the benefit request.")
+    row.status = {"approve":"approved", "reject":"rejected", "revoke":"revoked"}[body.action]
+    row.expires_at = datetime.utcnow() + timedelta(days=365) if body.action == "approve" else None
+    return save_benefit(db, row, actor, body.action)
+
 
 @app.get("/api/admin/accounts")
 def admin_accounts(db: DB, identity: Identity):

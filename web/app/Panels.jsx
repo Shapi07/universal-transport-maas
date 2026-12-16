@@ -1,3 +1,4 @@
+import { BenefitQueue } from "./Benefits";
 import { FareSaving } from "./Fares";
 import { DriverScore, ReviewForm } from "./Reviews";
 import LiveRide from "./LiveRide";
@@ -360,6 +361,9 @@ export function Staff({ user, t, busy, run, open }) {
   const [rows, refresh, status] = useData(
     admin ? "admin/accounts" : "operator/segments",
   );
+  const [benefits, refreshBenefits, benefitStatus] = useData(
+    admin ? "admin/benefits" : null,
+  );
   const [extra, reloadLog] = useData(admin ? "admin/audit" : null);
   const [id, I] = useState(0),
     [msg, M] = useState("");
@@ -401,6 +405,19 @@ export function Staff({ user, t, busy, run, open }) {
     <div className="stack">
       {status}
       <p role="status">{msg}</p>
+      {admin &&
+        (benefitStatus || (
+          <BenefitQueue
+            t={t}
+            rows={benefits}
+            run={run}
+            busy={busy}
+            reload={() => {
+              refreshBenefits();
+              reloadLog();
+            }}
+          />
+        ))}
       {rows && (
         <select
           aria-label={admin ? "Email" : "ID"}

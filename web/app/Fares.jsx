@@ -1,4 +1,4 @@
-function label(t, tier) {
+export function label(t, tier) {
   if (tier === "student")
     return t("Студенческий", "Студенттік", "Student") + " −50%";
   if (tier === "social")
@@ -6,7 +6,7 @@ function label(t, tier) {
   return t("Обычный", "Қалыпты", "Standard");
 }
 
-export function FarePicker({ t, tier, onChange }) {
+export function FarePicker({ t, tier, approved, onChange }) {
   return (
     <label className="fare-picker grid gap-1">
       <span className="text-sm font-semibold">
@@ -17,18 +17,24 @@ export function FarePicker({ t, tier, onChange }) {
         value={tier}
         onChange={(e) => onChange(e.target.value)}
       >
-        {["standard", "student", "social"].map((k) => (
+        {(approved ? ["standard", approved] : ["standard"]).map((k) => (
           <option key={k} value={k}>
             {label(t, k)}
           </option>
         ))}
       </select>
       <small>
-        {t(
-          "Демо · только для автобусов",
-          "Демо · тек автобустарға",
-          "Demo · buses only",
-        )}
+        {!approved
+          ? t(
+              "Заявка на льготу в профиле",
+              "Жеңілдікке өтінім профильде",
+              "Apply for a benefit in your profile",
+            )
+          : t(
+              "Демо · только для автобусов",
+              "Демо · тек автобустарға",
+              "Demo · buses only",
+            )}
       </small>
     </label>
   );

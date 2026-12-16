@@ -19,6 +19,7 @@ import { Avatar, Profile, GoogleButton, Reset } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
 import Driver from "./Driver";
+import { useBenefit, BenefitPanel } from "./Benefits";
 import Planner from "./Planner.jsx";
 import { api } from "./planner.mjs";
 import { Board, Passes, Staff } from "./Panels";
@@ -149,7 +150,8 @@ export default function Home() {
         : t("Оператор", "Оператор", "Operator"),
     route: t("Детали поездки", "Сапар мәліметтері", "Journey details"),
   };
-  const props = { t, user, open, run, busy, modal };
+  const [benefit, refreshBenefit] = useBenefit(user, modal);
+  const props = { benefit, refreshBenefit, t, user, open, run, busy, modal };
   return (
     <div
       className={["shell", dark ? "dark" : "", contrast ? "contrast" : ""]
@@ -453,6 +455,7 @@ export default function Home() {
           {modal === "reset" && <Reset {...props} />}
           {modal === "profile" && user && (
             <div className="stack">
+              <BenefitPanel {...props} />
               <Profile {...props} update={U} mail={options.mail} />
               <p>
                 {user.email} · {user.role}

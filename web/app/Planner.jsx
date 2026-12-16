@@ -220,7 +220,7 @@ function WalkLeg({ walk, meters, title, t }) {
     </div>
   );
 }
-export default function Planner({ t, user, open, run, busy, dialog }) {
+export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
   const [directory, setDirectory] = useState([]);
   const [near, setNear] = useState(null);
   const [locating, setLocating] = useState(false);
@@ -328,8 +328,10 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
   const rail = mode === 2 && !combined && !regional;
   const [selectedTier, setTier] = useState("standard");
   const showTier = mode === 0 || combined || (rail && access);
-  const fareTier = showTier ? selectedTier : "standard";
-  useEffect(() => setTier("standard"), [user?.id]);
+  const approved = benefit?.status === "approved" ? benefit.tier : null;
+  const fareTier =
+    showTier && selectedTier === approved ? selectedTier : "standard";
+  useEffect(() => setTier(approved || "standard"), [user?.id, approved]);
   const coaches = {
     open: t("Плацкарт", "Плацкарт", "Open sleeper"),
     coupe: t("Купе", "Купе", "Compartment"),
@@ -1456,7 +1458,14 @@ export default function Planner({ t, user, open, run, busy, dialog }) {
             )}
           </div>
         )}
-        {showTier && <FarePicker t={t} tier={fareTier} onChange={setTier} />}
+        {showTier && (
+          <FarePicker
+            approved={approved}
+            t={t}
+            tier={fareTier}
+            onChange={setTier}
+          />
+        )}
         <button
           className="primary"
           disabled={loading || result?.fare?.left === 0}

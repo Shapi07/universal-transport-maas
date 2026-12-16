@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
 from app.services.fares import cents as _cents, fare_cents, FareTier
-from app.models import BookingDiscount
+from app.models import BookingDiscount, Benefit
 import secrets
 from uuid import uuid4
 
@@ -117,6 +117,10 @@ def create_passenger_booking(
             raise ValueError("The itinerary no longer has a valid connection.")
         base_cents = sum(_cents(s.price) for s in segments)
         total_cents = sum(fare_cents(s.price, s.transport_type, fare_tier) for s in segments)
+        if total_cents < base_cents:
+            benefit = db.get(Benefit, user_id, with_for_update=True)
+            if not benefit or benefit.tier != fare_tier or benefit.state() != "approved":
+                raise PermissionError("An approved, current fare benefit is required.")
         if expected_total is not None and total_cents != _cents(expected_total):
             raise ValueError("The fare changed. Select the route again to review the new price.")
         counts = _seat_counts(db, set(segment_ids))
