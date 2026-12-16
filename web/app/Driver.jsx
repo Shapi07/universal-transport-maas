@@ -273,6 +273,8 @@ export default function Driver({ t, user }) {
               <article className="job" key={r.id}>
                 <div className="row justify-between">
                   <b>
+                    {r.nanny &&
+                      t("Автоняня · ", "Бала тасымалы · ", "Child ride · ")}
                     № {r.id} · {r.tariff}
                   </b>
                   <strong>{money(r.fare)}</strong>

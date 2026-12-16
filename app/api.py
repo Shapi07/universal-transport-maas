@@ -4,7 +4,7 @@ import os
 from sqlalchemy import select
 from app.services import accounts, notifications
 from app.services.fares import FareTier, bus_price, fare_cents
-from app.models import BookingDiscount, Benefit
+from app.models import BookingDiscount, Benefit, NannyDriver, NannyRide
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 from datetime import date, datetime, time, timedelta, timezone
@@ -333,6 +333,7 @@ def booking_view(db, item, *, owner=False):
     if owner and len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "TAXI":
         dispatch = db.get(taxi.TaxiDispatch, item.segment_ids[0])
         if dispatch:
+            result.nanny = db.get(NannyRide, dispatch.segment_id) is not None
             result.taxi_status = driver.status(dispatch, item.legs[0].route_segment)
         pickup = db.get(taxi.TaxiPickup, item.segment_ids[0])
         if dispatch:
@@ -485,9 +486,41 @@ def review_benefit(user_id: int, body: BenefitDecision, db: DB, identity: Identi
 @app.get("/api/admin/accounts")
 def admin_accounts(db: DB, identity: Identity):
     require_role(identity, "ADMIN")
+    approved = set(db.scalars(select(NannyDriver.user_id)))
     return [{"user": dto.UserView.model_validate(user), "suspended": credential.suspended,
+             "nanny_approved": user.id in approved,
              "assigned_ids": [s.id for s in booking.assigned_segments(db, user.id)]}
             for user, credential in db.query(User, UserCredential).join(UserCredential).order_by(User.email)]
+
+class NannyApproval(BaseModel):
+    approved: bool
+
+
+@app.put("/api/admin/accounts/{user_id}/nanny")
+def approve_driver(user_id: int, body: NannyApproval, db: DB, identity: Identity):
+    actor, _ = require_role(identity, "ADMIN")
+    from sqlalchemy import update
+    db.execute(update(User).where(User.id == user_id).values(id=User.id))
+    user = db.get(User, user_id)
+    credential = db.get(UserCredential, user_id)
+    if not user or user.role != "DRIVER" or not credential or credential.suspended:
+        raise ValueError("Select an active driver.")
+    current = db.get(NannyDriver, user_id)
+    if bool(current) == body.approved:
+        return {"ok": True}
+    if body.approved:
+        db.add(NannyDriver(user_id=user_id))
+    else:
+        active = select(NannyRide.segment_id).join(taxi.TaxiDispatch).where(
+            taxi.TaxiDispatch.driver_id == user_id, taxi.TaxiDispatch.state.in_(driver.ACTIVE))
+        if db.scalar(active):
+            raise HTTPException(409, "Finish the active ride before revoking approval.")
+        db.delete(current)
+    db.add(AuditLog(actor_id=actor.id, action="nanny_approve" if body.approved else "nanny_revoke",
+                    target_type="user", target_id=user_id))
+    db.commit()
+    return {"ok": True}
+
 
 @app.patch("/api/admin/accounts/{user_id}")
 def account_edit(user_id: int, body: dto.AccountEdit, db: DB, identity: Identity):

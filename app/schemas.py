@@ -131,6 +131,7 @@ class BookingView(View):
     review: ReviewView | None = None
     taxi_tracking: RideTracking | None = None
     dropoff_entrance: str | None = None
+    nanny: bool = False
     taxi_status: str | None = None
     taxi_pickup: PickupView | None = None
     id: int

@@ -458,6 +458,16 @@ class TaxiRide(Base):
     digest = Column(String(64), nullable=False)
 
 
+class NannyDriver(Base):
+    __tablename__ = "nanny_drivers"
+    user_id = Column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+
+
+class NannyRide(Base):
+    __tablename__ = "nanny_rides"
+    segment_id = Column(Integer, ForeignKey("taxi_dispatch.segment_id", ondelete="CASCADE"), primary_key=True)
+
+
 class TaxiDispatch(Base):
     __tablename__ = "taxi_dispatch"
     segment_id = Column(ForeignKey("taxi_pickups.segment_id"), primary_key=True)

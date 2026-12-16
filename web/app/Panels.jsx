@@ -270,6 +270,9 @@ export function Passes({ t, run, busy, user, trips }) {
                     b.taxi_pickup.entrance}
               </small>
             )}
+            {b.nanny && (
+              <strong>{t("Автоняня", "Бала тасымалы", "Child ride")}</strong>
+            )}
             {b.taxi_status ? (
               <p className="taxi-state" role="status">
                 {taxiState(t, b.taxi_status)} · {b.legs[0].route_segment.origin}{" "}
@@ -462,6 +465,41 @@ export function Staff({ user, t, busy, run, open }) {
               </label>
               {btn}
             </form>
+            {item.user.role === "DRIVER" && !item.suspended && (
+              <section className="stack rounded-xl p-3 bg-[var(--pale)]">
+                <strong>{t("Автоняня", "Бала тасымалы", "Child ride")}</strong>
+                <small>
+                  {t(
+                    "Демо · выдавайте допуск только после ручной проверки водителя.",
+                    "Демо · жүргізушіні тексергеннен кейін ғана рұқсат беріңіз.",
+                    "Demo · approve only after manually checking the driver.",
+                  )}
+                </small>
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      await api(
+                        "admin/accounts/" + item.user.id + "/nanny",
+                        { approved: !item.nanny_approved },
+                        "PUT",
+                      );
+                      refresh();
+                      reloadLog();
+                    })
+                  }
+                >
+                  {item.nanny_approved
+                    ? t(
+                        "Отозвать допуск",
+                        "Рұқсатты қайтарып алу",
+                        "Revoke approval",
+                      )
+                    : t("Выдать допуск", "Рұқсат беру", "Approve driver")}
+                </button>
+              </section>
+            )}
             {item.user.role === "OPERATOR" && (
               <form
                 onSubmit={submit(

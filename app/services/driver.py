@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from sqlalchemy import select, update, or_, func
 from sqlalchemy.exc import IntegrityError
+from app.models import NannyRide, NannyDriver
 from app.models import RideReview
 
 from app.models import Booking, BookingSegment, RouteSegment, TaxiDispatch, TaxiPickup, TaxiTracking, User
@@ -150,8 +151,12 @@ def board(db, driver_id):
     today = local_time(datetime.utcnow(), "%Y-%m-%d")
     query = orders().where(or_(TaxiDispatch.driver_id == driver_id, TaxiDispatch.state == "waiting"))
     offers, history, active = [], [], None
-    for job, booking, route in db.execute(query.order_by(Booking.id.desc())):
-        row = dict(id=booking.id, state=job.state, fare=booking.total_price,
+    query = query.outerjoin(NannyRide, NannyRide.segment_id == TaxiDispatch.segment_id).add_columns(NannyRide.segment_id)
+    approved = db.get(NannyDriver, driver_id) is not None
+    for job, booking, route, nanny in db.execute(query.order_by(Booking.id.desc())):
+        if nanny and not approved and job.state == "waiting":
+            continue
+        row = dict(id=booking.id, nanny=nanny is not None, state=job.state, fare=booking.total_price,
                    tariff=route.route_name, km=job.km, pickup=local_time(route.departure_time))
         if job.state == "waiting":
             if status(job, route) == "waiting":
@@ -189,6 +194,8 @@ def advance(db, driver_id, booking_id, state):
             raise ValueError("Order is no longer available for this action.")
         job, booking, route = row
         if state == "accepted":
+            if db.get(NannyRide, job.segment_id) and not db.get(NannyDriver, driver_id):
+                raise PermissionError("Driver approval required.")
             if status(job, route) == "expired":
                 raise ValueError("Order expired.")
             if db.scalar(select(TaxiDispatch.segment_id).where(

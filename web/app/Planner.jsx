@@ -337,6 +337,8 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
     coupe: t("Купе", "Купе", "Compartment"),
   };
   const taxi = mode === 1 && !combined;
+  const [nanny, setNanny] = useState(false);
+  useEffect(() => setNanny(false), [user?.id, taxi]);
   const [dropoff, setDropoff] = useState("");
   useEffect(() => setDropoff(""), [to, user?.id]);
   const [entrance, setEntrance] = useState("");
@@ -731,6 +733,7 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
             }
           : { ...requestFor(trip), departures: option.legs.map((l) => l.run) });
       if (taxi) {
+        body.nanny = nanny;
         body.entrance = entrance.trim();
         body.dropoff_entrance = dropoff.trim();
       }
@@ -1084,6 +1087,28 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
                   "Could not sync favorites",
                 )}
               </p>
+            )}
+            {taxi && (
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-[var(--pale)] p-3">
+                <input
+                  type="checkbox"
+                  className="size-5 shrink-0"
+                  checked={nanny}
+                  onChange={(e) => setNanny(e.target.checked)}
+                />
+                <span>
+                  <strong>
+                    {t("Автоняня", "Бала тасымалы", "Child ride")}
+                  </strong>
+                  <small className="block">
+                    {t(
+                      "Демо · только водители с допуском администратора. Без доплаты.",
+                      "Демо · тек әкімші мақұлдаған жүргізушілер. Қосымша ақысыз.",
+                      "Demo · admin-approved drivers only. No extra charge.",
+                    )}
+                  </small>
+                </span>
+              </label>
             )}
             {taxi && (
               <div className="home-pickup">
@@ -1637,6 +1662,8 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
                   {dropoff && " · " + dropoff}
                 </div>
                 <b>
+                  {nanny &&
+                    t("Автоняня · ", "Бала тасымалы · ", "Child ride · ")}
                   {fares[tariff]} · ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
                   {trip.estimate_kzt} ₸
                 </b>

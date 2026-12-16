@@ -8,6 +8,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
+from app.models import NannyRide
 from app.models import (Booking, BookingSettlement, OperatorSegmentGrant,
                         RouteSegment, SegmentCapacity, TaxiRide, TaxiPickup, TaxiTracking, TaxiDispatch, User)
 from app.services.booking import create_passenger_booking
@@ -32,6 +33,7 @@ class Route(BaseModel):
 
 
 class Purchase(Route):
+    nanny: bool = False
     dropoff_entrance: str = Field(default="", max_length=20)
     entrance: str = Field(default="", max_length=20)
     tariff: Literal["economy", "comfort"]
@@ -79,7 +81,7 @@ def purchase(db, user_id, body):
     if price != body.expected_total:
         raise ValueError("Fare changed. Refresh the estimate.")
     key = str(body.checkout_id)
-    digest = sha256(body.model_dump_json().encode()).hexdigest()
+    digest = sha256(body.model_dump_json(exclude=set() if body.nanny else {"nanny"}).encode()).hexdigest()
     try:
         # Serialize retries before looking up the checkout in SQLite.
         db.execute(update(User).where(User.id == user_id).values(id=User.id))
@@ -99,6 +101,9 @@ def purchase(db, user_id, body):
         lon, lat = estimate["points"][1]
         db.add(TaxiDispatch(segment_id=segment_id, km=estimate["km"], end_lon=lon, end_lat=lat))
         db.flush()
+        if body.nanny:
+            db.add(NannyRide(segment_id=segment_id))
+            db.flush()
         db.add(TaxiTracking(segment_id=segment_id, dropoff_entrance=body.dropoff_entrance.strip()))
         return create_passenger_booking(db, user_id, [segment_id], checkout_id=key,
                                         expected_total=price, taxi=True)

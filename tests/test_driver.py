@@ -4,14 +4,40 @@ from test_rest_foundation import login
 from test_search_api import client, search_db
 
 
-def order(client, passenger):
+def order(client, passenger, *, nanny=False):
     route = dict(start=dict(name="Дом", pos=[57.217321, 50.2817486]),
                  end=dict(name="Центр", pos=[57.17, 50.29]))
     fare = client.post("/api/taxi/quote", json=route).json()["fares"]["economy"]
     r = client.post("/api/taxi/bookings",headers=passenger,json=dict(**route,
-        entrance="7", dropoff_entrance="2Б", tariff="economy",checkout_id=str(uuid4()),expected_total=fare))
+        nanny=nanny, entrance="7", dropoff_entrance="2Б", tariff="economy",checkout_id=str(uuid4()),expected_total=fare))
     assert r.status_code == 201, r.text
     return r.json()
+
+
+def test_nanny(client, search_db):
+    p, d, a = [login(client, role) for role in ("passenger","driver","admin")]
+    uid = client.get("/api/auth/me", headers=d).json()["id"]
+    path = f"/api/admin/accounts/{uid}/nanny"
+    def grant(value, actor=a):
+        return client.put(path, headers=actor, json={"approved":value})
+    assert grant(True, d).status_code == 403
+    trip = order(client,p,nanny=True)
+    assert trip["nanny"]
+    accept = f"/api/driver/{trip['id']}/accepted"
+    assert not client.get("/api/driver",headers=d).json()["offers"]
+    assert not client.get("/api/notifications",headers=d).json()["items"]
+    assert client.post(accept,headers=d).status_code == 403
+    assert grant(True).status_code == 200
+    assert client.get("/api/driver",headers=d).json()["offers"][0]["nanny"]
+    assert grant(False).status_code == 200
+    assert client.post(accept,headers=d).status_code == 403
+    assert grant(True).status_code == 200
+    assert client.post(accept,headers=d).json()["active"]["nanny"]
+    assert grant(False).status_code == 409
+    fix = {"lon":57.2,"lat":50.28,"accuracy":7}
+    assert client.post(f"/api/driver/{trip['id']}/location",headers=d,json=fix).status_code == 200
+    booking = client.get("/api/bookings",headers=p).json()[0]
+    assert booking["taxi_tracking"]["position"]["pos"] == [57.2,50.28]
 
 
 def test_driver_flow(client, search_db):

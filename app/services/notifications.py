@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import delete, func, select, update
 
+from app.models import NannyRide, NannyDriver
 from app.models import Notification, TaxiDispatch, User, UserCredential
 from app.timeutils import local_time
 
@@ -32,6 +33,8 @@ def booked(db, booking, taxi):
     if taxi and db.get(TaxiDispatch, booking.segment_ids[0]):
         drivers = select(User.id).join(UserCredential, UserCredential.user_id == User.id).where(
             User.role == "DRIVER", UserCredential.suspended.is_(False))
+        if db.get(NannyRide, booking.segment_ids[0]):
+            drivers = drivers.where(User.id.in_(select(NannyDriver.user_id)))
         for driver in db.scalars(drivers):
             notify(db, booking, "offer", driver=driver)
 
