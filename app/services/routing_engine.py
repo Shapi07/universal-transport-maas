@@ -19,7 +19,7 @@ from app.services.booking import _seat_counts, _capacity
 from app.services.walking_transfers import WalkEstimate, WalkingTransfers
 
 
-DEMO_ONLY = ~RouteSegment.id.in_(select(TaxiRide.segment_id)) & ~RouteSegment.id.in_(select(CityRide.segment_id))
+DEMO_ONLY = (RouteSegment.transport_type != "CAR") & ~RouteSegment.id.in_(select(TaxiRide.segment_id)) & ~RouteSegment.id.in_(select(CityRide.segment_id))
 
 
 def get_all_locations(db: Session) -> List[str]:

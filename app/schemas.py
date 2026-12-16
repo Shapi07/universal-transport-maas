@@ -125,7 +125,14 @@ class DiscountView(View):
     saved_cents: int
 
 
+class CarView(BaseModel):
+    id: str
+    state: str
+    expires_at: datetime
+
+
 class BookingView(View):
+    car: CarView | None = None
     discount: DiscountView | None = None
     driver_rating: DriverRating | None = None
     review: ReviewView | None = None

@@ -458,6 +458,15 @@ class TaxiRide(Base):
     digest = Column(String(64), nullable=False)
 
 
+class CarRental(Base):
+    __tablename__ = "car_rentals"
+    segment_id = Column(Integer, ForeignKey("route_segments.id", ondelete="CASCADE"), primary_key=True)
+    car_id = Column(String(16), nullable=False)
+    active_car = Column(String(16), unique=True)
+    state = Column(String(16), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+
+
 class NannyDriver(Base):
     __tablename__ = "nanny_drivers"
     user_id = Column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)

@@ -416,6 +416,15 @@ if __name__ == "__main__":
                 page.locator(".inbox-bell").click()
                 page.locator(".notice-item[data-kind=completed]").wait_for(timeout=15000)
                 assert page.locator(".notice-item[data-kind=accepted].unread").count() == 0
+                page.get_by_role("button",name="Close",exact=True).click()
+                page.get_by_role("button",name="My passes",exact=True).first.click()
+                page.set_viewport_size({"width":375,"height":812})
+                page.get_by_text("Car sharing",exact=True).click()
+                page.get_by_role("button",name="Rent · 1200 ₸").first.click()
+                for label in ("Unlock car","Lock car","End rental"):
+                    page.locator(".car-key").get_by_role("button",name=label,exact=True).click()
+                page.locator(".car-key").get_by_text("Rental complete").wait_for()
+                assert page.evaluate("document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             except Exception:
                 print(errors, page.locator(".results").all_inner_texts()[:1])

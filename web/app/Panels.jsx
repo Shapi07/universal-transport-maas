@@ -1,3 +1,4 @@
+import { Fleet, CarKey } from "./Cars";
 import { BenefitQueue } from "./Benefits";
 import { FareSaving } from "./Fares";
 import { DriverScore, ReviewForm } from "./Reviews";
@@ -225,6 +226,18 @@ export function Passes({ t, run, busy, user, trips }) {
   return (
     <div className="stack">
       {status}
+      {user.role === "PASSENGER" && (
+        <Fleet
+          key={rows
+            ?.filter((x) => x.car)
+            .map((x) => x.id + x.car.state)
+            .join()}
+          t={t}
+          run={run}
+          busy={busy}
+          refresh={refresh}
+        />
+      )}
       {rows?.length === 0 && (
         <p>{t("Билетов пока нет", "Билет жоқ", "No passes yet")}</p>
       )}
@@ -273,7 +286,9 @@ export function Passes({ t, run, busy, user, trips }) {
             {b.nanny && (
               <strong>{t("Автоняня", "Бала тасымалы", "Child ride")}</strong>
             )}
-            {b.taxi_status ? (
+            {b.car ? (
+              <CarKey t={t} b={b} busy={busy} run={run} refresh={refresh} />
+            ) : b.taxi_status ? (
               <p className="taxi-state" role="status">
                 {taxiState(t, b.taxi_status)} · {b.legs[0].route_segment.origin}{" "}
                 → {b.legs[0].route_segment.destination}
@@ -301,7 +316,7 @@ export function Passes({ t, run, busy, user, trips }) {
                 ₸
               </p>
             )}
-            {valid && paid && (
+            {valid && paid && b.qr_code_payload && (
               <>
                 <QRCodeSVG
                   value={b.qr_code_payload}
@@ -324,18 +339,20 @@ export function Passes({ t, run, busy, user, trips }) {
                 </details>
               </>
             )}
-            {(b.taxi_status
-              ? ["waiting", "accepted", "arrived", "expired"].includes(
-                  b.taxi_status,
-                )
-              : current &&
-                utc(b.legs[0].scheduled_pickup_time) > new Date()) && (
+            {(b.car
+              ? b.car.state === "reserved"
+              : b.taxi_status
+                ? ["waiting", "accepted", "arrived", "expired"].includes(
+                    b.taxi_status,
+                  )
+                : current &&
+                  utc(b.legs[0].scheduled_pickup_time) > new Date()) && (
               <details>
                 <summary>
                   {t("Отменить билет", "Билетті қайтару", "Cancel ticket")}
                 </summary>
                 <p>
-                  {user.role === "ADMIN" || b.taxi_status
+                  {user.role === "ADMIN" || b.car || b.taxi_status
                     ? "100%"
                     : "≥24h · 100% / 2–24h · 50% / <2h · 0%"}
                 </p>

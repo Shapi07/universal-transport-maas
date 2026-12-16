@@ -132,7 +132,7 @@ def routes(query: Annotated[SearchQuery, Query()], db: Annotated[Session, Depend
 from app import schemas as dto
 from app.config import UserRole
 from app.models import FavoritePlace, User, UserCredential, RouteSegment, Booking, BookingSettlement, AuditLog
-from app.services import connections, rail, taxi, driver, auth, booking, operations, disruption_engine, timetable
+from app.services import cars, connections, rail, taxi, driver, auth, booking, operations, disruption_engine, timetable
 
 security = HTTPBearer(auto_error=False)
 DB = Annotated[Session, Depends(get_db)]
@@ -330,6 +330,14 @@ def route_view(db, route):
 
 def booking_view(db, item, *, owner=False):
     result = dto.BookingView.model_validate(item)
+    if len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "CAR":
+        car = db.get(cars.CarRental, item.segment_ids[0])
+        if car:
+            expired = car.expires_at <= datetime.utcnow() and item.status == "confirmed"
+            result.car = dto.CarView(id=car.car_id, state="expired" if expired else car.state,
+                                     expires_at=car.expires_at.replace(tzinfo=timezone.utc))
+            if not owner:
+                result.qr_code_payload = ""
     if owner and len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "TAXI":
         dispatch = db.get(taxi.TaxiDispatch, item.segment_ids[0])
         if dispatch:
@@ -359,7 +367,7 @@ def booking_view(db, item, *, owner=False):
 
 @app.get("/api/segments", response_model=list[dto.RouteView])
 def segments(db: DB):
-    return [route_view(db, item) for item in db.query(RouteSegment).filter(~RouteSegment.id.in_(db.query(taxi.TaxiRide.segment_id))).order_by(RouteSegment.departure_time, RouteSegment.id)]
+    return [route_view(db, item) for item in db.query(RouteSegment).filter(RouteSegment.transport_type != "CAR", ~RouteSegment.id.in_(db.query(taxi.TaxiRide.segment_id))).order_by(RouteSegment.departure_time, RouteSegment.id)]
 
 @app.get("/api/bookings", response_model=list[dto.BookingView])
 def bookings(db: DB, identity: Identity):
@@ -636,6 +644,24 @@ class AddressQuery(BaseModel):
 def city_addresses(body: AddressQuery):
     from app.services.mobility import addresses
     return addresses(body.q)
+
+
+@app.get("/api/cars")
+def fleet(db: DB, identity: Identity):
+    require_role(identity, "PASSENGER")
+    return cars.fleet(db)
+
+
+@app.post("/api/cars", response_model=dto.BookingView, status_code=201)
+def rent_car(body: cars.Purchase, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return booking_view(db, cars.purchase(db, user.id, body), owner=True)
+
+
+@app.post("/api/cars/{booking_id}/{action}", response_model=dto.BookingView)
+def car_action(booking_id: int, action: Literal["unlock","lock","finish"], body: cars.Key, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return booking_view(db, cars.control(db, user.id, booking_id, action, body.key), owner=True)
 
 
 @app.post("/api/taxi/quote")

@@ -11,7 +11,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import UserRole, settings
-from app.models import TaxiTracking, TaxiDispatch, ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
+from app.models import CarRental, TaxiTracking, TaxiDispatch, ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
 from app.services.auth import session_user
 from app.services.audit import record
 from app.services import notifications
@@ -71,7 +71,7 @@ def create_passenger_booking(
     db: Session, user_id: int, segment_ids: list[int], payment_method: str = "mock_credit_card",
     *, checkout_id: str | None = None, expected_total: float | None = None,
     heavy_luggage: bool = False, reduced_mobility: bool = False, city: bool = False, taxi: bool = False,
-    connection_digest: str | None = None, fare_tier: FareTier = "standard",
+    rental: bool = False, connection_digest: str | None = None, fare_tier: FareTier = "standard",
 ) -> Booking:
     if not segment_ids or len(segment_ids) != len(set(segment_ids)):
         raise ValueError("Select existing, distinct segments to book.")
@@ -80,6 +80,8 @@ def create_passenger_booking(
     request_id = checkout_id or str(uuid4())
     try:
         segments = _lock_segments(db, segment_ids)
+        if not rental and any(s.transport_type == "CAR" for s in segments):
+            raise ValueError("Use car checkout.")
         if not taxi and db.scalar(select(TaxiRide.segment_id).where(TaxiRide.segment_id.in_(segment_ids))):
             raise ValueError("Use taxi checkout.")
         if not city and db.scalar(select(CityRide.segment_id).where(CityRide.segment_id.in_(segment_ids))):
@@ -101,7 +103,7 @@ def create_passenger_booking(
             raise ValueError("Passenger account not found.")
         now = datetime.utcnow()
         if len(segments) != len(segment_ids) or any(
-            segment.status.lower() == "cancelled" or departure_at(segment) <= now
+            segment.status.lower() == "cancelled" or (not rental and departure_at(segment) <= now)
             or segment.arrival_time <= segment.departure_time for segment in segments
         ):
             raise ValueError("A selected segment is unavailable.")
@@ -167,10 +169,15 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
             return (receipt.refund_cents or 0) if receipt else 0
         now = datetime.utcnow()
         departure = min((leg.scheduled_pickup_time for leg in booking.legs), default=now)
+        car = db.get(CarRental, booking.segment_ids[0]) if booking.legs[0].route_segment.transport_type == "CAR" else None
+        if car:
+            if car.state != "reserved" or car.expires_at <= now:
+                raise ValueError("Only an unused reservation can be refunded.")
+            car.state, car.active_car = "cancelled", None
         dispatch = None
         if len(booking.legs) == 1 and booking.legs[0].route_segment.transport_type == "TAXI":
             dispatch = db.get(TaxiDispatch, booking.segment_ids[0])
-        if booking.status.lower() not in ACTIVE or (departure <= now and not admin_token and not dispatch):
+        if booking.status.lower() not in ACTIVE or (departure <= now and not admin_token and not dispatch and not car):
             raise ValueError("Only upcoming bookings can be cancelled.")
         if dispatch:
             if dispatch.state in ("riding", "completed") and not admin_token:
@@ -181,7 +188,7 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
                 tracking.clear_position()
         refund = 0
         if receipt:
-            rate = 1 if admin_token or dispatch else settings.cancellation_policy.calculate_refund_rate(departure, now)
+            rate = 1 if admin_token or dispatch or car else settings.cancellation_policy.calculate_refund_rate(departure, now)
             refund = _cents(Decimal(receipt.paid_cents) * Decimal(str(rate)) / 100)
             receipt.refund_cents = refund
         booking.status = "cancelled"
