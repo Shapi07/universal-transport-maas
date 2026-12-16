@@ -6,7 +6,9 @@ from app.services.mobility import distance
 
 from pydantic import BaseModel, Field, model_validator
 
-from sqlalchemy import select, update, or_
+from sqlalchemy import select, update, or_, func
+from sqlalchemy.exc import IntegrityError
+from app.models import RideReview
 
 from app.models import Booking, BookingSegment, RouteSegment, TaxiDispatch, TaxiPickup, TaxiTracking, User
 from app.services.audit import record
@@ -116,6 +118,34 @@ def passenger_view(db, job, pickup, tracking):
                 path=drive([pickup.longitude, pickup.latitude], end))
 
 
+def rate(db, passenger_id, booking_id, stars, comment):
+    booking = db.scalar(select(Booking).where(Booking.id == booking_id,
+                        Booking.user_id == passenger_id).with_for_update())
+    if not booking:
+        raise LookupError("Ride not found.")
+    job = db.get(TaxiDispatch, booking.segment_ids[0]) if len(booking.legs) == 1 else None
+    if (not job or job.state != "completed" or not job.driver_id
+            or booking.status != "completed" or job.driver_id == passenger_id):
+        raise ValueError("Only completed taxi rides can be rated.")
+    review = RideReview(booking_id=booking.id, driver_id=job.driver_id,
+                        stars=stars, comment=comment.strip())
+    db.add(review)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if db.get(RideReview, booking_id):
+            raise ValueError("Ride already rated.") from None
+        raise
+    return review
+
+
+def rating(db, driver_id):
+    average, count = db.execute(select(func.avg(RideReview.stars), func.count())
+                                .where(RideReview.driver_id == driver_id)).one()
+    return dict(average=round(float(average), 2) if count else None, count=count)
+
+
 def board(db, driver_id):
     today = local_time(datetime.utcnow(), "%Y-%m-%d")
     query = orders().where(or_(TaxiDispatch.driver_id == driver_id, TaxiDispatch.state == "waiting"))
@@ -138,7 +168,11 @@ def board(db, driver_id):
                           position=live_position(job, pickup, tracking),
                           pos=start, end=end, entrance=pickup.entrance, path=drive(start, end))
     history.sort(key=lambda item: item["finished"], reverse=True)
-    return dict(active=active, offers=[] if active else offers, history=history,
+    recent = db.scalars(select(RideReview).where(RideReview.driver_id == driver_id)
+                        .order_by(RideReview.created_at.desc(), RideReview.booking_id.desc()).limit(10))
+    reviews = [dict(stars=r.stars, comment=r.comment, date=local_time(r.created_at, "%Y-%m-%d"))
+               for r in recent]
+    return dict(rating=rating(db, driver_id), reviews=reviews, active=active, offers=[] if active else offers, history=history,
                 earnings=sum(item["fare"] for item in history))
 
 

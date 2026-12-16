@@ -1,3 +1,4 @@
+import { DriverScore, ReviewForm } from "./Reviews";
 import LiveRide from "./LiveRide";
 import { useEffect, useState } from "react";
 import { taxiState } from "./planner.mjs";
@@ -276,6 +277,10 @@ export function Passes({ t, run, busy, user, trips }) {
                 {t("Вход у финиша", "Межедегі кіреберіс", "Drop-off entrance")}{" "}
                 · {b.dropoff_entrance}
               </small>
+            )}
+            {b.driver_rating && <DriverScore rating={b.driver_rating} t={t} />}
+            {b.taxi_status === "completed" && user.role === "PASSENGER" && (
+              <ReviewForm b={b} t={t} busy={busy} run={run} refresh={refresh} />
             )}
             {b.taxi_tracking && <RideTracking b={b} t={t} offline={offline} />}
             {paid?.refund_cents != null && (

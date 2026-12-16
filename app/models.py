@@ -442,6 +442,17 @@ class TaxiDispatch(Base):
     completed_at = Column(DateTime)
 
 
+class RideReview(Base):
+    __tablename__ = "ride_reviews"
+    __table_args__ = (CheckConstraint("stars BETWEEN 1 AND 5"),)
+
+    booking_id = Column(ForeignKey("bookings.id", ondelete="CASCADE"), primary_key=True)
+    driver_id = Column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
+    stars = Column(Integer, nullable=False)
+    comment = Column(String(500), nullable=False, default="")
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
 class TaxiTracking(Base):
     """One latest fix per dispatch, never a location history."""
     __tablename__ = "taxi_tracking"

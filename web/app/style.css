@@ -2019,3 +2019,53 @@ main.driver-main {
 @media (max-width: 430px) {
   .bar:has(.inbox-bell) .brand span { display: none; }
 }
+.driver-score {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.driver-score small { color: var(--muted); }
+.driver-score > span, .review-content > span {
+  color: var(--accent);
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+.driver-reviews article {
+  border-top: 1px solid var(--border);
+  padding-block: 12px;
+}
+.driver-reviews summary { padding-block: 12px; }
+.ride-review {
+  display: grid;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.ride-review legend { font-weight: 800; }
+.review-content p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.review-stars { display: flex; flex-wrap: wrap; gap: 2px; }
+.review-stars button {
+  color: var(--muted);
+  font-size: 27px;
+  padding: 0;
+  border-radius: 12px;
+}
+.review-stars button.selected { color: var(--accent); }
+.review-stars button[aria-pressed="true"] { background: var(--pink); color: #571131; }
+.ride-review textarea {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 6px;
+  resize: vertical;
+  background: var(--soft);
+  color: var(--ink);
+}

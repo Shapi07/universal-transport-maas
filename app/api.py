@@ -328,7 +328,12 @@ def booking_view(db, item, *, owner=False):
             if tracking:
                 result.dropoff_entrance = tracking.dropoff_entrance
             view = driver.passenger_view(db, dispatch, pickup, tracking)
+            if dispatch.state == "completed":
+                review = db.get(driver.RideReview, item.id)
+                if review:
+                    result.review = dto.ReviewView.model_validate(review)
             if view:
+                result.driver_rating = dto.DriverRating(**driver.rating(db, dispatch.driver_id))
                 result.taxi_tracking = dto.RideTracking(**view)
         if pickup:
             result.taxi_pickup = dto.PickupView(pos=(pickup.longitude, pickup.latitude), entrance=pickup.entrance)
@@ -353,6 +358,17 @@ def checkout(body: dto.Checkout, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
     item = booking.create_passenger_booking(db, user.id, **body.model_dump())
     return booking_view(db, item)
+
+@app.post("/api/bookings/{booking_id}/review", response_model=dto.ReviewView, status_code=201)
+def review_ride(booking_id: int, body: dto.ReviewInput, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    try:
+        return driver.rate(db, user.id, booking_id, body.stars, body.comment)
+    except LookupError as error:
+        raise HTTPException(404, "Ride not found.") from error
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
+
 
 @app.post("/api/bookings/{booking_id}/cancel")
 def cancel(booking_id: int, db: DB, identity: Identity):

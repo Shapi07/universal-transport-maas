@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { DriverReviews } from "./Reviews";
 import LiveRide from "./LiveRide";
 import {
   CarFront,
@@ -248,6 +249,7 @@ export default function Driver({ t, user }) {
                 {data.history.length}
               </span>
             </div>
+            <DriverReviews data={data} t={t} />
             <h2 role="status">
               {active
                 ? taxiState(t, active.state)

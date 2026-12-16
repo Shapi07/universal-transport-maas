@@ -103,7 +103,24 @@ class RideTracking(BaseModel):
     position: DriverPosition | None
 
 
+class ReviewInput(Input):
+    stars: int = Field(strict=True, ge=1, le=5)
+    comment: str = Field(default="", max_length=500)
+
+
+class ReviewView(View):
+    stars: int
+    comment: str
+
+
+class DriverRating(View):
+    average: float | None
+    count: int
+
+
 class BookingView(View):
+    driver_rating: DriverRating | None = None
+    review: ReviewView | None = None
     taxi_tracking: RideTracking | None = None
     dropoff_entrance: str | None = None
     taxi_status: str | None = None
