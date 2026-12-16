@@ -12,6 +12,7 @@ from app.config import UserRole, settings
 from app.models import TaxiTracking, TaxiDispatch, ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
 from app.services.auth import session_user
 from app.services.audit import record
+from app.services import notifications
 from app.timeutils import departure_at
 from app.services.walking_transfers import WalkingTransfers
 
@@ -133,6 +134,7 @@ def create_passenger_booking(
         if connection_digest:
             db.add(ConnectionReceipt(booking_id=booking.id, digest=connection_digest))
         db.add(BookingSettlement(booking_id=booking.id, checkout_id=request_id, paid_cents=total_cents))
+        notifications.booked(db, booking, taxi)
         db.commit()
         return booking
     except Exception:
@@ -178,6 +180,10 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
             leg.segment_status = "cancelled"
         record(db, actor.id, "forced_refund" if admin_token else "passenger_refund", "booking", booking.id,
                f"simulated_refund_cents={refund}")
+        notifications.schedule(db, booking)
+        notifications.notify(db, booking, "refund", f"{refund / 100:g}")
+        if dispatch and dispatch.driver_id:
+            notifications.notify(db, booking, "cancelled", driver=dispatch.driver_id)
         db.commit()
         return refund
     except Exception:

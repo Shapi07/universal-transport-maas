@@ -10,6 +10,7 @@ from sqlalchemy import select, update, or_
 
 from app.models import Booking, BookingSegment, RouteSegment, TaxiDispatch, TaxiPickup, TaxiTracking, User
 from app.services.audit import record
+from app.services import notifications
 from app.services.driving import drive
 from app.timeutils import local_time
 
@@ -66,6 +67,10 @@ def locate(db, driver_id, booking_id, fix):
                 return {"sharing": True, "ignored": True}
             tracking.longitude, tracking.latitude = fix.lon, fix.lat
             tracking.accuracy, tracking.updated_at = fix.accuracy, captured
+            if row[0].state == "accepted" and fix.accuracy <= 100:
+                pickup = db.get(TaxiPickup, segment)
+                if pickup and distance([fix.lon, fix.lat], [pickup.longitude, pickup.latitude]) <= 500:
+                    notifications.nearby(db, row[1])
         db.add(tracking)
         db.commit()
         return {"sharing": fix.lon is not None}
@@ -166,6 +171,7 @@ def advance(db, driver_id, booking_id, state):
             job.completed_at = datetime.utcnow()
             booking.status = "completed"
             booking.legs[0].segment_status = "completed"
+        notifications.notify(db, booking, state)
         record(db, driver_id, "taxi_" + state, "booking", booking.id)
         db.commit()
     except Exception:

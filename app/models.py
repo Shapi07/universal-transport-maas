@@ -20,6 +20,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Index,
     CheckConstraint,
 )
 from sqlalchemy.orm import declarative_base, relationship
@@ -294,6 +295,20 @@ class BookingSegment(Base):
     @property
     def arrival_time(self):
         return self.scheduled_pickup_time + (self.route_segment.arrival_time - self.route_segment.departure_time)
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    __table_args__ = (Index("ix_notification_inbox", "user_id", "role", "available_at", "id"),)
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    booking_id = Column(ForeignKey("bookings.id", ondelete="CASCADE"), nullable=False, index=True)
+    role = Column(String(20), nullable=False)
+    kind = Column(String(24), nullable=False)
+    detail = Column(String(64), nullable=False, default="")
+    available_at = Column(DateTime, nullable=False)
+    read_at = Column(DateTime)
 
 
 class AuditLog(Base):

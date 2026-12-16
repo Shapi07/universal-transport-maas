@@ -2,7 +2,7 @@
 from contextlib import asynccontextmanager
 import os
 from sqlalchemy import select
-from app.services import accounts
+from app.services import accounts, notifications
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated, Literal
 
@@ -237,6 +237,23 @@ def reset_password(body: ResetPassword, db: DB):
     user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
     accounts.consume(db, user, "reset", body.code, body.password)
     return {"ok": True}
+
+
+class ReadNotifications(dto.Input):
+    ids: list[int] = Field(min_length=1, max_length=200)
+
+
+@app.get("/api/notifications")
+def inbox(db: DB, identity: Identity, limit: int = Query(30, ge=1, le=200),
+          offset: int = Query(0, ge=0, le=2147483647)):
+    user, _ = require_role(identity, "PASSENGER", "DRIVER")
+    return notifications.feed(db, user, limit, offset)
+
+
+@app.post("/api/notifications/read")
+def read_notifications(body: ReadNotifications, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER", "DRIVER")
+    return notifications.mark_read(db, user, body.ids)
 
 
 class FavoriteInput(dto.Input):

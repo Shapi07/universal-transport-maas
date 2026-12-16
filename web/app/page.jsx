@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { Avatar, Profile, GoogleButton, Reset } from "./Account";
+import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
 import Driver from "./Driver";
 import Planner from "./Planner.jsx";
@@ -57,6 +58,7 @@ export default function Home() {
     };
   }, []);
   const driver = user?.role === "DRIVER";
+  const inbox = useInbox(user, modal);
   const trips = useTrips(user, modal === "passes");
   const dialog = useRef(null);
   const t = (...s) => s[lang] || s[0];
@@ -127,6 +129,7 @@ export default function Home() {
     );
   }
   const titles = {
+    notifications: t("Уведомления", "Хабарламалар", "Notifications"),
     reset: t(
       "Восстановление доступа",
       "Құпиясөзді қалпына келтіру",
@@ -200,6 +203,14 @@ export default function Home() {
             </nav>
           )}
           <div className="tools">
+            {inbox.enabled && (
+              <InboxBell
+                inbox={inbox}
+                title={titles.notifications}
+                t={t}
+                open={open}
+              />
+            )}
             <span className="city">
               <MapPin />
               {t("Актобе", "Ақтөбе", "Aktobe")}
@@ -477,6 +488,9 @@ export default function Home() {
                 {t("Выйти", "Шығу", "Sign out")}
               </button>
             </div>
+          )}
+          {modal === "notifications" && inbox.enabled && (
+            <Inbox {...props} inbox={inbox} />
           )}
           {modal === "board" && <Board {...props} />}
           {modal === "passes" && user && <Passes {...props} trips={trips} />}

@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 
 from app.models import TaxiRide, Booking, BookingSegment, DisruptionLog, RouteSegment
 from app.services.audit import record
+from app.services import notifications
 from app.services.booking import ACTIVE, _lock_segments, _seat_counts, _capacity
 from app.services.operations import require_segment_actor
 from app.services.walking_transfers import WalkingTransfers
@@ -104,6 +105,7 @@ def handle_segment_delay(db, segment_id, delay_minutes, reason="Technical disrup
                 db.flush()
             booking.status = "rescheduled"
             db.flush()
+            notifications.changed(db, booking, segment_id, cancelled, delay_minutes, taxis, unresolved)
             details.append({"booking_id": booking.id, "booking_reference": booking.booking_reference,
                 "passenger_name": booking.user.name, "passenger_phone": "N/A", "taxis_rescheduled": taxis,
                 "rescheduled_reason": "Connection requires assistance; 0 KZT penalty." if unresolved
