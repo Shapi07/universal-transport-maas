@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="332" viewBox="0 0 1280 332" role="img" aria-labelledby="title desc">
+<title id="title">LezdeZheT · Ақтөбе</title>
+<desc id="desc">Схема пересадки с автобуса 46 на автобус 8 по пути от ЖК Сункар через Сапар в аэропорт Актобе.</desc>
+<defs>
+ <pattern id="blocks" width="148" height="108" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)">
+  <path d="M0 0H148V108H0ZM52 0V108M52 44H148" fill="none" stroke="#342731" stroke-width="5"/>
+ </pattern>
+ <linearGradient id="fade"><stop offset="0.32" stop-color="#171219"/><stop offset="1" stop-color="#171219" stop-opacity="0"/></linearGradient>
+ <clipPath id="frame"><rect width="1280" height="332" rx="30"/></clipPath>
+</defs>
+<g clip-path="url(#frame)" font-family="Segoe UI,Arial,sans-serif">
+ <rect width="1280" height="332" fill="#171219"/>
+ <rect width="1280" height="332" fill="url(#blocks)"/>
+ <path d="M961 -20C1000 65 963 117 1030 182S1076 250 1120 353" stroke="#423255" stroke-width="25" fill="none"/>
+ <rect width="1280" height="332" fill="url(#fade)"/>
+ <g transform="translate(60 52)">
+  <rect width="50" height="50" rx="15" fill="#ffc1d7"/>
+  <path d="M9 30L22 11H40L27 29H37L32 37H12L26 20H20Z" fill="#321322"/>
+  <text x="70" y="34" fill="#ffc1d7" font-size="21" font-weight="700" letter-spacing="3">АҚТӨБЕ  /  KZ</text>
+  <text y="151" x="-4" fill="#fff8fb" font-size="91" font-weight="800" letter-spacing="-4">Lezde<tspan fill="#ffc1d7">ZheT</tspan></text>
+  <text y="209" fill="#f4dbe6" font-size="26">Автобус · Такси · Поезд · Каршеринг</text>
+ </g>
+ <g fill="none" stroke-linecap="round">
+  <path d="M575 235H700Q720 235 735 220L823 132Q838 117 860 117H911" stroke="#ff91ba" stroke-width="13"/>
+  <path d="M911 117H981Q1001 117 1016 132L1084 200Q1099 215 1118 215H1200" stroke="#fff4f8" stroke-width="13"/>
+  <path d="M911 117L817 23V-20M911 117L935 141V353" stroke="#907d8c" stroke-dasharray="4 13" stroke-width="5"/>
+ </g>
+ <g fill="#171219" stroke="#ffc1d7" stroke-width="6">
+  <circle cx="575" cy="235" r="13"/><circle cx="701" cy="235" r="8"/><circle cx="819" cy="136" r="8"/>
+  <circle cx="911" cy="117" r="21" stroke="#fff"/><circle cx="911" cy="117" r="10"/>
+  <circle cx="1090" cy="206" r="8" stroke="#fff"/><circle cx="1200" cy="215" r="13" stroke="#fff"/>
+ </g>
+ <g fill="#fff8fb" font-weight="600" font-size="22">
+  <text x="562" y="286">ЖК Сункар</text><text x="911" y="73" text-anchor="middle">Сапар</text><text x="1214" y="266" text-anchor="end">Аэропорт</text>
+  <rect x="623" y="166" width="64" height="42" rx="13" fill="#ffbad4"/><rect x="1080" y="120" width="56" height="42" rx="13"/>
+  <g text-anchor="middle" fill="#241522" font-size="25" font-weight="700"><text x="655" y="196">46</text><text x="1108" y="150">8</text></g>
+ </g>
+</g>
+</svg>

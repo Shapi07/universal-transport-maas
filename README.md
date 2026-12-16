@@ -1,68 +1,81 @@
+<a id="top"></a>
+
+![LezdeZheT — Ақтөбе. Схема поездки от ЖК Сункар до аэропорта с пересадкой на «Сапаре»](docs/images/lezdezhet.svg)
+
 <div align="center">
 
-**АҚТӨБЕ　 /　 АКТОБЕ　 /　 AKTOBE**
+**АҚТӨБЕ　 /　 АКТОБЕ　 /　 AKTOBE**　 ·　 **MaaS**　 ·　 **Sprint 3.2.0**
 
 # LezdeZheT
 
-**One journey. Three ways to travel. One QR pass.**
+Планируйте поездку по Актобе от двери до двери. Сравните время и стоимость, выберите пересадки и получите один QR-билет на весь маршрут.
 
-Plan a bus ride across Aktobe, add a taxi to the station and catch a train to Atyrau, Astana, Almaty-1 or Oral.
-
-[**Quick start**](#quick-start)　·　[**Try a journey**](#try-a-journey)　·　[**Демо на русском**](#демо-на-русском)　·　[**Architecture**](#architecture)　·　[**Technical guide**](docs/guide.md)
+[**Открыть демо ↗**](https://lezdezhet-aktobe.onrender.com/)　 ·　 [Запустить локально](#start)　 ·　 [Демо-аккаунты](#accounts)　 ·　 [English](#english)
 
 </div>
 
-![LezdeZheT showing the transfer from bus 46 to bus 8 at Sapar on the way to Aktobe Airport](docs/images/aktobe.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/aktobe-dark.png">
+  <img src="docs/images/aktobe-light.png" width="100%" alt="Поиск в LezdeZheT. Два автобуса до аэропорта, пересадка на автовокзале Сапар, общая стоимость 160 ₸.">
+</picture>
 
 <div align="center">
 
-**16 searchable bus routes**　 ·　 **4 intercity destinations**　 ·　 **Қазақша / Русский / English**
+**16 автобусных маршрутов**　 ·　 **4 железнодорожных направления**　 ·　 **Қазақша / Русский / English**
 
-<sub>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</sub>
+<sub>[Светлая тема](docs/images/aktobe-light.png)　·　[Тёмная тема](docs/images/aktobe-dark.png)　·　Карта © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · ODbL</sub>
 
 </div>
 
-LezdeZheT is a Mobility as a Service (MaaS) prototype for **Aktobe, Kazakhstan**. It works backwards from the train departure to find a way to the station, checks available seats and prices the whole journey before checkout.
-
 > [!IMPORTANT]
-> **Local demonstration only.** Schedules are estimates, fares and seat inventories are simulated, and QR passes work only inside the demo. The app does not charge passengers, dispatch drivers or sell railway tickets.
+> Это учебный прототип. Билеты, оплата, заказы такси и цифровые ключи действуют только внутри демо. Используйте вымышленные данные и тестовые адреса. Версия на Render может отличаться от локальной сборки и запускаться с задержкой после простоя.
 
-## Try a journey
+[Маршруты](#journeys)　 ·　 [Каршеринг](#cars)　 ·　 [Архитектура](#architecture)　 ·　 [Проверки](#verification)　 ·　 [История спринтов](#history)
 
-Choose **Bus → Stops near me** to see the closest boarding point, routes and next stops without entering a destination. The browser checks up to five mapped platforms within 2 km by straight-line distance. Only services in the local dataset are shown.
+<a id="journeys"></a>
 
-Choose **Train → Intercity → Include station transfer**. Start at **ЖК Сункар**, select **Atyrau** and compare the routes. Here is one example from the demo with an open sleeper and Economy taxi.
+## От дома до аэропорта
 
-| To the station | Leave home | At the station | Total including train |
+Откройте **Автобус**, укажите **ЖК Сункар → Аэропорт** и нажмите **Найти маршрут**. На схеме выше автобус № 46 довезёт до автовокзала «Сапар». Там пересядьте на № 8. В билете будут оба участка, время посадки и один QR-код.
+
+| Тариф | № 46 до «Сапара» | № 8 до аэропорта | Итого |
 | :--- | ---: | ---: | ---: |
-| 🚌 Bus 46 | 15:10 | 16:10 | **5,980 ₸** |
-| 🚌 Bus 46 → 🚕 Taxi | 15:30 | 16:27 | **6,620 ₸** |
-| 🚕 Taxi | 16:15 | 16:27 | **6,760 ₸** |
+| Обычный | 80 ₸ | 80 ₸ | **160 ₸** |
+| Студенческий · −50% | 40 ₸ | 40 ₸ | **80 ₸** |
+| Социальный · −100% | 0 ₸ | 0 ₸ | **0 ₸** |
 
-All three options connect to the **16:57 train**. The planner allows at least 10 minutes between bus and taxi and a selectable 30, 45 or 60 minutes at the station. Sign in to book, then open **My passes** to see the itinerary and its single QR code.
+Цены приведены для двух автобусных участков в демо. Чтобы получить скидку, подайте заявку в **Профиле**. Администратор одобряет её на 365 дней, отклоняет или отзывает. После одобрения льгота применяется автоматически. Для бесплатной поездки тоже нужен QR-билет.
 
-| Taxi · choose a pickup point | Rail · compare departures |
-| :---: | :---: |
-| [![Taxi pickup map and Economy and Comfort estimates](docs/images/taxi.png)](docs/images/taxi.png) | [![Aktobe station board with departure times, arrivals and seat availability](docs/images/rail.png)](docs/images/rail.png) |
-| Compare Economy and Comfort before booking. | Pick a date, destination and coach class. |
+### Если нужно успеть на поезд
 
-### When a connection changes
+В разделе **Поезд → Междугородние** включите **С дорогой до вокзала**. Выберите вагон и оставьте на посадку 30, 45 или 60 минут. Приложение рассчитает время выезда из дома и сравнит автобус, такси и поездку с пересадкой.
 
-If an operator delays a train, the app checks the onward legs. In the suburban demo, a **25-minute delay** moves the taxi pickup from **09:25 to 09:50**. The passenger keeps the same QR pass and pays **0 ₸ extra**.
+| Сценарий | Что проверить |
+| :--- | :--- |
+| **Ближайшие остановки** | Разрешите геолокацию или выберите точку на карте. Посмотрите номера автобусов и пеший путь. |
+| **Такси от двери до двери** | Укажите подъезд и вход у финиша. Водитель принимает заказ и может передавать GPS. Пассажир видит машину и время подачи, а после поездки может оставить отзыв. |
+| **«Автоняня»** | Включите опцию в такси. Заказ увидят только водители с допуском администратора. Проверка реальных документов в демо отсутствует. |
+| **Задержка на пересадке** | В пригородном сценарии задержите поезд на 25 минут. Подача такси сдвинется с 09:25 на 09:50. QR сохранится, доплата составит **0 ₸**. |
+| **Доступность** | Выберите контрастную тему, отметьте тяжёлый багаж или добавьте время на переход. Изменения поездки появятся в билете и уведомлениях. |
 
-- The visible web tab checks for changes every 15 seconds and when you return to it.
-- **My passes** shows the previous time, the updated time and a countdown based on the schedule.
-- If a connection cannot be confirmed, the ticket flags the affected leg for assistance. The QR remains usable on confirmed legs.
+<a id="cars"></a>
 
-### Демо на русском
+## Каршеринг · цифровой ключ
 
-1. Откройте **Автобус** и выберите **ЖК Сункар → Аэропорт**. На карте появятся маршруты № 46 и № 8 с пересадкой на «Сапаре».
-2. Перейдите в **Поезд → Междугородние**. Выберите вагон и включите **С дорогой до вокзала**. Сравните время выезда и общую цену.
-3. Войдите как пассажир, подтвердите демобронирование и откройте **Мои билеты**. Один QR-код действует на всех подтверждённых участках.
+**Мои билеты → Каршеринг → Арендовать**. В демо доступен час аренды за **1 200 ₸**. Время отсчитывается с момента бронирования.
 
-## Quick start
+| AK-01 | AK-02 | AK-03 |
+| :--- | :--- | :--- |
+| **Hyundai Accent** | **Kia Rio** | **Toyota Corolla** |
+| KeruenCity | Железнодорожный вокзал | Батыс-2 |
 
-### Docker Compose
+В билете нажмите **Открыть авто**, затем **Закрыть авто** и **Завершить аренду**. До первого открытия можно отменить бронь с полным возвратом. После отмены, завершения или окончания часа ключ перестаёт действовать. Возврат на исходную парковку моделируется без проверки GPS.
+
+<a id="start"></a>
+
+## Быстрый запуск
+
+Установите Docker с Compose и выполните в терминале
 
 ```sh
 git clone https://github.com/Shapi07/universal-transport-maas.git
@@ -70,13 +83,13 @@ cd universal-transport-maas
 docker compose up --build
 ```
 
-| Service | Local URL |
-| --- | --- |
-| **Next.js** · main application | [localhost:3000](http://localhost:3000) |
-| **FastAPI** · interactive API documentation | [localhost:8000/docs](http://localhost:8000/docs) |
-| **Streamlit** · secondary client | [localhost:8501](http://localhost:8501) |
+| Сервис | Адрес |
+| :--- | :--- |
+| **Next.js** · основное приложение | [localhost:3000](http://localhost:3000) |
+| **FastAPI** · интерактивная документация | [localhost:8000/docs](http://localhost:8000/docs) |
+| **Streamlit** · дополнительный клиент | [localhost:8501](http://localhost:8501) |
 
-FastAPI creates the SQLite database and seeds the demo on startup. Data persists in `data/`. Run `docker compose down` to stop the services.
+При старте FastAPI создаёт таблицы и демоданные. Compose хранит SQLite в `data/`. Для остановки выполните `docker compose down`.
 
 <details>
 <summary><strong>Run without Docker · Python 3.11+ and Node.js 24</strong></summary>
@@ -106,54 +119,66 @@ npm run dev
 Open [localhost:3000](http://localhost:3000). See the [technical guide](docs/guide.md) for Streamlit, environment variables and offline routing.
 
 </details>
+<a id="accounts"></a>
 
-### Demo accounts
+## Демо-аккаунты
 
-All four synthetic local accounts use the public demo password `LezdeZheT-demo-2026!`.
+Для локального стенда пароль всех четырёх аккаунтов — `LezdeZheT-demo-2026!`.
 
-| Role | Email | What to try |
-| --- | --- | --- |
-| Passenger | `passenger@demo.lezdezhet.test` | Compare routes, book a pass and cancel a trip |
-| Driver | `driver@demo.lezdezhet.test` | Accept a standalone taxi request, mark arrival, start and finish the ride, and see today’s gross fares |
-| Operator | `operator@demo.lezdezhet.test` | Change capacity, report delays and validate a pass on assigned departures |
-| Admin | `admin@demo.lezdezhet.test` | Manage roles and grants, issue a simulated refund and inspect the audit log |
+| Роль | Логин | Сценарий |
+| :--- | :--- | :--- |
+| Пассажир | `passenger@demo.lezdezhet.test` | Маршрут, льгота, билет, аренда и возврат |
+| Водитель | `driver@demo.lezdezhet.test` | Заказ, GPS, этапы поездки, выручка и отзывы |
+| Оператор | `operator@demo.lezdezhet.test` | Вместимость, тарифы, задержки и проверка QR на назначенных рейсах |
+| Администратор | `admin@demo.lezdezhet.test` | Роли, льготы, допуски водителей, возвраты и журнал действий |
 
 > [!TIP]
-> Open a private browser window for the operator and keep the passenger window open. Report a delay on the passenger’s booked departure, then return to the passenger tab to see the update.
+> Откройте пассажира в обычном окне, а водителя в приватном. Закажите такси в первом окне, примите заказ во втором и сравните статус поездки на обеих картах.
 
-Keep the seeded demo on localhost. `LEZDEZHET_DEMO_SEED=0` disables provisioning on the backend. It does not remove existing accounts.
+Для отдельного сервера отключите создание демо-аккаунтов через `LEZDEZHET_DEMO_SEED=0`. Уже созданные записи останутся в базе. Перед публичным запуском закройте доступ к общим аккаунтам.
 
-## Architecture
+<a id="architecture"></a>
+
+## Как устроен проект
 
 ```mermaid
 flowchart LR
-    Web["Next.js · React · Tailwind"] --> API["FastAPI"]
+    Web["Next.js 16 · React 19<br/>Tailwind CSS 4"] --> API["FastAPI"]
     UI["Streamlit"] --> API
-    API --> Plan["Routes and timetables"]
-    API --> Pass["Booking and QR validation"]
-    API --> Recovery["Disruption recovery"]
-    Plan --> DB[("SQLite via SQLAlchemy")]
+    API --> Plan["Поиск и пересадки"]
+    API --> Pass["Бронирование и QR"]
+    API --> Ride["Такси и каршеринг"]
+    Plan --> DB[("SQLAlchemy<br/>SQLite / PostgreSQL")]
     Pass --> DB
-    Recovery --> DB
-    Plan -.-> Walk["OSRM or local estimate"]
-    style Web fill:#603afa,color:#fff,stroke:#4c29db
-    style API fill:#123761,color:#fff,stroke:#123761
-    style DB fill:#08776c,color:#fff,stroke:#08776c
+    Ride --> DB
+    Plan -.-> Walk["OSRM / локальная оценка"]
+    style Web fill:#ffc1d7,color:#321322,stroke:#a5285d
+    style API fill:#251921,color:#fff,stroke:#ff91ba
+    style DB fill:#fff1f6,color:#321322,stroke:#a5285d
 ```
 
-| Area | Start here |
-| --- | --- |
-| Web interface | [Journey planner](web/app/Planner.jsx) · [Station board](web/app/RailBoard.jsx) · [Trip updates](web/app/TripUpdates.jsx) |
-| Routing | [City network](app/services/city.py) · [Timetables](app/services/timetable.py) · [Station transfers](app/services/connections.py) |
-| Transactions | [Booking](app/services/booking.py) · [Recovery](app/services/disruption_engine.py) · [Audit](app/services/audit.py) |
-| API and storage | [API routes](app/api.py) · [Models](app/models.py) · [Database setup](app/database.py) |
-| Other clients | [Streamlit](app/main.py) · [Separate Expo prototype](mobile/README.md) |
+На этапе оплаты сервер проверяет стоимость, свободные места и пересадки в одной транзакции. Каждый участок билета хранит своё время посадки. При задержке можно изменить конкретную поездку, сохранив общее расписание.
 
-Checkout verifies prices, capacity and connections in one transaction. Retries reuse the checkout reference. Each booked leg stores its own pickup time, so a delay can change an individual itinerary while preserving the published schedule.
+| Раздел | Где смотреть |
+| :--- | :--- |
+| Веб-приложение | [Планировщик](web/app/Planner.jsx) · [Вокзал](web/app/RailBoard.jsx) · [Обновления](web/app/TripUpdates.jsx) |
+| Маршруты | [Городская сеть](app/services/city.py) · [Расписания](app/services/timetable.py) · [Пересадки](app/services/connections.py) |
+| Билеты | [Бронирование](app/services/booking.py) · [Льготы](web/app/Benefits.jsx) · [Восстановление пересадок](app/services/disruption_engine.py) |
+| Автомобили | [Такси](app/services/taxi.py) · [Допуски и GPS](app/services/driver.py) · [Аренда](app/services/cars.py) · [Цифровой ключ](web/app/Cars.jsx) |
+| Данные | [REST API](app/api.py) · [Модели](app/models.py) · [Инициализация БД](app/database.py) |
+| Другие клиенты | [Streamlit](app/main.py) · [Прототип Expo](mobile/README.md) |
 
-## Verification
+<a id="verification"></a>
 
-From the repository root after the local setup, run the Python suite, JavaScript tests and production build.
+## Проверки
+
+Последняя локальная проверка [Sprint 3.2.0](https://github.com/Shapi07/universal-transport-maas/commit/a5fe4a2f886d3142fadbafcaf7a536005e200a91) прошла успешно. Результаты относятся к этой версии кода.
+
+| Python · pytest | JavaScript · Node | Next.js | Edge · 375 px | PostgreSQL |
+| :---: | :---: | :---: | :---: | :---: |
+| **91** тест | **16** тестов | Сборка прошла | Аренда и ключ | Бронь и возврат |
+
+Для повторной проверки после установки зависимостей запустите из корня проекта
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests
@@ -162,16 +187,55 @@ npm test
 npm run build
 ```
 
-The [browser smoke test](web/tests/browser.py) exercises registration, all three travel modes, QR passes, a delay and cancellation with a temporary database. See [verification instructions](docs/guide.md#verification) for prerequisites.
+[Браузерный сценарий](web/tests/browser.py) проверяет регистрацию, пересадки, QR-билеты, льготы, поездку с водителем и цифровой ключ. [Подготовка окружения](docs/guide.md#verification) · [Все тесты](tests/)
 
-## Data and limits
+## Данные и ограничения
 
-- **Buses** · [Routes 7, 8, 14, 15, 16, 20, 22, 24, 27, 28, 40, 45, 46, 48, 51 and 51А](app/aktobe.json) use local stop patterns and estimated headways. Dashed spans in the web map indicate estimates between known points. Line 51 runs one way in this dataset. Line 51А is a loop. Both use community-provided stop sequences pending independent verification.
-- **Taxi and rail** · Prices and availability are synthetic. Direct taxi bookings use local OSM roads when available. A detour factor covers missing paths and rail feeders. Select pickup and destination on the map, optionally save home in this browser and enter a building entrance. Rail times are reference snapshots.
-- **Location** · Browser geolocation is opt-in. The countdown uses schedule data. Vehicles do not transmit GPS positions.
-- **Accessibility** · Three interface languages, high contrast and semantic status updates are available. Manual screen-reader verification remains open.
+- [Автобусная сеть](app/aktobe.json) включает № 7, 8, 14, 15, 16, 20, 22, 24, 27, 28, 40, 45, 46, 48, 51 и 51А. Для № 51 указано одно направление, № 51А описан кольцом. Эти две последовательности остановок требуют независимой проверки.
+- Интервалы автобусов расчётные, расписания поездов справочные. Пунктир обозначает приближённые участки. [Остановки для проверки](docs/stops-to-verify.md)
+- Базовая карта использует [OpenStreetMap](https://www.openstreetmap.org/copyright). Для запуска не требуется ключ 2GIS. Движение автобусов моделируется. Координаты водителя такси поступают с его устройства, когда он разрешает передачу GPS.
+- Ручная проверка со скринридером остаётся открытой. Тесты на узком экране не заменяют проверку на физических устройствах.
 
-[Data sources, attribution and routing assumptions](docs/guide.md)　·　[Tests](tests/)　·　[Back to top ↑](#lezdezhet)
+<a id="english"></a>
+
+<details>
+<summary><strong>English · Plan a journey in Aktobe</strong></summary>
+
+LezdeZheT is a Mobility as a Service prototype for Aktobe, Kazakhstan. It combines bus, taxi and rail travel in one QR pass. Car sharing adds an expiring digital key under **My passes**. All fares, bookings and vehicle controls are simulated. Use test data only.
+
+Run `docker compose up --build` from the repository root, open [localhost:3000](http://localhost:3000) and select **English**. See [demo accounts](#accounts) and the [technical guide](docs/guide.md).
+
+Choose **Bus → Stops near me** to see the closest boarding point, routes and next stops without entering a destination. The browser checks up to five mapped platforms within 2 km by straight-line distance. Only services in the local dataset are shown.
+
+Choose **Train → Intercity → Include station transfer**. Start at **ЖК Сункар**, select **Atyrau** and compare the routes. Here is one example from the demo with an open sleeper and Economy taxi.
+
+| To the station | Leave home | At the station | Total including train |
+| :--- | ---: | ---: | ---: |
+| 🚌 Bus 46 | 15:10 | 16:10 | **5,980 ₸** |
+| 🚌 Bus 46 → 🚕 Taxi | 15:30 | 16:27 | **6,620 ₸** |
+| 🚕 Taxi | 16:15 | 16:27 | **6,760 ₸** |
+
+All three options connect to the **16:57 train**. The planner allows at least 10 minutes between bus and taxi and a selectable 30, 45 or 60 minutes at the station. Sign in to book, then open **My passes** to see the itinerary and its single QR code.
+
+| Taxi · choose a pickup point | Rail · compare departures |
+| :---: | :---: |
+| [![Taxi pickup map and Economy and Comfort estimates](docs/images/taxi.png)](docs/images/taxi.png) | [![Aktobe station board with departure times, arrivals and seat availability](docs/images/rail.png)](docs/images/rail.png) |
+| Compare Economy and Comfort before booking. | Pick a date, destination and coach class. |
+
+### When a connection changes
+
+If an operator delays a train, the app checks the onward legs. In the suburban demo, a **25-minute delay** moves the taxi pickup from **09:25 to 09:50**. The passenger keeps the same QR pass and pays **0 ₸ extra**.
+
+- The visible web tab checks for changes every 15 seconds and when you return to it.
+- **My passes** shows the previous time, the updated time and a countdown based on the schedule.
+- If a connection cannot be confirmed, the ticket flags the affected leg for assistance. The QR remains usable on confirmed legs.
+
+</details>
+
+<a id="history"></a>
+
+<details>
+<summary><strong>История спринтов · настройка карты, входа, PostgreSQL и пошаговые сценарии</strong></summary>
 
 ## Sprint 3.0.6 · Карта Актобе
 
@@ -293,3 +357,9 @@ The [browser smoke test](web/tests/browser.py) exercises registration, all three
 | F-REQ-PASS-11 | Проверка реальных документов. В демо решение принимает администратор вручную. |
 | F-REQ-PASS-12 | «Автоняня» доступна в демо. Проверка реальных документов водителя остаётся вне приложения. |
 | F-REQ-PASS-13 | Демо-ключ встроен в единый билет SJP. Подключение к реальным автомобилям не предусмотрено. |
+
+</details>
+
+---
+
+[Техническое руководство](docs/guide.md)　 ·　 [Наверх ↑](#top)
