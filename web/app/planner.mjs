@@ -50,10 +50,13 @@ export async function api(path, body, method, signal) {
     signal,
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok)
-    throw new Error(
+  if (!r.ok) {
+    const error = new Error(
       typeof data.detail === "string" ? data.detail : "HTTP " + r.status,
     );
+    error.status = r.status;
+    throw error;
+  }
   return data;
 }
 

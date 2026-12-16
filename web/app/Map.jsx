@@ -258,6 +258,14 @@ export default function Map({
     if (trip?.driverPos) {
       const point = flip(trip.driverPos);
       coords.push(point);
+      if (trip.approach?.length) {
+        const road = trip.approach.map(flip);
+        line(road, "#2472d6");
+        line([point, road[0]], "#2472d6", "3 6");
+        line([road.at(-1), flip(trip.legs[0].points[0])], "#2472d6", "3 6");
+      } else if (trip.estimatedPickup) {
+        line([point, flip(trip.legs[0].points[0])], "#2472d6", "4 8");
+      }
       pin(point, "🚕 GPS", "driver-position", "#ffbd46", 1100);
     }
     setOverlay(trip?.dispatch ? null : { tracks, stops: platforms });
@@ -281,7 +289,10 @@ export default function Map({
     const previous = lastView.current;
     if (
       !previous ||
-      previous.trip !== trip ||
+      (previous.trip !== trip &&
+        (!trip?.rideId ||
+          trip.rideId !== previous.trip?.rideId ||
+          !!trip.driverPos !== !!previous.trip?.driverPos)) ||
       previous.position !== position ||
       previous.geo !== geo ||
       previous.key !== nearby?.key ||

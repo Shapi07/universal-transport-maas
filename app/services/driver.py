@@ -1,5 +1,8 @@
 """Standalone demo taxi orders. Serialize assignment by driver and dispatch."""
 from datetime import datetime, timedelta
+from math import ceil
+
+from app.services.mobility import distance
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -33,6 +36,8 @@ class Fix(BaseModel, extra="forbid"):
     lat: float | None = Field(default=None, ge=50.05, le=50.5)
     accuracy: float | None = Field(default=None, ge=0, le=10000)
 
+    age_ms: int = Field(default=0, ge=0, le=15000)
+
     @model_validator(mode="after")
     def complete(self):
         if sum(v is not None for v in (self.lon, self.lat, self.accuracy)) not in (0, 3):
@@ -55,8 +60,12 @@ def locate(db, driver_id, booking_id, fix):
         if fix.lon is None:
             tracking.clear_position()
         else:
+            captured = datetime.utcnow() - timedelta(milliseconds=fix.age_ms)
+            if tracking.updated_at and captured <= tracking.updated_at:
+                db.rollback()
+                return {"sharing": True, "ignored": True}
             tracking.longitude, tracking.latitude = fix.lon, fix.lat
-            tracking.accuracy, tracking.updated_at = fix.accuracy, datetime.utcnow()
+            tracking.accuracy, tracking.updated_at = fix.accuracy, captured
         db.add(tracking)
         db.commit()
         return {"sharing": fix.lon is not None}
@@ -65,13 +74,38 @@ def locate(db, driver_id, booking_id, fix):
         raise
 
 
+def approach(start, target, state):
+    """Match taxi quote assumptions (30 km/h, 1.3 detour outside road coverage)."""
+    direct = distance(start, target)
+    near = direct <= 50
+    path = [] if near else drive(start, target)
+    points = [start, *path, target]
+    meters = sum(distance(a, b) for a, b in zip(points, points[1:])) if path else direct * (1 if near else 1.3)
+    return dict(target="pickup" if state == "accepted" else "destination",
+                meters=round(meters), minutes=0 if near else ceil(meters / 500),
+                source="near" if near else "road" if path else "estimate",
+                path=path)
+
+
+def live_position(job, pickup, tracking):
+    if job.state not in ACTIVE or not tracking or not tracking.updated_at:
+        return None
+    if datetime.utcnow() - tracking.updated_at >= timedelta(seconds=45):
+        return None
+    point = [tracking.longitude, tracking.latitude]
+    eta = None
+    if tracking.accuracy <= 150 and job.state != "arrived":
+        target = ([pickup.longitude, pickup.latitude] if job.state == "accepted"
+                  else [job.end_lon, job.end_lat])
+        eta = approach(point, target, job.state)
+    return dict(pos=point, accuracy=tracking.accuracy,
+                updated_at=tracking.updated_at.isoformat()+"Z", eta=eta)
+
+
 def passenger_view(db, job, pickup, tracking):
     if job.state not in ACTIVE or not pickup or not job.driver_id:
         return None
-    pos = None
-    if tracking and tracking.updated_at and datetime.utcnow() - tracking.updated_at < timedelta(seconds=45):
-        pos = dict(pos=[tracking.longitude, tracking.latitude], accuracy=tracking.accuracy,
-                   updated_at=tracking.updated_at.isoformat()+"Z")
+    pos = live_position(job, pickup, tracking)
     end = [job.end_lon, job.end_lat]
     return dict(driver=db.get(User, job.driver_id).name, end=end, position=pos,
                 path=drive([pickup.longitude, pickup.latitude], end))
@@ -96,6 +130,7 @@ def board(db, driver_id):
             start, end = [pickup.longitude, pickup.latitude], [job.end_lon, job.end_lat]
             tracking = db.get(TaxiTracking, job.segment_id)
             active = dict(**row, dropoff_entrance=tracking.dropoff_entrance if tracking else "", origin=route.origin, destination=route.destination,
+                          position=live_position(job, pickup, tracking),
                           pos=start, end=end, entrance=pickup.entrance, path=drive(start, end))
     history.sort(key=lambda item: item["finished"], reverse=True)
     return dict(active=active, offers=[] if active else offers, history=history,

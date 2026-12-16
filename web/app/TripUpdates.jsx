@@ -12,6 +12,7 @@ export function useTrips(user, opened) {
     }
     const controller = new AbortController();
     let timer,
+      activeRide = false,
       pending = false;
     async function load() {
       if (pending || controller.signal.aborted || document.hidden) return;
@@ -19,6 +20,7 @@ export function useTrips(user, opened) {
       clearTimeout(timer);
       try {
         const rows = await api("bookings", null, "GET", controller.signal);
+        activeRide = rows.some((row) => row.taxi_tracking);
         if (!controller.signal.aborted)
           set((old) => {
             const previous = old?.id === id ? old : null;
@@ -47,7 +49,7 @@ export function useTrips(user, opened) {
       } finally {
         pending = false;
         if (!controller.signal.aborted)
-          timer = setTimeout(load, opened ? 5000 : 15000);
+          timer = setTimeout(load, opened ? (activeRide ? 3000 : 5000) : 15000);
       }
     }
     load();

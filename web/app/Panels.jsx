@@ -1,5 +1,5 @@
-import dynamic from "next/dynamic";
-import { useEffect, useState, useMemo } from "react";
+import LiveRide from "./LiveRide";
+import { useEffect, useState } from "react";
 import { taxiState } from "./planner.mjs";
 import { Timeline, TripStatus } from "./TripUpdates";
 import { filterRoutes, tripProgress } from "./planner.mjs";
@@ -173,54 +173,19 @@ function Arrivals({ n, t }) {
     </div>
   );
 }
-const RideMap = dynamic(() => import("./Map"), { ssr: false });
-const taxiGeo = {};
 function RideTracking({ b, t, offline }) {
   const tracking = b.taxi_tracking;
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 5000);
-    return () => clearInterval(timer);
-  }, []);
-  const fix = tracking.position;
-  const fresh = !!fix && !offline && now - Date.parse(fix.updated_at) < 45000;
   const leg = b.legs[0].route_segment;
-  const trip = useMemo(
-    () => ({
-      dispatch: true,
-      driverPos: fresh ? fix.pos : null,
-      legs: [
-        {
-          number: "TAXI",
-          points: [b.taxi_pickup.pos, tracking.end],
-          path: tracking.path,
-          stops: [leg.origin, leg.destination],
-        },
-      ],
-    }),
-    [b.id, fresh, fix?.pos[0], fix?.pos[1]],
-  );
   return (
-    <section className="ride-tracking">
-      <strong>
-        {t("Водитель", "Жүргізуші", "Driver")} · {tracking.driver}
-      </strong>
-      <small role="status">
-        {fresh
-          ? "GPS · ±" +
-            Math.ceil(fix.accuracy) +
-            " " +
-            t("м", "м", "m") +
-            " · " +
-            local(new Date(fix.updated_at)).slice(-5)
-          : t(
-              "Нет свежей позиции водителя",
-              "Жүргізушінің жаңа орны жоқ",
-              "No recent driver position",
-            )}
-      </small>
-      <RideMap t={t} trip={trip} mode={1} geo={taxiGeo} />
-    </section>
+    <LiveRide
+      id={b.id}
+      t={t}
+      state={b.taxi_status}
+      offline={offline}
+      start={b.taxi_pickup.pos}
+      stops={[leg.origin, leg.destination]}
+      {...tracking}
+    />
   );
 }
 export function Passes({ t, run, busy, user, trips }) {

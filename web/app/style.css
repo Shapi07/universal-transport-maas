@@ -1963,3 +1963,15 @@ main.driver-main {
   outline-offset: 2px;
 }
 .stack summary { cursor: pointer; padding-block: 12px; }
+.ride-eta {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px 8px;
+  background: var(--pink);
+  color: #261821;
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+.ride-eta strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.ride-eta small { grid-column: 1 / -1; color: inherit; }

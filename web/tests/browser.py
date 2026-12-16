@@ -322,16 +322,32 @@ if __name__ == "__main__":
                 driver.get_by_text("Door 4А",exact=False).wait_for()
                 driver.get_by_role("button",name="Share location",exact=True).click()
                 driver.get_by_text("GPS shared",exact=True).wait_for()
+                driver.locator(".driver-position").wait_for()
+                eta = driver.locator(".ride-eta").filter(has_text="Pickup in")
+                eta.wait_for()
+                initial = eta.inner_text()
                 page.bring_to_front()
                 page.get_by_role("button", name="My passes",exact=True).first.click()
                 marker = page.locator(".ride-tracking .driver-position")
                 marker.wait_for(timeout=18000)
+                passenger_eta = page.locator(".ride-tracking .ride-eta")
+                passenger_eta.wait_for()
+                assert passenger_eta.inner_text() == initial
+                driver.bring_to_front()
+                page.context.set_geolocation({"longitude":57.18,"latitude":50.28,"accuracy":8})
+                driver.locator(".ride-tracking small").filter(has_text="±8 m").wait_for(timeout=20000)
+                moved = eta.inner_text()
+                assert moved != initial
+                page.bring_to_front()
+                page.locator(".ride-tracking small").filter(has_text="±8 m").wait_for(timeout=20000)
+                assert passenger_eta.inner_text() == moved
                 assert page.locator(".ride-tracking [data-vehicle]").count()==0
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 driver.bring_to_front()
                 driver.get_by_role("button",name="Stop sharing").click()
                 page.bring_to_front()
                 marker.wait_for(state="detached",timeout=18000)
+                assert passenger_eta.count() == 0
                 page.locator(".ride-tracking").get_by_text("No recent driver position").wait_for()
                 driver.bring_to_front()
                 for text in ["I've arrived","Start ride","Finish ride"]:

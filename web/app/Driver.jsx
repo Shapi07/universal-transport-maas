@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useMemo } from "react";
-import dynamic from "next/dynamic";
+import { useState, useEffect, useRef } from "react";
+import LiveRide from "./LiveRide";
 import {
   CarFront,
   RefreshCw,
@@ -9,9 +9,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { api, taxiState } from "./planner.mjs";
-const MapView = dynamic(() => import("./Map"), { ssr: false });
-const geo = {};
-
 function ShareLocation({ id, t }) {
   const [sharing, setSharing] = useState(false);
   const [status, setStatus] = useState("idle");
@@ -27,31 +24,65 @@ function ShareLocation({ id, t }) {
         setSharing(false);
       }
     };
-    function read() {
+    const gps = navigator.geolocation;
+    if (!gps) return fail();
+    const opts = { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 };
+    let latest,
+      lastSent = 0,
+      sending = false;
+    const problem = (error) => {
       if (stopped) return;
-      if (!navigator.geolocation) return fail();
-      navigator.geolocation.getCurrentPosition(
-        ({ coords }) => {
-          if (stopped) return;
-          pending = api(url, {
-            lon: coords.longitude,
-            lat: coords.latitude,
-            accuracy: coords.accuracy,
-          });
-          pending.then(() => {
-            if (!stopped) {
-              setStatus("sent");
-              timer = setTimeout(read, 8000);
-            }
-          }, fail);
-        },
-        fail,
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
-      );
+      if (error.code === 1 || [401, 403].includes(error.status)) return fail();
+      setStatus("retry");
+    };
+    async function publish() {
+      if (stopped || sending || !latest) return;
+      const { coords, timestamp } = latest;
+      latest = null;
+      const age = Math.max(0, Math.round(Date.now() - timestamp));
+      if (age > 15000) return problem({});
+      sending = true;
+      lastSent = Date.now();
+      try {
+        pending = api(url, {
+          lon: coords.longitude,
+          lat: coords.latitude,
+          accuracy: coords.accuracy,
+          age_ms: age,
+        });
+        await pending;
+        if (!stopped) setStatus("sent");
+      } catch (error) {
+        problem(error);
+      } finally {
+        sending = false;
+        if (latest && !stopped) schedule(latest);
+      }
     }
-    read();
+    function schedule(fix) {
+      if (stopped) return;
+      latest = fix;
+      clearTimeout(timer);
+      timer = setTimeout(publish, Math.max(0, lastSent + 3000 - Date.now()));
+    }
+    const watch = gps.watchPosition(schedule, problem, opts);
+    // A stationary device may not emit watch events. Request a new fix, never replay one.
+    const refresh = () => {
+      if (
+        !document.hidden &&
+        !stopped &&
+        !sending &&
+        Date.now() - lastSent > 10000
+      )
+        gps.getCurrentPosition(schedule, problem, opts);
+    };
+    const heartbeat = setInterval(refresh, 12000);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       stopped = true;
+      gps.clearWatch(watch);
+      document.removeEventListener("visibilitychange", refresh);
+      clearInterval(heartbeat);
       clearTimeout(timer);
       Promise.resolve(pending)
         .catch(() => {})
@@ -81,17 +112,19 @@ function ShareLocation({ id, t }) {
           : t("Передавать геопозицию", "Орныммен бөлісу", "Share location")}
       </button>
       <small role="status">
-        {status === "failed"
-          ? t(
-              "Нет связи или доступа к GPS",
-              "Байланыс немесе GPS жоқ",
-              "Connection or GPS unavailable",
-            )
-          : sharing
-            ? status === "sent"
-              ? t("GPS передан", "GPS жіберілді", "GPS shared")
-              : t("Определяем…", "Ізделуде…", "Locating…")
-            : null}
+        {status === "retry"
+          ? t("Восстанавливаем GPS…", "GPS қайта қосылуда…", "Retrying GPS…")
+          : status === "failed"
+            ? t(
+                "Нет связи или доступа к GPS",
+                "Байланыс немесе GPS жоқ",
+                "Connection or GPS unavailable",
+              )
+            : sharing
+              ? status === "sent"
+                ? t("GPS передан", "GPS жіберілді", "GPS shared")
+                : t("Определяем…", "Ізделуде…", "Locating…")
+              : null}
       </small>
     </div>
   );
@@ -101,9 +134,11 @@ export default function Driver({ t, user }) {
     [busy, B] = useState(false),
     [error, E] = useState(false);
   const serial = useRef(0),
+    reading = useRef(false),
     saving = useRef(false);
   async function update(row, state) {
-    if (saving.current) return;
+    if (saving.current || (!row && reading.current)) return;
+    if (!row) reading.current = true;
     const seq = ++serial.current;
     if (row) {
       saving.current = true;
@@ -117,12 +152,13 @@ export default function Driver({ t, user }) {
         set(next);
         E(false);
       }
-    } catch {
+    } catch (err) {
       if (seq === serial.current) {
         E(true);
-        set(null);
+        if (row || [401, 403].includes(err.status)) set(null);
       }
     } finally {
+      if (!row) reading.current = false;
       if (row) {
         saving.current = false;
         B(false);
@@ -130,18 +166,19 @@ export default function Driver({ t, user }) {
     }
   }
   useEffect(() => {
-    update();
     const poll = () => {
       if (!document.hidden) update();
     };
-    const timer = setInterval(poll, 5000);
+    if (!data) poll();
+    const timer = setInterval(poll, data?.active ? 3000 : 5000);
     document.addEventListener("visibilitychange", poll);
     return () => {
       serial.current++;
+      reading.current = false;
       clearInterval(timer);
       document.removeEventListener("visibilitychange", poll);
     };
-  }, []);
+  }, [data?.active?.id]);
   const active = data?.active;
   const pickup = t("Точка подачи", "Алып кету орны", "Pickup pin");
   const dropoff = t("Точка назначения", "Баратын жер", "Destination pin");
@@ -155,23 +192,6 @@ export default function Driver({ t, user }) {
       ? dropoff
       : active.destination,
   ];
-  const trip = useMemo(
-    () =>
-      active
-        ? {
-            dispatch: true,
-            legs: [
-              {
-                number: "TAXI",
-                points: [active.pos, active.end],
-                path: active.path,
-                stops,
-              },
-            ],
-          }
-        : null,
-    [active?.id, pickup, dropoff],
-  );
   const actions = {
     waiting: [
       "accepted",
@@ -311,7 +331,19 @@ export default function Driver({ t, user }) {
             </small>
           </div>
           <div className="stack">
-            {trip && <MapView t={t} trip={trip} mode={1} geo={geo} />}
+            {active && (
+              <LiveRide
+                id={active.id}
+                t={t}
+                state={active.state}
+                offline={error}
+                start={active.pos}
+                end={active.end}
+                path={active.path}
+                stops={stops}
+                position={active.position}
+              />
+            )}
             <div className="job">
               <h2>
                 {t("Поездки за сегодня", "Бүгінгі сапарлар", "Today's rides")}

@@ -108,13 +108,22 @@ def test_driver_location_lifecycle(client, search_db):
     assert client.post(url+"location", headers=p, json=point).status_code == 403
     assert send(dict(point, lon=0)).status_code == 422
     assert send(point).status_code == 200
-    assert read()["position"]["pos"] == [57.18, 50.28]
+    pos = read()["position"]
+    assert pos["pos"] == [57.18, 50.28]
+    assert pos == client.get("/api/driver", headers=d).json()["active"]["position"]
+    assert pos["eta"]["target"] == "pickup" and pos["eta"]["minutes"] > 0
+    assert pos["eta"]["meters"] > 1000
+    assert send(dict(point, accuracy=500)).is_success
+    assert read()["position"]["eta"] is None
+    assert send(dict(point, lon=57.217321, lat=50.2817486)).is_success
+    assert read()["position"]["eta"]["minutes"] == 0
     assert client.get("/api/bookings", headers=login(client,"admin")).json()[0]["taxi_tracking"] is None
     with Session(search_db) as db:
         row = db.query(TaxiTracking).one()
         row.updated_at = datetime.utcnow()-timedelta(minutes=2)
         db.commit()
     assert read()["position"] is None
+    assert client.get("/api/driver", headers=d).json()["active"]["position"] is None
     assert send(point).status_code == 200
     assert send({}).status_code == 200
     assert read()["position"] is None
@@ -124,3 +133,33 @@ def test_driver_location_lifecycle(client, search_db):
     assert send(point).status_code == 403
     with Session(search_db) as db:
         assert db.query(TaxiTracking).one().longitude is None
+
+
+def test_driver_eta_states(client, search_db, monkeypatch):
+    from app.services import driver
+    passenger, driver_auth = login(client, "passenger"), login(client, "driver")
+    item = order(client, passenger)
+    url = f"/api/driver/{item['id']}/"
+    def transition(state):
+        return client.post(url + state, headers=driver_auth).json()["active"]
+    transition("accepted")
+    point = {"lon": 57.18, "lat": 50.28, "accuracy": 10}
+    def send(**extra):
+        return client.post(url+"location", headers=driver_auth, json={**point, **extra})
+    assert send(age_ms=20000).status_code == 422
+    assert send().is_success
+    assert send(age_ms=14000, lon=57.19).json()["ignored"]
+    def view():
+        return client.get("/api/bookings", headers=passenger).json()[0]["taxi_tracking"]
+    eta = view()["position"]["eta"]
+    assert eta["source"] == "road" and len(eta["path"]) > 1
+    monkeypatch.setattr(driver, "drive", lambda a,b: [])
+    fallback = view()["position"]["eta"]
+    assert fallback["source"] == "estimate" and not fallback["path"]
+    assert transition("arrived")["position"]["eta"] is None
+    assert view()["position"]["eta"] is None
+    destination = transition("riding")["position"]
+    assert destination["eta"]["target"] == "destination"
+    assert destination == view()["position"]
+    assert transition("completed") is None
+    assert view() is None

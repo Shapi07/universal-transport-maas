@@ -81,7 +81,16 @@ class PickupView(BaseModel):
     entrance: str
 
 
+class TaxiETA(BaseModel):
+    target: str
+    meters: int
+    minutes: int
+    source: str
+    path: list[tuple[float, float]]
+
+
 class DriverPosition(BaseModel):
+    eta: TaxiETA | None
     pos: tuple[float, float]
     accuracy: float
     updated_at: str
