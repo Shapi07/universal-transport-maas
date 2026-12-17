@@ -110,7 +110,7 @@ def check(page, proxy):
     assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('/aktobe.svg'))")
     def check_motion(kind):
         marker=page.locator(f'[data-vehicle="{kind}"]').first
-        marker.wait_for()
+        marker.scroll_into_view_if_needed()
         page.wait_for_function("""([kind,old])=>document.querySelector('[data-vehicle="'+kind+'"]').style.transform !== old""",
                                arg=[kind,marker.evaluate("el=>el.style.transform")])
         click("Приостановить движение")
@@ -162,6 +162,21 @@ def check(page, proxy):
     page.set_viewport_size({"width": 1360, "height": 900})
     page.reload()
     page.locator('.map[data-ready="true"]').wait_for()
+    check_motion("bus")
+    page.emulate_media(reduced_motion="reduce")
+    page.get_by_role("button", name="Запустить движение").wait_for()
+    page.locator(".install-app").click()
+    assert page.locator("dialog").evaluate("el=>getComputedStyle(el).animationName") == "none"
+    click("Закрыть")
+    page.emulate_media(reduced_motion="no-preference")
+    page.get_by_role("button", name="Приостановить движение").wait_for()
+    page.locator(".install-app").click()
+    marker = page.locator('[data-vehicle="bus"]').first
+    page.wait_for_timeout(250)
+    still = marker.evaluate("el=>el.style.transform")
+    page.wait_for_timeout(300)
+    assert marker.evaluate("el=>el.style.transform") == still
+    click("Закрыть")
     check_motion("bus")
     page.locator(".terminal.start").first.click()
     page.locator(".stop-card").filter(has_text="ЖК Сункар").wait_for()

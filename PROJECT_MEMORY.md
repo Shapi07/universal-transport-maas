@@ -235,3 +235,6 @@ Profile and passes show a balance card while checkout keeps a compact wallet. QR
 
 ## Sprint 3.3.1 · role workspaces
 Driver dispatch prioritizes the current job. Operator and admin desks separate actions by section. Capacity must be submitted as a number because DepartureEdit is strict. Production build, 21 Node tests and Edge browser.py passed with isolated demo data, including operator capacity persistence, admin audit and driver lifecycle at mobile widths.
+
+## Sprint 3.3.2 · motion and mobile layout
+Traffic stops its animation loop when the map leaves the viewport or the planner is covered. Motion preferences update live and manual pause persists. Wait for dialog animations to finish before measuring mobile sheets. Production build, 21 Node tests, Edge browser and mobile smoke passed on disposable data.

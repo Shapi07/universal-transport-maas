@@ -38,6 +38,7 @@ function tag(text, kind, color) {
 }
 export default function Map({
   workspace,
+  covered,
   cars,
   onCar,
   geo,
@@ -379,6 +380,7 @@ export default function Map({
       />
       {engine && overlay && (
         <Traffic
+          covered={covered}
           engine={engine}
           overlay={overlay}
           t={t}

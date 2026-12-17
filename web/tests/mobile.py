@@ -32,7 +32,29 @@ with sync_playwright() as pw:
             page.locator(".install-app").tap()
             page.locator(".install-guide").wait_for()
             assert page.evaluate("document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1"), width
+            if width <= 600:
+                page.locator("dialog").evaluate("el => Promise.all(el.getAnimations().map(a => a.finished))")
+                page.locator("dialog").evaluate("el => el.scrollTop = el.scrollHeight")
+                assert page.locator("dialog").evaluate("""el => {
+                    const box = el.getBoundingClientRect();
+                    const header = el.querySelector('.sheet > .row').getBoundingClientRect();
+                    return Math.abs(box.bottom - innerHeight) <= 1 && Math.abs(header.top - box.top) <= 1;
+                }""")
             page.locator("dialog").get_by_role("button",name="Закрыть").tap()
+        page.set_viewport_size(dict(width=390,height=844))
+        page.locator(".mapbox").scroll_into_view_if_needed()
+        page.locator(".motion").tap()
+        page.emulate_media(reduced_motion="reduce")
+        page.emulate_media(reduced_motion="no-preference")
+        page.get_by_role("button",name="Запустить движение").tap()
+        page.set_viewport_size(dict(width=390,height=520))
+        page.evaluate("window.scrollTo(0,0)")
+        page.wait_for_function("document.querySelector('.mapbox').getBoundingClientRect().top >= innerHeight")
+        marker = page.locator("[data-vehicle]").first
+        page.wait_for_timeout(200)
+        parked = marker.evaluate("el=>el.style.transform")
+        page.wait_for_timeout(350)
+        assert marker.evaluate("el=>el.style.transform") == parked
         page.set_viewport_size(dict(width=390,height=844))
         page.locator(".stop-picker").select_option("1")
         page.locator(".stop-card").wait_for()

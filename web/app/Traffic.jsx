@@ -110,6 +110,7 @@ function StopCard({ stop, geo, directory, t, close, onStop }) {
 }
 
 export default function Traffic({
+  covered,
   engine,
   overlay,
   t,
@@ -119,11 +120,29 @@ export default function Traffic({
 }) {
   const { tracks, stops } = overlay;
   const [selected, select] = useState(null);
-  const [paused, pause] = useState(
+  const [reduced, reduce] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const [manual, pause] = useState(null);
+  const [visible, setVisible] = useState(false);
+  const paused = manual ?? reduced;
   const layer = useRef(null),
     elapsed = useRef(0);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function sync() {
+      reduce(media.matches);
+      // Keep an explicit pause even when the OS resumes motion.
+      pause(value => value === true ? true : null);
+    }
+    media.addEventListener("change", sync);
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(layer.current);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", sync);
+    };
+  }, []);
   useEffect(() => {
     select(null);
     elapsed.current = 0;
@@ -155,7 +174,7 @@ export default function Traffic({
     };
   }, [engine, overlay]);
   useLayoutEffect(() => {
-    if (!tracks.length) return;
+    if (!tracks.length || covered || !visible) return;
     const elements = Array.from(layer.current.children);
     let frame,
       last = performance.now();
@@ -167,13 +186,13 @@ export default function Traffic({
         const { x, y } = engine.project(trackPosition(track, time));
         elements[i].style.transform =
           "translate3d(" +
-          Math.round(x) +
+          x.toFixed(2) +
           "px," +
-          Math.round(y) +
+          y.toFixed(2) +
           "px,0) translate(-50%,-50%)";
       });
     }
-    const interval = window.matchMedia("(pointer: coarse)").matches ? 32 : 0;
+    const interval = window.matchMedia("(pointer: coarse)").matches ? 32 : 16;
     function tick(now) {
       if (now - last < interval) {
         frame = requestAnimationFrame(tick);
@@ -191,7 +210,7 @@ export default function Traffic({
       off();
       cancelAnimationFrame(frame);
     };
-  }, [engine, tracks, paused]);
+  }, [engine, tracks, paused, covered, visible]);
   return (
     <>
       <div className="fleet" aria-hidden="true" ref={layer}>

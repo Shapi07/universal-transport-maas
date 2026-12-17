@@ -1764,6 +1764,7 @@ export default function Planner({
       {sharing ? (
         <MapView
           workspace={[full, resizeMap]}
+          covered={!!modal}
           t={t}
           mode={mode}
           cars={fleet.list}
@@ -1789,6 +1790,7 @@ export default function Planner({
       ) : (
         <MapView
           workspace={[full, resizeMap]}
+          covered={!!modal}
           {...{ geo, trip, mode, t, from, to }}
           directory={directory}
           onStop={(name, start) => {
