@@ -1,4 +1,4 @@
-// Only the public offline notice is cached. All passenger data stays network-only.
+// Cache the public offline viewer only. Saved QR images stay in tab-scoped sessionStorage.
 const cacheName = "lezdezhet-offline-v1";
 self.addEventListener("install", (event) => {
   event.waitUntil(

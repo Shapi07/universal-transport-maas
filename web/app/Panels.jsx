@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { taxiState } from "./planner.mjs";
 import { Timeline, TripStatus } from "./TripUpdates";
 import { filterRoutes, tripProgress } from "./planner.mjs";
-import { QRCodeSVG } from "qrcode.react";
+import SavePass from "./SavePass";
 import { api, local, utc, departure } from "./planner.mjs";
 function useData(path) {
   const [rows, set] = useState(null),
@@ -319,12 +319,7 @@ export function Passes({ t, run, busy, user, trips }) {
             )}
             {valid && paid && b.qr_code_payload && (
               <>
-                <QRCodeSVG
-                  value={b.qr_code_payload}
-                  size={182}
-                  marginSize={4}
-                  title={"Demo QR " + b.booking_reference}
-                />
+                <SavePass b={b} t={t} offline={offline} />
                 <small>
                   {t(
                     "Демо-QR. Недействителен для проезда.",

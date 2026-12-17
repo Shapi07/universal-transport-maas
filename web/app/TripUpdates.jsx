@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { syncPasses, storePasses } from "./offline.mjs";
 import { api, changeKey, local, utc } from "./planner.mjs";
 
 export function useTrips(user, opened) {
@@ -20,6 +21,7 @@ export function useTrips(user, opened) {
       clearTimeout(timer);
       try {
         const rows = await api("bookings", null, "GET", controller.signal);
+        if (!controller.signal.aborted) syncPasses(rows, id);
         activeRide = rows.some((row) => row.taxi_tracking);
         if (!controller.signal.aborted)
           set((old) => {
@@ -40,7 +42,8 @@ export function useTrips(user, opened) {
             }
             return { id, rows, unread, updated: Date.now() };
           });
-      } catch {
+      } catch (err) {
+        if (!controller.signal.aborted && err.status === 401) storePasses([]);
         if (!controller.signal.aborted)
           set((old) => ({
             ...(old?.id === id ? old : { id, unread: [] }),

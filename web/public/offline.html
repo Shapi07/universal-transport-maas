@@ -1,22 +1,171 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LezdeZheT · Offline</title>
-<style>body{font:17px/1.5 system-ui;background:#fff8fb;color:#321322;max-width:27rem;margin:14vh auto;padding:20px}a{display:inline-block;padding:14px 22px;border-radius:30px;background:#ffc1d7;color:#321322;font-weight:700}</style>
-<h1>LezdeZheT</h1><p>Нет соединения. Подключитесь к интернету и повторите попытку.</p>
-<p lang="kk">Интернет жоқ. Желіге қосылып, қайта көріңіз.</p>
-<p lang="en">You’re offline. Reconnect and try again.</p>
-<a href="/">Повторить · Қайталау · Retry</a><script>
-  let checking = false;
-  async function reconnect() {
-    if (checking || !navigator.onLine || document.hidden) return;
-    checking = true;
-    try {
-      const response = await fetch("/", {method:"HEAD",cache:"no-store"});
-      if (response.ok) location.reload();
-    } catch {} finally { checking = false; }
-  }
-  window.addEventListener("online", reconnect);
-  document.addEventListener("visibilitychange", reconnect);
-  setInterval(reconnect, 10000);
-</script>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>LezdeZheT · Offline</title>
+  <style>
+    body {
+      font: 17px/1.5 system-ui;
+      background: #fff8fb;
+      color: #321322;
+      max-width: 27rem;
+      margin: 4vh auto;
+      padding: 20px;
+    }
+    a {
+      display: inline-block;
+      padding: 14px 22px;
+      border-radius: 30px;
+      background: #ffc1d7;
+      color: #321322;
+      font-weight: 700;
+    }
+    article {
+      background: white;
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      margin: 14px 0;
+      border: 1px solid #eedce4;
+    }
+    img {
+      width: min(100%, 250px);
+      height: auto;
+      display: block;
+      margin: 10px auto;
+    }
+    article p {
+      font-size: 14px;
+    }
+    button {
+      font: inherit;
+      color: #93254f;
+      background: #fff0f6;
+      border: none;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #090709;
+        color: white;
+      }
+      article {
+        background: #231922;
+        border-color: #503044;
+      }
+    }
+  </style>
+  <h1>LezdeZheT</h1>
+  <p id="notice">
+    Нет соединения. Подключитесь к интернету и повторите попытку.
+  </p>
+  <section id="passes" aria-live="polite"></section>
+  <a id="retry" href="/">Повторить · Қайталау · Retry</a>
+  <script>
+    const key = "lez.offline.passes";
+    const lang = Number(localStorage.langIndex) || 0;
+    const t = (ru, kk, en) => [ru, kk, en][lang] || ru;
+    document.documentElement.lang = t("ru", "kk", "en");
+    document.getElementById("notice").textContent = t(
+      "Нет соединения. При восстановлении сети приложение откроется автоматически.",
+      "Интернет жоқ. Желі қалпына келгенде қолданба автоматты түрде ашылады.",
+      "Offline. The app will reopen when you reconnect.",
+    );
+    document.getElementById("retry").textContent = t(
+      "Повторить",
+      "Қайталау",
+      "Retry",
+    );
+    const box = document.getElementById("passes");
+    const format = (ms) =>
+      new Date(ms).toLocaleString(t("ru-KZ", "kk-KZ", "en-GB"), {
+        timeZone: "Asia/Aqtobe",
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+    function display() {
+      box.replaceChildren();
+      let list;
+      try {
+        list = JSON.parse(sessionStorage.getItem(key));
+      } catch {
+        return;
+      }
+      if (!Array.isArray(list)) return;
+      const active = sessionStorage.session
+        ? list.filter(
+            (c) =>
+              c?.expires > Date.now() &&
+              c.image?.startsWith("data:image/svg+xml,"),
+          )
+        : [];
+      if (!active.length) {
+        sessionStorage.removeItem(key);
+        return;
+      }
+      sessionStorage.setItem(key, JSON.stringify(active));
+      const note = document.createElement("p");
+      note.textContent = t(
+        "Демо · без сети статус билета не проверяется. Время Актобе.",
+        "Демо · желісіз билет күйі тексерілмейді. Ақтөбе уақыты.",
+        "Demo · ticket status cannot be verified offline. Aktobe time.",
+      );
+      box.append(note);
+      for (const copy of active) {
+        const card = document.createElement("article");
+        const title = document.createElement("strong");
+        title.textContent = copy.reference;
+        const img = new Image();
+        img.alt = t("QR-билет ", "QR билет ", "QR pass ") + copy.reference;
+        img.src = copy.image;
+        const times = document.createElement("p");
+        times.textContent =
+          t("Обновлено ", "Жаңартылды ", "Updated ") +
+          format(copy.checked) +
+          " · " +
+          t("Копия до ", "Көшірме мерзімі ", "Copy until ") +
+          format(copy.expires);
+        const remove = document.createElement("button");
+        remove.textContent = t("Удалить копию", "Көшірмені жою", "Remove copy");
+        remove.onclick = () => {
+          const remaining = JSON.parse(
+            sessionStorage.getItem(key) || "[]",
+          ).filter((c) => c.id !== copy.id);
+          sessionStorage.setItem(key, JSON.stringify(remaining));
+          display();
+        };
+        card.append(title, img, times, remove);
+        box.append(card);
+      }
+      clearTimeout(display.timer);
+      display.timer = setTimeout(
+        display,
+        Math.max(1, Math.min(...active.map((c) => c.expires)) - Date.now()),
+      );
+    }
+    display();
+    document.addEventListener("visibilitychange", display);
+    let checking = false;
+    async function reconnect() {
+      if (checking || !navigator.onLine || document.hidden) return;
+      checking = true;
+      try {
+        const response = await fetch("/", {
+          method: "HEAD",
+          cache: "no-store",
+        });
+        if (response.ok) location.reload();
+      } catch {
+      } finally {
+        checking = false;
+      }
+    }
+    window.addEventListener("online", reconnect);
+    document.addEventListener("visibilitychange", reconnect);
+    setInterval(reconnect, 10000);
+  </script>
 </html>

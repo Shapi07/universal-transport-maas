@@ -213,3 +213,6 @@ Set DATABASE_URL in the backend only. Run the optional SQLite import before star
 ## Sprint 3.2.5 · first PWA changes
 Keep the five most recent explicitly opened bus stop pairs in tab-scoped sessionStorage per user. Exclude GPS, addresses and tickets. Only public offline.html belongs in Cache Storage. Never replay purchases on reconnect. Use LEZDEZHET_TEST_BUILD=1 for both build and start to isolate verification in web/.next-test while a demo is running.
 Verified in Edge with an isolated API and persistent test profile: route restoration, clearing, offline fallback and automatic reconnect passed. The production build, 18 Node tests and full browser smoke passed.
+
+## Sprint 3.2.5 · offline QR viewer
+The service worker caches only the public offline.html viewer. Explicitly saved QR images and minimal validity metadata live in sessionStorage, separate from search history. Do not persist car keys or API responses. Operator validation remains online. Treat offline copies as unverified until passenger bookings sync.

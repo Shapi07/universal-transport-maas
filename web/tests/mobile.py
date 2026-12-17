@@ -62,5 +62,42 @@ with sync_playwright() as pw:
         page.locator(".recent-routes summary").tap()
         page.get_by_role("button",name="Очистить историю").tap()
         page.locator(".recent-routes").wait_for(state="detached")
+        # Save a real demo pass. Never send the QR payload to an external decoder.
+        from app.database import DEMO_PASSWORD
+        page.locator(".login").tap()
+        page.locator("input[name=email]").fill("passenger@demo.lezdezhet.test")
+        page.locator("input[name=password]").fill(DEMO_PASSWORD)
+        page.locator("input[name=password]").press("Enter")
+        page.locator("dialog").wait_for(state="hidden")
+        page.locator(".result").first.tap()
+        page.locator("dialog .primary").tap()
+        card = page.locator(".pass").first
+        card.locator(".save-pass").tap()
+        card.get_by_text("Удалить офлайн-копию").wait_for()
+        pattern = card.locator("svg[width='182']").evaluate(
+            "svg=>Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d'))")
+        assert pattern and all(pattern)
+        context.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        image = page.locator("#passes img")
+        image.wait_for()
+        page.wait_for_function("document.querySelector('#passes img')?.naturalWidth>0")
+        assert image.evaluate("""img=>{
+          const source=decodeURIComponent(img.src.split(',')[1]);
+          const svg=new DOMParser().parseFromString(source,'image/svg+xml');
+          return Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d'))
+        }""") == pattern
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        context.set_offline(False)
+        page.locator(".result").wait_for()
+        page.get_by_role("button",name="Мои билеты",exact=True).first.tap()
+        card.get_by_text("Отменить билет",exact=True).tap()
+        card.get_by_text("Подтвердить отмену",exact=True).tap()
+        page.wait_for_function("!sessionStorage.getItem('lez.offline.passes')")
+        context.set_offline(True)
+        page.reload(wait_until="domcontentloaded")
+        page.locator("#passes").wait_for(state="attached")
+        assert page.locator("#passes img").count()==0
+        assert not errors,errors
         print(name, "passed", context.browser.version if context.browser else "", flush=True)
         context.close()

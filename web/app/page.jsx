@@ -19,6 +19,7 @@ import { Avatar, Profile, GoogleButton, Reset } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
 import Analytics from "./Analytics";
+import { storePasses } from "./offline.mjs";
 import Wallet from "./Wallet";
 import Driver from "./Driver";
 import { useBenefit, BenefitPanel } from "./Benefits";
@@ -101,6 +102,7 @@ export default function Home() {
         .catch((e) => {
           if (c.signal.aborted || token !== sessionStorage.session) return;
           if (e.status === 401) {
+            storePasses([]);
             sessionStorage.removeItem("session");
             U(null);
           } else {
@@ -159,6 +161,7 @@ export default function Home() {
     });
   };
   async function login({ token }) {
+    storePasses([]);
     sessionStorage.session = token;
     const u = await api("auth/me");
     U(u);
@@ -572,6 +575,7 @@ export default function Home() {
                     try {
                       await api("auth/logout", {});
                     } finally {
+                      storePasses([]);
                       sessionStorage.removeItem("lez.recent." + user.id);
                       sessionStorage.removeItem("session");
                       location.reload();
