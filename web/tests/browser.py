@@ -572,6 +572,8 @@ if __name__ == "__main__":
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.locator(".car-choice").get_by_role("button",name="Rent · 1200 ₸").click()
                 page.locator(".car-key [role=timer]").wait_for()
+                rental = page.locator(".pass").filter(has=page.locator(".car-key"))
+                assert rental.locator(".qr-display, code").count() == 0
                 page.locator(".wallet-head").click()
                 page.locator("[data-operation=payment]").first.wait_for()
                 page.locator("[data-operation=refund]").first.wait_for()

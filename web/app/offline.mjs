@@ -4,6 +4,7 @@ const key = "lez.offline.passes";
 export function expiry(pass, now = Date.now()) {
   if (
     !pass.receipt ||
+    pass.receipt.refund_cents != null ||
     !pass.qr_code_payload ||
     pass.car ||
     ["expired", "completed", "cancelled"].includes(pass.taxi_status) ||

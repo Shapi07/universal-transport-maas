@@ -24,6 +24,10 @@ test("only active paid passes, including zero fare, are eligible", () => {
     { status: "completed" },
     { car: {} },
     { taxi_status: "expired" },
+    { taxi_status: "completed" },
+    { receipt: { refund_cents: 0 } },
+    { legs: [{ ...leg, segment_status: "completed" }] },
+    { legs: [{ ...leg, route_segment: { status: "CANCELLED" } }] },
     { receipt: null },
     { legs: [{ ...leg, segment_status: "missed_connection" }] },
   ])

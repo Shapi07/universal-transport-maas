@@ -238,3 +238,6 @@ Driver dispatch prioritizes the current job. Operator and admin desks separate a
 
 ## Sprint 3.3.2 · motion and mobile layout
 Traffic stops its animation loop when the map leaves the viewport or the planner is covered. Motion preferences update live and manual pause persists. Wait for dialog animations to finish before measuring mobile sheets. Production build, 21 Node tests, Edge browser and mobile smoke passed on disposable data.
+
+## Sprint 3.4.0 · demo readiness
+Online and saved pass QR eligibility share expiry(). Never show a rental key as a ticket or retain refunded passes, including zero refunds. See docs/demo.md and scripts/check_demo.py. Verified 95 pytest and 21 Node tests, production build and Edge browser, themes and mobile checks. Render public route checks do not identify the deployed commit.

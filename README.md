@@ -4,13 +4,13 @@
 
 <div align="center">
 
-**АҚТӨБЕ　 /　 АКТОБЕ　 /　 AKTOBE**　 ·　 **MaaS**　 ·　 **Sprint 3.2.5 · часть 2**
+**АҚТӨБЕ　 /　 АКТОБЕ　 /　 AKTOBE**　 ·　 **MaaS**　 ·　 **Sprint 3.4.0**
 
 # LezdeZheT
 
 Планируйте поездку по Актобе от двери до двери. Сравните время и стоимость, выберите пересадки и получите один QR-билет на весь маршрут.
 
-[**Открыть демо ↗**](https://lezdezhet-aktobe.onrender.com/)　 ·　 [Запустить локально](#start)　 ·　 [Демо-аккаунты](#accounts)　 ·　 [English](#english)
+[**Открыть демо ↗**](https://lezdezhet-aktobe.onrender.com/)　 ·　 [Сценарий на 5 минут](docs/demo.md)　 ·　 [Запустить локально](#start)　 ·　 [Демо-аккаунты](#accounts)　 ·　 [English](#english)
 
 </div>
 

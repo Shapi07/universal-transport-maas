@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { taxiState } from "./planner.mjs";
 import { Timeline, TripStatus } from "./TripUpdates";
 import { filterRoutes, tripProgress } from "./planner.mjs";
+import { expiry } from "./offline.mjs";
 import SavePass from "./SavePass";
 import { api, local, utc, departure } from "./planner.mjs";
 function useData(path) {
@@ -248,14 +249,6 @@ export function Passes({ t, run, busy, user, trips }) {
         const current =
           ["confirmed", "rescheduled"].includes(b.status.toLowerCase()) &&
           b.legs.some((l) => +utc(l.arrival_time) > now);
-        const valid =
-          b.taxi_status !== "expired" &&
-          current &&
-          b.legs.some(
-            (l) =>
-              !["missed_connection", "cancelled"].includes(l.segment_status) &&
-              +utc(l.arrival_time) > now,
-          );
         const paid = b.receipt;
         return (
           <article className="pass stack" key={b.id}>
@@ -321,7 +314,7 @@ export function Passes({ t, run, busy, user, trips }) {
                 ₸
               </p>
             )}
-            {valid && paid && b.qr_code_payload && (
+            {expiry(b, now) > now && (
               <>
                 <SavePass b={b} t={t} offline={offline} />
                 <small>
