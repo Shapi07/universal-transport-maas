@@ -216,3 +216,6 @@ Verified in Edge with an isolated API and persistent test profile: route restora
 
 ## Sprint 3.2.5 · offline QR viewer
 The service worker caches only the public offline.html viewer. Explicitly saved QR images and minimal validity metadata live in sessionStorage, separate from search history. Do not persist car keys or API responses. Operator validation remains online. Treat offline copies as unverified until passenger bookings sync.
+
+## Sprint 3.2.6 · Rose Glass
+Shared controls use CSS highlights. Only the floating mobile nav uses backdrop blur. Keep contrast mode opaque and preserve reduced-motion support. Run web/tests/themes.py against a running production WEB_URL with Playwright and Edge. Verified at 375 and 1440 px.

@@ -1,0 +1,30 @@
+"""Check shared controls in a running web build."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel="msedge")
+    page = browser.new_page(reduced_motion="reduce")
+    page.goto(os.getenv("WEB_URL", "http://127.0.0.1:3000"))
+    toggle = page.locator(".theme-toggle")
+    login = page.locator(".login")
+    toggle.wait_for()
+    for width in (375, 1440):
+        page.set_viewport_size({"width": width, "height": 850})
+        colors = set()
+        for _ in range(2):
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            expect(login).to_have_css("transition-duration", "0s")
+            assert "gradient" in login.evaluate("el => getComputedStyle(el).backgroundImage")
+            colors.add(login.evaluate("el => getComputedStyle(el).backgroundColor"))
+            if width == 375:
+                nav = page.locator(".bar nav")
+                assert "blur" in nav.evaluate("el => getComputedStyle(el).backdropFilter")
+                contrast = page.locator(".theme-toggle + button")
+                contrast.click()
+                expect(nav).to_have_css("backdrop-filter", "none")
+                expect(login).to_have_css("background-image", "none")
+                contrast.click()
+            toggle.click()
+        assert len(colors) == 2
+    browser.close()
