@@ -84,6 +84,10 @@ def check(page, proxy):
         click("Запустить движение")
 
     page.set_viewport_size({"width": 375, "height": 812})
+    page.get_by_role("button",name="Карта",exact=True).click(timeout=3000)
+    assert page.locator("main > .mapbox").bounding_box()["y"] < page.locator(".points").bounding_box()["y"]
+    page.get_by_role("button",name="Поиск",exact=True).click()
+    assert page.locator(".points").bounding_box()["y"] < page.locator("main > .mapbox").bounding_box()["y"]
     page.get_by_label("Куда",exact=True).fill("универ Жубанов")
     page.locator(".dropdown button").filter(has_text="Жұбанов").first.wait_for()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

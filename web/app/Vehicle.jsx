@@ -1,4 +1,36 @@
 export default function Vehicle({ mode }) {
+  if (mode === 3)
+    return (
+      <svg viewBox="0 0 130 70" aria-hidden="true" className="vehicle">
+        <defs>
+          <linearGradient id="mint-body" x2="0" y2="1">
+            <stop stopColor="#b8fff0" />
+            <stop offset="1" stopColor="#1b9987" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="65" cy="61" rx="53" ry="5" fill="#253059" opacity=".14" />
+        <path
+          d="M10 49Q9 37 20 34L37 30 51 15Q58 10 94 15L110 30Q121 32 121 43V54L13 57Z"
+          fill="url(#mint-body)"
+          stroke="#17786d"
+          strokeWidth="2"
+        />
+        <path
+          fill="#253451"
+          d="M43 30L55 17 72 17 70 30ZM76 17L92 18 104 30H75Z"
+        />
+        <path stroke="#fff" strokeWidth="4" d="M14 41L31 39M58 36H67" />
+        <path fill="#e55578" d="M111 33H118L120 42 112 40Z" />
+        <path stroke="#223246" strokeWidth="5" d="M13 54H120" />
+        {[35, 98].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="54" r="11" fill="#1e293e" />
+            <circle cx={x} cy="54" r="6" fill="#ccd5e5" />
+            <circle cx={x} cy="54" r="3" fill="#47566e" />
+          </g>
+        ))}
+      </svg>
+    );
   const train = mode === 2,
     gold = mode === 1;
   const color = ["#eb84ab", "#ffbd18", "#317bdf"][mode],

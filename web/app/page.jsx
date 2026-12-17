@@ -33,6 +33,7 @@ export default function Home() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [reg, R] = useState(false);
+  const [mapFirst, setMapFirst] = useState(false);
   const [options, setOptions] = useState({});
   const [prompt, setPrompt] = useState(null);
   const [installed, setInstalled] = useState(false);
@@ -151,7 +152,18 @@ export default function Home() {
     route: t("Детали поездки", "Сапар мәліметтері", "Journey details"),
   };
   const [benefit, refreshBenefit] = useBenefit(user, modal);
-  const props = { benefit, refreshBenefit, t, user, open, run, busy, modal };
+  const props = {
+    mapFirst,
+    setMapFirst,
+    benefit,
+    refreshBenefit,
+    t,
+    user,
+    open,
+    run,
+    busy,
+    modal,
+  };
   return (
     <div
       className={["shell", dark ? "dark" : "", contrast ? "contrast" : ""]
@@ -173,7 +185,7 @@ export default function Home() {
             </span>
           </a>
           {!driver && (
-            <nav>
+            <nav aria-label={t("Навигация", "Навигация", "Navigation")}>
               {[
                 [Route, t("Маршруты", "Бағыттар", "Routes"), ""],
                 [Clock3, titles.board, "board"],
@@ -183,10 +195,16 @@ export default function Home() {
               ].map(([Icon, label, id]) => (
                 <button
                   key={id}
-                  className={!id ? "active" : ""}
-                  onClick={() =>
-                    id === "passes" && !user ? open("auth", "passes") : open(id)
-                  }
+                  className={modal === id ? "active" : ""}
+                  aria-current={modal === id ? "page" : undefined}
+                  onClick={() => {
+                    if (!id) {
+                      setMapFirst(false);
+                      window.scrollTo({ top: 0, behavior: "instant" });
+                    }
+                    if (id === "passes" && !user) open("auth", "passes");
+                    else open(id);
+                  }}
                 >
                   <Icon />
                   {label}
@@ -286,7 +304,15 @@ export default function Home() {
           </button>
         )}
       </div>
-      <main className={driver ? "driver-main" : ""}>
+      <main
+        className={
+          driver
+            ? "driver-main"
+            : mapFirst
+              ? "journey-home map-first"
+              : "journey-home"
+        }
+      >
         {driver ? (
           <Driver t={t} user={user} />
         ) : (

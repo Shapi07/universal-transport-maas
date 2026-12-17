@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
+  Map as MapIcon,
+  Search,
   ArrowDownUp,
   ArrowRight,
   BusFront,
@@ -222,6 +224,8 @@ function WalkLeg({ walk, meters, title, t }) {
   );
 }
 export default function Planner({
+  mapFirst,
+  setMapFirst,
   modal,
   benefit,
   t,
@@ -800,8 +804,46 @@ export default function Planner({
   return (
     <>
       <aside className="planner">
-        <h1>{t("Куда поедем?", "Қайда барамыз?", "Where to?")}</h1>
-        <div className="modes">
+        <div className="journey-title">
+          <div>
+            <div className="journey-city">
+              <MapPin aria-hidden="true" size={15} />
+              {t("Актобе", "Ақтөбе", "Aktobe")}
+            </div>
+            <h1>
+              {sharing
+                ? types[3]
+                : rail
+                  ? t("Поезда", "Пойыздар", "Trains")
+                  : taxi
+                    ? t("Заказ такси", "Такси шақыру", "Book a taxi")
+                    : t("Куда поедем?", "Қайда барамыз?", "Where to?")}
+            </h1>
+          </div>
+          <button className="view-swap" onClick={() => setMapFirst(!mapFirst)}>
+            {mapFirst ? (
+              <>
+                <Search />
+                {t("Поиск", "Іздеу", "Search")}
+              </>
+            ) : rail ? (
+              <>
+                <TrainFront />
+                {t("Рейсы", "Рейстер", "Departures")}
+              </>
+            ) : (
+              <>
+                <MapIcon />
+                {t("Карта", "Карта", "Map")}
+              </>
+            )}
+          </button>
+        </div>
+        <div
+          className="modes"
+          role="group"
+          aria-label={t("Транспорт", "Көлік", "Transport")}
+        >
           {types.map((name, i) => (
             <button
               key={i}
@@ -814,14 +856,7 @@ export default function Planner({
                 K(false);
               }}
             >
-              {i === 3 ? (
-                <CarFront
-                  className="vehicle text-[var(--accent)]"
-                  strokeWidth={1.6}
-                />
-              ) : (
-                <Vehicle mode={i} />
-              )}
+              <Vehicle mode={i} />
               {name}
             </button>
           ))}

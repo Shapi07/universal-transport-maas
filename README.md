@@ -4,7 +4,7 @@
 
 <div align="center">
 
-**АҚТӨБЕ　 /　 АКТОБЕ　 /　 AKTOBE**　 ·　 **MaaS**　 ·　 **Sprint 3.2.1**
+**АҚТӨБЕ　 /　 АКТОБЕ　 /　 AKTOBE**　 ·　 **MaaS**　 ·　 **Sprint 3.2.2**
 
 # LezdeZheT
 
@@ -23,7 +23,7 @@
 
 **16 автобусных маршрутов**　 ·　 **4 железнодорожных направления**　 ·　 **Қазақша / Русский / English**
 
-<sub>[Светлая тема](docs/images/aktobe-light.png)　·　[Тёмная тема](docs/images/aktobe-dark.png)　·　Карта © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · ODbL</sub>
+<sub>[На телефоне](docs/images/aktobe-mobile.png)　·　[Светлая тема](docs/images/aktobe-light.png)　·　[Тёмная тема](docs/images/aktobe-dark.png)　·　Карта © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · ODbL</sub>
 
 </div>
 
@@ -35,6 +35,8 @@
 <a id="journeys"></a>
 
 ## От дома до аэропорта
+
+На телефоне нажмите **Карта**, чтобы поднять карту над формой. Кнопка **Поиск** вернёт форму наверх. В режиме междугородних поездов переключатель показывает рейсы. В нижнем меню нажмите **Маршруты**, чтобы вернуться к началу без сброса выбранных точек.
 
 Откройте **Автобус**, укажите **ЖК Сункар → Аэропорт** и нажмите **Найти маршрут**. На схеме выше автобус № 46 довезёт до автовокзала «Сапар». Там пересядьте на № 8. В билете будут оба участка, время посадки и один QR-код.
 
