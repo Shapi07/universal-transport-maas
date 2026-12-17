@@ -219,3 +219,6 @@ The service worker caches only the public offline.html viewer. Explicitly saved 
 
 ## Sprint 3.2.6 · Rose Glass
 Shared controls use CSS highlights. Only the floating mobile nav uses backdrop blur. Keep contrast mode opaque and preserve reduced-motion support. Run web/tests/themes.py against a running production WEB_URL with Playwright and Edge. Verified at 375 and 1440 px.
+
+## Sprint 3.2.7 · map drawer
+Planner controls fullscreen for journey maps. The same search form stays mounted when collapsed. Other map instances retain local fullscreen state. Edge themes.py verified button and Escape at 375 and 1440 px. Physical touch gestures remain unverified.

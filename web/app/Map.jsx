@@ -36,6 +36,7 @@ function tag(text, kind, color) {
   return e;
 }
 export default function Map({
+  workspace,
   cars,
   onCar,
   geo,
@@ -57,7 +58,8 @@ export default function Map({
     lastView = useRef(null),
     fit = useRef(() => {});
   const [detail, setDetail] = useState(true),
-    [full, setFull] = useState(false);
+    [localFull, setLocalFull] = useState(false);
+  const [full, setFull] = workspace ?? [localFull, setLocalFull];
   const [overlay, setOverlay] = useState(null);
   const [engine, setEngine] = useState(null);
   const [provider, setProvider] = useState("local");
@@ -423,6 +425,7 @@ export default function Map({
       <button
         className="float expand"
         aria-label={t("Размер карты", "Карта өлшемі", "Resize map")}
+        aria-pressed={full}
         onClick={() => setFull(!full)}
       >
         {full ? <Minimize2 /> : <Maximize2 />}

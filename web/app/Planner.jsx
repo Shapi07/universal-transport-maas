@@ -345,6 +345,30 @@ export default function Planner({
   const [coach, setCoach] = useState("open");
   const [train, selectTrain] = useState(0);
   const rail = mode === 2 && !combined && !regional;
+  const [fullscreen, setFullscreen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const handle = useRef(null);
+  const swipe = useRef(null);
+  const full = fullscreen && !rail;
+  function resizeMap(next) {
+    setExpanded(false);
+    setFullscreen(next);
+  }
+  useEffect(() => {
+    if (rail) setFullscreen(false);
+    if (!full) return;
+    handle.current?.focus({ preventScroll: true });
+    function escape(event) {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+      if (expanded) setExpanded(false);
+      else {
+        setFullscreen(false);
+        document.querySelector(".journey-home .expand")?.focus();
+      }
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [full, expanded, rail]);
   const [selectedTier, setTier] = useState("standard");
   const showTier = mode === 0 || combined || (rail && access);
   const approved = benefit?.status === "approved" ? benefit.tier : null;
@@ -817,7 +841,28 @@ export default function Planner({
   });
   return (
     <>
-      <aside className="planner">
+      <div className={full ? "map-drawer" : "contents"}>
+        {full && (
+          <button
+            className="drawer-handle"
+            ref={handle}
+            aria-expanded={expanded}
+            aria-controls="journey-search"
+            onClick={() => setExpanded(!expanded)}
+            onTouchStart={e => { swipe.current = e.touches[0].clientY; }}
+            onTouchEnd={e => {
+              const delta = e.changedTouches[0].clientY - swipe.current;
+              if (Math.abs(delta) > 32) setExpanded(delta < 0);
+            }}
+          >
+            <Search />
+            {expanded
+              ? t("Свернуть поиск", "Іздеуді жинау", "Collapse search")
+              : t("Куда поедем?", "Қайда барамыз?", "Where to?")}
+            <ChevronDown aria-hidden="true" />
+          </button>
+        )}
+      <aside id="journey-search" className="planner" hidden={full && !expanded}>
         <div className="journey-title">
           <div>
             <div className="journey-city">
@@ -834,7 +879,7 @@ export default function Planner({
                     : t("Куда поедем?", "Қайда барамыз?", "Where to?")}
             </h1>
           </div>
-          <button className="view-swap" onClick={() => setMapFirst(!mapFirst)}>
+          <button className="view-swap" onClick={() => rail ? setMapFirst(!mapFirst) : resizeMap(true)}>
             {mapFirst ? (
               <>
                 <Search />
@@ -1714,8 +1759,10 @@ export default function Planner({
           </>
         )}
       </aside>
+      </div>
       {sharing ? (
         <MapView
+          workspace={[full, resizeMap]}
           t={t}
           mode={mode}
           cars={fleet.list}
@@ -1740,6 +1787,7 @@ export default function Planner({
         )
       ) : (
         <MapView
+          workspace={[full, resizeMap]}
           {...{ geo, trip, mode, t, from, to }}
           directory={directory}
           onStop={(name, start) => {
