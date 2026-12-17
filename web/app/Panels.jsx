@@ -1,4 +1,4 @@
-import { ChartColumn } from "lucide-react";
+import { ChartColumn, Users, ShieldCheck, History, ScanLine, Settings2, TriangleAlert, Clock3 } from "lucide-react";
 import { Fleet, CarKey } from "./Cars";
 import { BenefitQueue } from "./Benefits";
 import { FareSaving } from "./Fares";
@@ -376,6 +376,33 @@ export function Passes({ t, run, busy, user, trips }) {
     </div>
   );
 }
+const auditActions = {
+  nanny_approve: ["Допуск к автоняне выдан", "Бала тасымалына рұқсат берілді", "Child ride access granted"],
+  nanny_revoke: ["Допуск к автоняне отозван", "Бала тасымалына рұқсат қайтарылды", "Child ride access revoked"],
+  benefit_request: ["Заявка на льготу", "Жеңілдікке өтініш", "Benefit requested"],
+  benefit_approve: ["Льгота одобрена", "Жеңілдік мақұлданды", "Benefit approved"],
+  benefit_reject: ["В льготе отказано", "Өтініш қабылданбады", "Benefit rejected"],
+  benefit_revoke: ["Льгота отозвана", "Жеңілдік жойылды", "Benefit revoked"],
+  role_changed: ["Роль изменена", "Рөл өзгерді", "Role changed"],
+  suspension_changed: ["Статус блокировки изменён", "Бұғаттау күйі өзгерді", "Suspension changed"],
+  departure_assignments_changed: ["Назначения рейсов изменены", "Рейстер өзгерді", "Assignments updated"],
+  forced_refund: ["Возврат администратором", "Әкімші қайтарды", "Admin refund"],
+  passenger_refund: ["Возврат пассажиром", "Жолаушы қайтарды", "Passenger refund"],
+  qr_validation: ["Проверка QR", "QR тексеру", "QR validation"],
+  departure_cancelled: ["Рейс отменён", "Рейс тоқтатылды", "Departure cancelled"],
+  delay_reported: ["Зарегистрирована задержка", "Кідіріс тіркелді", "Delay reported"],
+  fare_changed: ["Тариф изменён", "Тариф өзгерді", "Fare changed"],
+  capacity_changed: ["Вместимость изменена", "Орын саны өзгерді", "Capacity changed"],
+  car_unlock: ["Автомобиль открыт", "Көлік ашылды", "Car unlocked"],
+  car_lock: ["Автомобиль закрыт", "Көлік жабылды", "Car locked"],
+  car_finish: ["Аренда завершена", "Жалдау аяқталды", "Rental ended"],
+};
+
+function auditLabel(t, action) {
+  if (action.startsWith("taxi_")) return taxiState(t, action.slice(5));
+  return auditActions[action] ? t(...auditActions[action]) : action;
+}
+
 export function Staff({ user, t, busy, run, open }) {
   const admin = user.role === "ADMIN";
   const [rows, refresh, status] = useData(
@@ -384,15 +411,26 @@ export function Staff({ user, t, busy, run, open }) {
   const [benefits, refreshBenefits, benefitStatus] = useData(
     admin ? "admin/benefits" : null,
   );
-  const [extra, reloadLog] = useData(admin ? "admin/audit" : null);
+  const [extra, reloadLog, auditStatus] = useData(admin ? "admin/audit" : null);
   const [id, I] = useState(0),
     [msg, M] = useState("");
+  const [section, selectSection] = useState(0);
+  const tabs = admin ? [
+    [Users, t("Аккаунты", "Тіркелгілер", "Accounts")],
+    [ShieldCheck, t("Льготы", "Жеңілдіктер", "Benefits")],
+    [History, t("Журнал", "Журнал", "Audit")],
+  ] : [
+    [ScanLine, t("Билеты", "Билеттер", "Tickets")],
+    [Settings2, t("Тариф", "Тариф", "Fare")],
+    [TriangleAlert, t("Сбои", "Іркілістер", "Disruptions")],
+  ];
   const item = rows?.[id];
   const submit =
     (path, method = "POST") =>
     (e) => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.currentTarget));
+      if (data.capacity !== undefined) data.capacity = Number(data.capacity);
       if (data.role) data.suspended = !!data.suspended;
       if (data.segment_ids !== undefined)
         data.segment_ids = data.segment_ids
@@ -408,7 +446,7 @@ export function Staff({ user, t, busy, run, open }) {
             ? t("Недействителен", "Жарамсыз", "Invalid")
             : result.valid
               ? "QR ✓"
-              : "✓",
+              : t("Сохранено", "Сақталды", "Saved"),
         );
         if (result.valid === undefined) {
           refresh();
@@ -422,14 +460,49 @@ export function Staff({ user, t, busy, run, open }) {
     </button>
   );
   return (
-    <div className="stack">
+    <div className="desk stack">
+      <div className="desk-cover">
+        <div>
+          <small>{admin ? t("Администратор", "Әкімші", "Administrator") : t("Оператор", "Оператор", "Operator")} · {user.name}</small>
+          <h2>{admin ? t("Управление доступом", "Қолжетімділікті басқару", "Access management") : t("Мои рейсы", "Менің рейстерім", "My departures")}</h2>
+        </div>
+        <button onClick={() => open("analytics")}>
+          <ChartColumn aria-hidden="true" />
+          {t("Аналитика", "Талдау", "Analytics")}
+        </button>
+      </div>
+      <div className="desk-tabs" role="group" aria-label={t("Разделы", "Бөлімдер", "Sections")}>
+        {tabs.map(([Icon, label], i) => (
+          <button key={i} aria-pressed={section === i} disabled={busy}
+            onClick={() => { selectSection(i); M(""); }}>
+            <Icon aria-hidden="true" />{label}
+          </button>
+        ))}
+      </div>
       {status}
-      <button className="secondary" onClick={() => open("analytics")}>
-        <ChartColumn />
-        {t("Аналитика", "Талдау", "Analytics")}
-      </button>
-      <p role="status">{msg}</p>
-      {admin &&
+      {msg && <p className="desk-feedback" role="status">{msg}</p>}
+      {admin && section === 2 && (
+        <section className="desk-card">
+          <h3>{t("История действий", "Әрекеттер тарихы", "Activity history")}</h3>
+          {auditStatus}
+          {extra?.length === 0 && <p>{t("Записей пока нет", "Жазбалар жоқ", "No activity yet")}</p>}
+          <ol className="audit-list">
+            {extra?.map(r => (
+              <li key={r.id}>
+                <strong title={r.action}>{auditLabel(t, r.action)}</strong>
+                <time dateTime={r.timestamp}>{local(utc(r.timestamp))}</time>
+                <small>{t("Пользователь", "Пайдаланушы", "User")} #{r.actor_id} → {({
+                  user: t("Пользователь", "Пайдаланушы", "User"),
+                  booking: t("Билет", "Билет", "Pass"),
+                  benefit: t("Льгота", "Жеңілдік", "Benefit"),
+                  route_segment: t("Рейс", "Рейс", "Departure"),
+                })[r.target_type] || r.target_type} #{r.target_id}</small>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {admin && section === 1 &&
         (benefitStatus || (
           <BenefitQueue
             t={t}
@@ -442,8 +515,11 @@ export function Staff({ user, t, busy, run, open }) {
             }}
           />
         ))}
-      {rows && (
+      {rows && (!admin || section === 0) && (
+        <label className="desk-selector">
+          {admin ? t("Пользователи", "Пайдаланушылар", "Users") : t("Назначенные рейсы", "Тағайындалған рейстер", "Assigned departures")} · {rows.length}
         <select
+          disabled={busy || !rows.length}
           aria-label={admin ? "Email" : "ID"}
           value={id}
           onChange={(e) => {
@@ -459,14 +535,17 @@ export function Staff({ user, t, busy, run, open }) {
             </option>
           ))}
         </select>
+        </label>
       )}
-      {item &&
+      {item && (!admin || section === 0) &&
         (admin ? (
-          <div key={id} className="stack">
+          <div key={id} className="stack desk-card">
             <form
               onSubmit={submit("admin/accounts/" + item.user.id, "PATCH")}
               className="stack"
             >
+              <h3>{item.user.name} · #{item.user.id}</h3>
+              <label>{t("Роль", "Рөл", "Role")}
               <select
                 name="role"
                 aria-label="Role"
@@ -475,7 +554,7 @@ export function Staff({ user, t, busy, run, open }) {
                 {["PASSENGER", "OPERATOR", "DRIVER", "ADMIN"].map((r) => (
                   <option key={r}>{r}</option>
                 ))}
-              </select>
+              </select></label>
               <label>
                 <input
                   type="checkbox"
@@ -542,24 +621,26 @@ export function Staff({ user, t, busy, run, open }) {
                 {btn}
               </form>
             )}
-            <button onClick={() => open("passes")}>
+            <button className="secondary" onClick={() => open("passes")}>
               {t("Все билеты", "Билеттер", "All passes")}
             </button>
-            <details>
-              <summary>{t("Журнал", "Журнал", "Audit")}</summary>
-              {extra?.map((r) => (
-                <p key={r.id}>
-                  {r.timestamp} · {r.actor_id} · {r.action} · {r.target_id}
-                </p>
-              ))}
-            </details>
           </div>
         ) : (
           <div key={id} className="stack">
-            <p>
-              {item.origin} → {item.destination} · {item.status}
-            </p>
-            <form onSubmit={submit("segments/" + item.id + "/validate")}>
+            <div className="departure-info">
+              <small><Clock3 aria-hidden="true" /> {item.route_name} · {({
+                ON_TIME: t("По расписанию", "Кесте бойынша", "On time"),
+                DELAYED: t("Задержка", "Кідіріс", "Delayed"),
+                CANCELLED: t("Отменён", "Тоқтатылды", "Cancelled"),
+              })[item.status] || item.status}</small>
+              <h3>{item.origin} → {item.destination}</h3>
+              <div>
+                <b>{local(departure(item)).slice(-5)}</b>
+                <b>{item.price} ₸</b>
+                <b>{t("Мест", "Орын", "Seats")} · {item.capacity}</b>
+              </div>
+            </div>
+            <form className="desk-card" hidden={section !== 0} onSubmit={submit("segments/" + item.id + "/validate")}>
               <label>
                 QR
                 <input name="payload" required />
@@ -568,12 +649,13 @@ export function Staff({ user, t, busy, run, open }) {
                 {t("Проверить QR", "QR тексеру", "Validate QR")}
               </button>
             </form>
-            <form onSubmit={submit("segments/" + item.id, "PATCH")}>
+            <form className="desk-card" hidden={section !== 1} onSubmit={submit("segments/" + item.id, "PATCH")}>
               <label>
-                ₸
+                {t("Стоимость", "Бағасы", "Fare")} · ₸
                 <input
                   type="number"
                   name="fare"
+                  step="0.01"
                   min={0}
                   defaultValue={item.price}
                   required
@@ -591,7 +673,7 @@ export function Staff({ user, t, busy, run, open }) {
               </label>
               {btn}
             </form>
-            <form onSubmit={submit("segments/" + item.id + "/disruption")}>
+            <form className="desk-card" hidden={section !== 2} onSubmit={submit("segments/" + item.id + "/disruption")}>
               <label>
                 {t("Задержка, мин", "Кідіріс", "Delay, min")}
                 <input

@@ -4,6 +4,8 @@ import LiveRide from "./LiveRide";
 import {
   CarFront,
   RefreshCw,
+  Clock3,
+  Route,
   ArrowRight,
   Flag,
   MapPin,
@@ -208,7 +210,7 @@ export default function Driver({ t, user }) {
   const money = (n) => n.toLocaleString("ru-RU") + " ₸";
   return (
     <section className="driver">
-      <div className="row justify-between">
+      <div className="row justify-between shift-title">
         <div>
           <small>
             {t("Водитель", "Жүргізуші", "Driver")} · {user.name}
@@ -237,19 +239,20 @@ export default function Driver({ t, user }) {
       {data && (
         <div className="dispatch">
           <div className="stack">
-            <div className="income">
+            <div className="income shift-summary">
               <div className="row">
                 <Wallet size={20} />
                 {t("За сегодня", "Бүгін", "Today")} ·{" "}
                 {t("Актобе", "Ақтөбе", "Aktobe")}
               </div>
               <strong>{money(data.earnings)}</strong>
-              <span>
-                {t("Завершено", "Аяқталған", "Completed")} ·{" "}
-                {data.history.length}
-              </span>
+              <div className="shift-counts">
+                <span>{t("Завершено", "Аяқталған", "Completed")} · {data.history.length}</span>
+                <span>{active
+                  ? taxiState(t, active.state)
+                  : t("Заказы", "Тапсырыстар", "Offers") + " · " + data.offers.length}</span>
+              </div>
             </div>
-            <DriverReviews data={data} t={t} />
             <h2 role="status">
               {active
                 ? taxiState(t, active.state)
@@ -270,7 +273,7 @@ export default function Driver({ t, user }) {
               </div>
             )}
             {(active ? [active] : data.offers).map((r) => (
-              <article className="job" key={r.id}>
+              <article className="job ride-offer" data-active={!!active} key={r.id}>
                 <div className="row justify-between">
                   <b>
                     {r.nanny &&
@@ -279,9 +282,10 @@ export default function Driver({ t, user }) {
                   </b>
                   <strong>{money(r.fare)}</strong>
                 </div>
-                <p>
-                  {r.pickup.slice(-5)} · {r.km} {t("км", "км", "km")}
-                </p>
+                <div className="ride-facts">
+                  <span><Clock3 aria-hidden="true" />{t("Подача", "Келу", "Pickup")} · {r.pickup.slice(-5)}</span>
+                  <span><Route aria-hidden="true" />{r.km} {t("км", "км", "km")}</span>
+                </div>
                 {active ? (
                   <>
                     <div className="row">
@@ -348,7 +352,8 @@ export default function Driver({ t, user }) {
                 position={active.position}
               />
             )}
-            <div className="job">
+            <DriverReviews data={data} t={t} />
+            <div className="job shift-history">
               <h2>
                 {t("Поездки за сегодня", "Бүгінгі сапарлар", "Today's rides")}
               </h2>

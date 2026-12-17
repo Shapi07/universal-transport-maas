@@ -2665,3 +2665,121 @@ body:has(.map-drawer) { overflow: hidden; }
   forced-color-adjust: none;
 }
 .pass .qr-display[aria-expanded=true] svg { width: min(340px, 100%); }
+
+/* Role workspaces */
+dialog:has(.desk) { width: min(660px, 96vw); }
+.desk, .desk-card, .desk label { min-width: 0; }
+.desk-cover, .shift-title, .shift-counts, .ride-facts, .departure-info > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.desk-cover, .driver .shift-summary {
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 24px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.shell:not(.contrast) :is(.desk-cover, .shift-summary) {
+  background: radial-gradient(ellipse at 105% -45%, #fff4 52%, transparent 53%),
+    linear-gradient(125deg, #ffe5ee, #ffbad4);
+  box-shadow: var(--bevel);
+  color: #321322;
+}
+.shell.dark:not(.contrast) :is(.desk-cover, .shift-summary) {
+  background: radial-gradient(ellipse at 105% -45%, #ffffff14 52%, transparent 53%),
+    linear-gradient(125deg, #291927, #783552);
+  color: #fff7fb;
+}
+.desk-cover small { color: inherit; }
+.desk-cover h2 { font-size: clamp(20px, 4vw, 25px); letter-spacing: -.035em; }
+.desk-cover button, .shift-title .secondary {
+  background: var(--surface);
+  background-image: var(--glaze, none);
+  color: var(--accent);
+  padding: 0 14px;
+  border-radius: 22px;
+  box-shadow: var(--bevel, none);
+  font-size: 14px;
+  width: auto;
+}
+.desk-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--pale);
+  padding: 5px;
+  border-radius: 21px;
+  gap: 4px;
+}
+.desk-tabs button {
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 8px 2px;
+  border-radius: 16px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.desk-tabs button[aria-pressed=true] {
+  background: var(--pink);
+  background-image: var(--glaze, none);
+  color: var(--on-pink);
+  box-shadow: var(--bevel, none);
+  outline: 1px solid var(--accent);
+}
+.desk-card, .departure-info, .driver .ride-tracking {
+  background: var(--surface);
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--lift, none);
+}
+.desk-card:not([hidden]), .desk-card form { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.desk h3 { font-size: 18px; font-weight: 800; }
+.desk label { font-size: 14px; color: var(--muted); }
+.desk label :is(input, select) { color: var(--ink); max-width: 100%; }
+.desk label:has(input[type=checkbox]) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+}
+.desk input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
+.departure-info small, .ride-facts span { display: flex; align-items: center; gap: 6px; }
+.departure-info h3 { margin-block: 10px; }
+.departure-info b, .ride-facts span, .desk-feedback {
+  border-radius: 14px;
+  color: var(--accent);
+  background: var(--pale);
+  font-size: 14px;
+  padding: 7px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.audit-list li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-top: 1px solid var(--border);
+  padding-block: 12px;
+}
+.audit-list time { margin-left: auto; color: var(--muted); font-size: 13px; }
+.audit-list small { width: 100%; }
+.shift-title { overflow-wrap: anywhere; }
+.shift-title h1 { margin: 0; }
+.shift-title .secondary { min-height: 46px; }
+.shift-counts { border-top: 1px solid currentColor; padding-top: 12px; font-size: 14px; }
+.ride-facts { justify-content: flex-start; }
+.ride-facts svg, .departure-info svg { width: 16px; height: 16px; flex: none; }
+.driver .ride-offer[data-active=true] { border-color: var(--accent); }
+.ride-offer > .row:first-child, .shift-history .row { flex-wrap: wrap; }
+.shift-history .row { padding-top: 10px; border-top: 1px solid var(--border); }
+.driver .ride-tracking { overflow-wrap: anywhere; }
+@media (max-width: 550px) {
+  .desk-tabs button { flex-direction: column; font-size: 12px; }
+  .desk-cover button { width: 100%; }
+  .driver .ride-tracking { padding: 8px; }
+}

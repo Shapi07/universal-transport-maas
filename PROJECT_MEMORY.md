@@ -232,3 +232,6 @@ Use quote prices and times, driver identity and rating from the API. A/B labels 
 
 ## Sprint 3.3.0 · profile, wallet and passes
 Profile and passes show a balance card while checkout keeps a compact wallet. QR enlargement uses CSS only to preserve the serialized SVG for offline use. Production build and 21 Node tests passed. Edge browser and mobile tests covered profile edits, wallet operations, QR resizing, offline parity and cancellation. Checked both wallet themes at 375px.
+
+## Sprint 3.3.1 · role workspaces
+Driver dispatch prioritizes the current job. Operator and admin desks separate actions by section. Capacity must be submitted as a number because DepartureEdit is strict. Production build, 21 Node tests and Edge browser.py passed with isolated demo data, including operator capacity persistence, admin audit and driver lifecycle at mobile widths.
