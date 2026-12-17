@@ -259,8 +259,11 @@ export function Passes({ t, run, busy, user, trips }) {
         const paid = b.receipt;
         return (
           <article className="pass stack" key={b.id}>
-            <div className="row justify-between">
-              <strong>{b.booking_reference}</strong>
+            <div className="pass-strip">
+              <div>
+                <small>LezdeZheT · {t("Билет", "Билет", "Pass")}</small>
+                <strong>{b.booking_reference}</strong>
+              </div>
               <b>{b.total_price} ₸</b>
             </div>
             {b.discount && (

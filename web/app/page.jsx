@@ -395,6 +395,21 @@ export default function Home() {
               {error}
             </p>
           )}
+          {modal === "profile" && user && (
+            <section className="profile-identity">
+              <span><Avatar icon={user.avatar} /></span>
+              <div>
+                <small>{({
+                  PASSENGER: t("Пассажир", "Жолаушы", "Passenger"),
+                  DRIVER: t("Водитель", "Жүргізуші", "Driver"),
+                  OPERATOR: t("Оператор", "Оператор", "Operator"),
+                  ADMIN: t("Администратор", "Әкімші", "Admin"),
+                })[user.role] || user.role}</small>
+                <strong>{user.name}</strong>
+                <small>{user.email}</small>
+              </div>
+            </section>
+          )}
           {(modal === "profile" || modal === "passes") && (
             <Wallet
               key={
@@ -551,9 +566,6 @@ export default function Home() {
             <div className="stack">
               <BenefitPanel {...props} />
               <Profile {...props} update={U} mail={options.mail} />
-              <p>
-                {user.email} · {user.role}
-              </p>
               <button
                 className="secondary"
                 onClick={() =>

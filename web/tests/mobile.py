@@ -72,6 +72,10 @@ with sync_playwright() as pw:
         page.locator(".result").first.tap()
         page.locator("dialog .primary").tap()
         card = page.locator(".pass").first
+        qr = card.locator(".qr-display")
+        qr.tap()
+        assert qr.get_attribute("aria-expanded") == "true"
+        assert card.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         card.locator(".save-pass").tap()
         card.get_by_text("Удалить офлайн-копию").wait_for()
         pattern = card.locator("svg[width='182']").evaluate(

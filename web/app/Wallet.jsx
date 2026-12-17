@@ -57,7 +57,7 @@ export default function Wallet({ t, user, price }) {
   const low =
     data && price != null && Math.round(price * 100) > data.balance_cents;
   return (
-    <section className="wallet">
+    <section className={price == null ? "wallet wallet-card" : "wallet"}>
       <button
         className="wallet-head"
         aria-expanded={expanded}
@@ -71,6 +71,11 @@ export default function Wallet({ t, user, price }) {
         <strong aria-live="polite" data-balance={data?.balance_cents}>
           {data ? money(data.balance_cents) : "…"}
         </strong>
+        {price == null && (
+          <small>{expanded
+            ? t("Свернуть", "Жинау", "Collapse")
+            : t("Пополнить и посмотреть историю", "Толықтыру және тарихты көру", "Top up and view history")}</small>
+        )}
         <ChevronDown aria-hidden="true" />
       </button>
       {low && (
@@ -114,6 +119,9 @@ export default function Wallet({ t, user, price }) {
           <ol>
             {data.items.map((row) => (
               <li key={row.id} data-operation={row.kind}>
+                <span aria-hidden="true" className="operation-icon">
+                  {row.kind === "payment" ? "↗" : row.kind === "refund" ? "↩" : "+"}
+                </span>
                 <div>
                   {labels[row.kind]}
                   <small>

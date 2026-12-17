@@ -229,3 +229,6 @@ Journey details use an ordered timeline with scheduled stops, separate connectio
 
 ## Sprint 3.2.9 · taxi booking and tracking
 Use quote prices and times, driver identity and rating from the API. A/B labels keep nearby map pins distinct. Find car fits the latest valid fix and target. Production build, 21 Node tests and two-session Edge smoke passed with simulated GPS, including 320px fare selection and GPS removal.
+
+## Sprint 3.3.0 · profile, wallet and passes
+Profile and passes show a balance card while checkout keeps a compact wallet. QR enlargement uses CSS only to preserve the serialized SVG for offline use. Production build and 21 Node tests passed. Edge browser and mobile tests covered profile edits, wallet operations, QR resizing, offline parity and cancellation. Checked both wallet themes at 375px.

@@ -4,6 +4,7 @@ import { expiry, readPasses, storePasses } from "./offline.mjs";
 
 export default function SavePass({ b, t, offline }) {
   const code = useRef(null);
+  const [large, enlarge] = useState(false);
   const [saved, set] = useState(false),
     [error, fail] = useState(false);
   useEffect(() => {
@@ -41,13 +42,23 @@ export default function SavePass({ b, t, offline }) {
   }
   return (
     <>
-      <QRCodeSVG
-        ref={code}
-        value={b.qr_code_payload}
-        size={182}
-        marginSize={4}
-        title={"Demo QR " + b.booking_reference}
-      />
+      <button
+        className="qr-display"
+        type="button"
+        aria-expanded={large}
+        onClick={() => enlarge(!large)}
+      >
+        <QRCodeSVG
+          ref={code}
+          value={b.qr_code_payload}
+          size={182}
+          marginSize={4}
+          title={"Demo QR " + b.booking_reference}
+        />
+        <span>{large
+          ? t("Уменьшить QR", "QR кодын кішірейту", "Reduce QR")
+          : t("Увеличить QR", "QR кодын үлкейту", "Enlarge QR")}</span>
+      </button>
       {!b.car && (
         <div className="stack">
           <button

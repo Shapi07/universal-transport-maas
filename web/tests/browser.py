@@ -95,6 +95,13 @@ def check(page, proxy):
         assert line.locator(".ride-step time").count() >= 2 * rides
         page.locator("dialog .primary").click()
         page.locator(".pass svg").nth(expected - 1).wait_for()
+        qr = page.locator(".pass .qr-display").first
+        svg = qr.locator("svg")
+        size = svg.bounding_box()["width"]
+        qr.click()
+        assert svg.bounding_box()["width"] > size
+        assert svg.bounding_box()["width"] == svg.bounding_box()["height"]
+        qr.click()
         click("Закрыть")
 
     page.locator('.map[data-ready="true"]').wait_for(timeout=20000)
@@ -189,7 +196,13 @@ def check(page, proxy):
     assert picker.locator("option").count() == 1
     page.locator(".login").click()
     page.locator(".wallet [data-balance='5000000']").wait_for()
-    page.locator(".wallet-head").click()
+    page.locator(".profile-identity strong").wait_for()
+    page.locator(".profile-edit input[name=name]").fill("Demo Rose")
+    page.locator(".avatar-row button").last.click()
+    page.locator(".profile-edit .primary").click()
+    page.locator(".profile-identity strong").filter(has_text="Demo Rose").wait_for()
+    assert page.locator(".avatar-row button").last.get_attribute("aria-pressed") == "true"
+    page.locator(".wallet-card .wallet-head").click()
     page.locator(".wallet-add button").first.click()
     page.locator(".wallet [data-balance='5100000']").wait_for()
     page.locator("[data-operation=topup]").wait_for()

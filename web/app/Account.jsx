@@ -138,7 +138,7 @@ export function Profile({ t, user, update, run, busy, mail }) {
       choose(data.avatar);
     });
   }, []);
-  if (demo || !info) return <strong>{user.name}</strong>;
+  if (demo || !info) return null;
   const names = [
     t("Человек", "Адам", "Person"),
     t("Автобус", "Автобус", "Bus"),
@@ -149,7 +149,7 @@ export function Profile({ t, user, update, run, busy, mail }) {
   return (
     <>
       <form
-        className="stack"
+        className="stack profile-edit"
         onSubmit={(e) => {
           e.preventDefault();
           const name = e.currentTarget.elements.namedItem("name").value;
