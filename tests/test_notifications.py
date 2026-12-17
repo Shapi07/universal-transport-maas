@@ -86,9 +86,12 @@ def test_inbox_owner_and_rollback(client, search_db, monkeypatch):
             raise ValueError("simulate checkout rollback")
         patch.setattr(notifications, "booked", fail)
         assert client.post("/api/bookings", json=payload, headers=passenger).status_code == 400
+    assert not client.get("/api/wallet", headers=passenger).json()["items"]
     assert client.get(URL, headers=passenger).json()["unread"] == 0
     assert client.post("/api/bookings", json=payload, headers=passenger).is_success
     item = client.get(URL, headers=passenger).json()["items"][0]
     assert client.get(URL, headers=other).json()["items"] == []
+    assert not client.get("/api/wallet", headers=other).json()["items"]
+    assert len(client.get("/api/wallet", headers=passenger).json()["items"]) == 1
     client.post(URL+"/read", headers=other, json={"ids":[item["id"]]})
     assert client.get(URL, headers=passenger).json()["unread"] == 1

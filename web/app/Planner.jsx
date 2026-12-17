@@ -1,3 +1,4 @@
+import Wallet from "./Wallet";
 import { CarPlanner, useCars } from "./CarPlanner";
 import { FarePicker, FareSaving } from "./Fares";
 import { footRoute, doorWalks, directions } from "./walk.mjs";
@@ -1871,11 +1872,12 @@ export default function Planner({
                 t={t}
               />
             )}
+            <Wallet user={user} t={t} price={trip.estimate_kzt} />
             <p className="note">
               {t(
-                "Демобилет. Деньги не списываются. Не действует для проезда. Расписание и точки посадки примерные.",
-                "Демо билет. Ақша алынбайды. Жол жүруге жарамсыз. Кесте болжамды.",
-                "Demo pass only. No charge. Not valid for travel. Estimated times and stops.",
+                "Демобилет. Оплата из демокошелька. Не действует для проезда. Расписание и точки посадки примерные.",
+                "Демо билет. Демо әмияннан төленеді. Жол жүруге жарамсыз. Кесте болжамды.",
+                "Paid with demo funds. Not valid for travel. Estimated times and stops.",
               )}
             </p>
             <button

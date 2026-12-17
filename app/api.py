@@ -2,7 +2,8 @@
 from contextlib import asynccontextmanager
 import os
 from sqlalchemy import select
-from app.services import accounts, notifications
+from uuid import UUID
+from app.services import accounts, notifications, wallet
 from app.services.fares import FareTier, bus_price, fare_cents
 from app.models import BookingDiscount, Benefit, NannyDriver, NannyRide
 from sqlalchemy.exc import IntegrityError
@@ -417,6 +418,31 @@ def disrupt(segment_id: int, body: dto.Delay, db: DB, identity: Identity):
 @app.post("/api/segments/{segment_id}/validate")
 def validate(segment_id: int, body: dto.Validation, db: DB, identity: Identity):
     return {"valid": booking.verify_pass(db, identity[1], segment_id, body.payload)}
+
+class DemoTopUp(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    amount: Literal[1000, 5000, 10000]
+    request_id: UUID
+
+
+@app.exception_handler(wallet.InsufficientFunds)
+async def insufficient_balance(request, error):
+    return JSONResponse(status_code=402, content={"detail": str(error)})
+
+
+@app.get("/api/wallet")
+def passenger_wallet(db: DB, identity: Identity, limit: int = Query(20, ge=1, le=100),
+                     before: int | None = Query(None, gt=0)):
+    user, _ = require_role(identity, "PASSENGER")
+    return wallet.history(db, user.id, limit, before)
+
+
+@app.post("/api/wallet/topup")
+def top_up(body: DemoTopUp, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    wallet.topup(db, user.id, body.amount, str(body.request_id))
+    return wallet.history(db, user.id)
+
 
 class BenefitRequest(BaseModel):
     tier: Literal["student", "social"]

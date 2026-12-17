@@ -35,6 +35,8 @@ def test_car_key(client, search_db):
     other = rent(checkout_id=str(uuid4())).json()
     assert client.post(f"/api/bookings/{other['id']}/cancel",headers=p).json()["refund_cents"] == car["price"]*100
     assert fleet()[0]["available"]
+    ledger = client.get("/api/wallet", headers=p).json()
+    assert [item["amount_cents"] for item in ledger["items"]] == [120000, -120000, -120000]
     assert client.post(f"/api/cars/{other['id']}/unlock", headers=p,
                        json={"key":other["qr_code_payload"]}).status_code == 400
 

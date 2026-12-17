@@ -14,7 +14,7 @@ from app.config import UserRole, settings
 from app.models import CarRental, TaxiTracking, TaxiDispatch, ConnectionReceipt, TaxiRide, CityRide, Booking, BookingSegment, BookingSettlement, OperatorSegmentGrant, RouteSegment, SegmentCapacity, User
 from app.services.auth import session_user
 from app.services.audit import record
-from app.services import notifications
+from app.services import notifications, wallet
 from app.timeutils import departure_at
 from app.services.walking_transfers import WalkingTransfers
 
@@ -144,6 +144,7 @@ def create_passenger_booking(
             db.add(BookingDiscount(booking_id=booking.id, tier=fare_tier, saved_cents=base_cents-total_cents))
         if connection_digest:
             db.add(ConnectionReceipt(booking_id=booking.id, digest=connection_digest))
+        wallet.charge(db, booking, total_cents)
         db.add(BookingSettlement(booking_id=booking.id, checkout_id=request_id, paid_cents=total_cents))
         notifications.booked(db, booking, taxi)
         db.commit()
@@ -191,6 +192,7 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
             rate = 1 if admin_token or dispatch or car else settings.cancellation_policy.calculate_refund_rate(departure, now)
             refund = _cents(Decimal(receipt.paid_cents) * Decimal(str(rate)) / 100)
             receipt.refund_cents = refund
+            wallet.refund(db, booking, refund)
         booking.status = "cancelled"
         for leg in booking.legs:
             leg.segment_status = "cancelled"

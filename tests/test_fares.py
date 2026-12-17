@@ -72,6 +72,8 @@ def test_city_discount(client, search_db, tier, total):
     assert client.get("/api/bookings", headers=p).json()[0]["discount"] == ticket["discount"]
     refund = client.post(f"/api/bookings/{ticket['id']}/cancel",headers=p).json()
     assert 0 <= refund["refund_cents"] <= total*100
+    ledger = client.get("/api/wallet", headers=p).json()
+    assert ledger["balance_cents"] == ledger["initial_cents"] - total*100 + refund["refund_cents"]
 
 
 def test_expired_benefit(client, search_db):

@@ -18,6 +18,7 @@ import {
 import { Avatar, Profile, GoogleButton, Reset } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
+import Wallet from "./Wallet";
 import Driver from "./Driver";
 import { useBenefit, BenefitPanel } from "./Benefits";
 import Planner from "./Planner.jsx";
@@ -103,7 +104,15 @@ export default function Home() {
     try {
       await fn();
     } catch (e) {
-      E(e.message);
+      E(
+        e.status === 402
+          ? t(
+              "Недостаточно демосредств. Пополните кошелёк в профиле или в билетах.",
+              "Демо қаражат жеткіліксіз. Әмиянды профильде немесе билеттерде толықтырыңыз.",
+              "Insufficient demo funds. Top up in your profile or passes.",
+            )
+          : e.message,
+      );
     } finally {
       B(false);
     }
@@ -341,6 +350,21 @@ export default function Home() {
             <p role="alert" className="error">
               {error}
             </p>
+          )}
+          {(modal === "profile" || modal === "passes") && (
+            <Wallet
+              key={
+                modal +
+                "-" +
+                user?.id +
+                "-" +
+                (modal === "passes"
+                  ? trips.rows?.map((b) => b.id + ":" + b.status).join()
+                  : "")
+              }
+              t={t}
+              user={user}
+            />
           )}
           {modal === "install" && (
             <div className="stack install-guide">

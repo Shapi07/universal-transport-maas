@@ -2158,3 +2158,29 @@ main.driver-main {
   .journey-home .modes button { font-size:11px; }
   .bar nav button { font-size:10px; }
 }
+
+.wallet {
+  margin-block: 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--pale);
+}
+.wallet-head {
+  width: 100%;
+  padding: 16px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--soft);
+  border-radius: 19px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.wallet-head strong { margin-left: auto; font-size: 17px; color: var(--accent); }
+.wallet-head[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.wallet-body, .wallet > p { padding: 14px; }
+.wallet-add { display: flex; flex-wrap: wrap; gap: 6px; }
+.wallet-add button { flex: 1; background: var(--pink); color: var(--on-pink); border-radius: 12px; padding-inline: 8px; font-weight: 800; font-size: 13px; }
+.wallet li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.wallet li small { display: block; color: var(--muted); }
+.wallet li:not([data-operation=payment]) b { color: var(--accent); }

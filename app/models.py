@@ -292,6 +292,27 @@ class BookingDiscount(Base):
     saved_cents = Column(Integer, nullable=False)
 
 
+class WalletEntry(Base):
+    __tablename__ = "wallet_entries"
+    __table_args__ = (
+        UniqueConstraint("user_id", "request_id"),
+        UniqueConstraint("booking_id", "kind"),
+        Index("ix_wallet_user_history", "user_id", "id"),
+        CheckConstraint(
+            "(kind = 'topup' AND amount_cents > 0 AND request_id IS NOT NULL AND booking_id IS NULL) OR "
+            "(kind = 'payment' AND amount_cents <= 0 AND request_id IS NULL AND booking_id IS NOT NULL) OR "
+            "(kind = 'refund' AND amount_cents >= 0 AND request_id IS NULL AND booking_id IS NOT NULL)"
+        ),
+    )
+    id = Column(Integer, primary_key=True)
+    user_id = Column(ForeignKey("users.id"), nullable=False)
+    booking_id = Column(ForeignKey("bookings.id"))
+    request_id = Column(String(36))
+    kind = Column(String(12), nullable=False)
+    amount_cents = Column(Integer, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
 class BookingSettlement(Base):
     """Simulated payment receipt associated with a confirmed booking."""
 
