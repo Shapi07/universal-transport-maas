@@ -35,6 +35,7 @@ export default function Home() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [reg, R] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [mapFirst, setMapFirst] = useState(false);
   const [options, setOptions] = useState({});
   const [prompt, setPrompt] = useState(null);
@@ -74,20 +75,49 @@ export default function Home() {
     M(m);
   }
   useEffect(() => {
-    api("auth/options")
-      .then(setOptions)
-      .catch(() => {});
     L(+localStorage.langIndex || 0);
     setDark(localStorage.theme === "dark");
     C(localStorage.contrast === "1");
-    if (sessionStorage.session)
-      api("auth/me")
-        .then(U)
-        .catch(() => {
-          sessionStorage.removeItem("session");
-          U(null);
+    let timer;
+    const c = new AbortController();
+    function disconnect() {
+      setOffline(true);
+    }
+    function connect() {
+      clearTimeout(timer);
+      setOffline(!navigator.onLine);
+      const token = sessionStorage.session;
+      api("auth/options", null, "GET", c.signal)
+        .then(setOptions)
+        .catch(() => {});
+      if (!token) {
+        U(null);
+        return;
+      }
+      api("auth/me", null, "GET", c.signal)
+        .then((u) => {
+          if (!c.signal.aborted && token === sessionStorage.session) U(u);
+        })
+        .catch((e) => {
+          if (c.signal.aborted || token !== sessionStorage.session) return;
+          if (e.status === 401) {
+            sessionStorage.removeItem("session");
+            U(null);
+          } else {
+            setOffline(true);
+            timer = setTimeout(connect, 10000);
+          }
         });
-    else U(null);
+    }
+    connect();
+    window.addEventListener("offline", disconnect);
+    window.addEventListener("online", connect);
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+      window.removeEventListener("offline", disconnect);
+      window.removeEventListener("online", connect);
+    };
   }, []);
   useEffect(() => {
     document.documentElement.lang = ["ru", "kk", "en"][lang];
@@ -302,6 +332,15 @@ export default function Home() {
         </div>
       </header>
       <div role="status" aria-live="polite">
+        {offline && (
+          <p className="offline-banner">
+            {t(
+              "Нет связи. Данные могут устареть.",
+              "Байланыс жоқ. Деректер ескіруі мүмкін.",
+              "Offline. Data may be out of date.",
+            )}
+          </p>
+        )}
         {user?.role === "PASSENGER" && !modal && !!trips.unread?.length && (
           <button className="trip-alert" onClick={() => open("passes")}>
             <Ticket size={18} />
@@ -533,6 +572,7 @@ export default function Home() {
                     try {
                       await api("auth/logout", {});
                     } finally {
+                      sessionStorage.removeItem("lez.recent." + user.id);
                       sessionStorage.removeItem("session");
                       location.reload();
                     }

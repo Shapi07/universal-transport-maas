@@ -2222,3 +2222,10 @@ dialog:has(.analytics) { width: min(920px, 95vw); }
   .report-toolbar .report-switch { order:3; width:100%; }
   .report-switch button { flex:1; padding-inline:4px; }
 }
+
+.offline-banner { text-align:center; background:var(--soft); color:var(--ink); padding:10px; }
+.recent-routes { margin-top:12px; background:var(--pale); border:1px solid var(--border); border-radius:16px; }
+.recent-routes summary, .recent-routes button { padding:12px; min-height:44px; font-size:14px; }
+.recent-routes svg { display:inline; vertical-align:middle; margin-right:4px; }
+.recent-routes button { width:100%; justify-content:flex-start; text-align:left; border-top:1px solid var(--border); }
+.recent-routes button:last-child { color:var(--accent); justify-content:center; }

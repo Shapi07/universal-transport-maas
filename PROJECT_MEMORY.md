@@ -209,3 +209,7 @@ Only cache offline.html in the service worker. Run installability checks in a di
 
 ## Sprint 3.1.1
 Set DATABASE_URL in the backend only. Run the optional SQLite import before starting the app on an empty PostgreSQL schema. Sessions and live driver coordinates are excluded. Personal passenger favorites sync through /api/favorites, shared demo and guest places remain device-only. Local pgserver and two-profile Edge checks passed. Verify Neon separately after Render is configured.
+
+## Sprint 3.2.5 · first PWA changes
+Keep the five most recent explicitly opened bus stop pairs in tab-scoped sessionStorage per user. Exclude GPS, addresses and tickets. Only public offline.html belongs in Cache Storage. Never replay purchases on reconnect. Use LEZDEZHET_TEST_BUILD=1 for both build and start to isolate verification in web/.next-test while a demo is running.
+Verified in Edge with an isolated API and persistent test profile: route restoration, clearing, offline fallback and automatic reconnect passed. The production build, 18 Node tests and full browser smoke passed.

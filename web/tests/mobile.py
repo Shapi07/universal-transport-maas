@@ -43,11 +43,24 @@ with sync_playwright() as pw:
         page.wait_for_function("!!navigator.serviceWorker.controller")
         cached = page.evaluate("async()=> (await (await caches.open('lezdezhet-offline-v1')).keys()).map(r=>new URL(r.url).pathname)")
         assert cached == ["/offline.html"], cached
+        page.locator("dialog").get_by_role("button",name="Закрыть").tap()
+        start = page.get_by_label("Откуда",exact=True)
+        original = start.input_value()
+        page.get_by_role("button",name="Поменять местами").tap()
+        assert start.input_value() != original
+        page.locator(".recent-routes summary").tap()
+        page.locator(".recent-routes button").first.tap()
+        assert start.input_value() == original
+        page.locator(".result").wait_for()
         context.set_offline(True)
+        page.locator(".offline-banner").wait_for()
         page.reload(wait_until="domcontentloaded")
         page.get_by_text("Нет соединения",exact=False).wait_for()
         context.set_offline(False)
-        page.get_by_role("link",name="Повторить",exact=False).tap()
+        # The fallback returns to the planner without a manual tap.
         page.locator(".result").wait_for()
+        page.locator(".recent-routes summary").tap()
+        page.get_by_role("button",name="Очистить историю").tap()
+        page.locator(".recent-routes").wait_for(state="detached")
         print(name, "passed", context.browser.version if context.browser else "", flush=True)
         context.close()

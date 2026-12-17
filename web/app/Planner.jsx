@@ -1,3 +1,4 @@
+import { Recent, useRecent } from "./RecentRoutes.jsx";
 import Wallet from "./Wallet";
 import { CarPlanner, useCars } from "./CarPlanner";
 import { FarePicker, FareSaving } from "./Fares";
@@ -361,6 +362,18 @@ export default function Planner({
   useEffect(() => setDropoff(""), [to, user?.id]);
   const [entrance, setEntrance] = useState("");
   const owner = user?.id ?? "guest";
+  const recent = useRecent(owner, names);
+  function viewRoute() {
+    if (mode === 0) recent.add(from, to, priority, limit);
+    open("route");
+  }
+  useEffect(() => {
+    function refresh() {
+      if (!dialog) V((v) => v + 1);
+    }
+    window.addEventListener("online", refresh);
+    return () => window.removeEventListener("online", refresh);
+  }, [dialog]);
   const syncPlaces =
     user?.role === "PASSENGER" &&
     !user.email.toLowerCase().endsWith("@demo.lezdezhet.test");
@@ -1580,7 +1593,7 @@ export default function Planner({
               className="primary"
               disabled={loading || result?.fare?.left === 0}
               onClick={() => {
-                if (trip && option) open("route");
+                if (trip && option) viewRoute();
                 else V((v) => v + 1);
               }}
             >
@@ -1591,6 +1604,20 @@ export default function Planner({
                   : t("Найти маршрут", "Бағытты табу", "Find route")}
               <ArrowRight />
             </button>
+            {mode === 0 && (
+              <Recent
+                t={t}
+                history={recent}
+                restore={(r) => {
+                  showLocation(null);
+                  F({ name: r.start });
+                  T({ name: r.end });
+                  Y(r.priority);
+                  L(r.limit);
+                  setMapFirst(false);
+                }}
+              />
+            )}
             <div className="results" aria-live="polite">
               {trip && option ? (
                 <>
@@ -1603,7 +1630,7 @@ export default function Planner({
                   <button
                     disabled={result?.fare?.left === 0}
                     className="result"
-                    onClick={() => open("route")}
+                    onClick={viewRoute}
                   >
                     <div className="row justify-between">
                       <strong>{format(duration)}</strong>

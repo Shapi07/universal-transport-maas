@@ -1,4 +1,5 @@
 export default {
+  distDir: process.env.LEZDEZHET_TEST_BUILD === "1" ? ".next-test" : ".next",
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   devIndicators: false,
   async headers() {
