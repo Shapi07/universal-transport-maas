@@ -53,6 +53,30 @@ def check_basemap(browser, proxy, errors, leaflet):
     page.close()
 
 
+def check_transfer_walk(browser, proxy, client):
+    # Exercise walking directions even when today's default transfer is at one platform.
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    page.set_default_timeout(10000)
+    page.route("**/api/**", proxy)
+
+    def with_walk(route):
+        data = client.post("/api/city/journey", json=route.request.post_data_json).json()
+        data["journey"]["walks"][0] = {
+            "meters": 90, "minutes": 2,
+            "path": [[57.21, 50.28], [57.21125, 50.28]],
+        }
+        route.fulfill(json=data)
+
+    page.route("**/api/city/journey", with_walk)
+    page.goto("http://127.0.0.1:" + os.getenv("WEB_TEST_PORT", "3000"))
+    page.locator(".result").click()
+    walk = page.locator(".change-step .foot-summary")
+    assert "90 м" in walk.inner_text() and "2 мин" in walk.inner_text()
+    walk.locator("summary").click()
+    walk.locator("li").first.wait_for()
+    page.close()
+
+
 def check(page, proxy):
     page.goto('http://127.0.0.1:' + os.getenv("WEB_TEST_PORT", "3000"))
     page.locator(".result").wait_for()
@@ -63,6 +87,12 @@ def check(page, proxy):
 
     def pay(expected):
         click("Найти маршрут")
+        line = page.locator("dialog .journey-line")
+        line.wait_for()
+        rides = page.locator(".result .tag").count()
+        assert line.locator(".ride-step").count() == rides
+        assert line.locator(".change-step").count() == rides - 1
+        assert line.locator(".ride-step time").count() >= 2 * rides
         page.locator("dialog .primary").click()
         page.locator(".pass svg").nth(expected - 1).wait_for()
         click("Закрыть")
@@ -85,9 +115,25 @@ def check(page, proxy):
 
     page.set_viewport_size({"width": 375, "height": 812})
     page.get_by_role("button",name="Карта",exact=True).click(timeout=3000)
-    assert page.locator("main > .mapbox").bounding_box()["y"] < page.locator(".points").bounding_box()["y"]
-    page.get_by_role("button",name="Поиск",exact=True).click()
-    assert page.locator(".points").bounding_box()["y"] < page.locator("main > .mapbox").bounding_box()["y"]
+    page.locator("main > .mapbox.fullscreen").wait_for()
+    page.locator(".drawer-handle").click()
+    page.locator(".map-drawer .points").wait_for()
+    slots = page.locator(".slots button")
+    slots.last.click()
+    assert slots.last.get_attribute("aria-pressed") == "true"
+    assert slots.last.locator("strong").inner_text() in page.locator(".result").inner_text()
+    page.keyboard.press("Escape")
+    page.keyboard.press("Escape")
+    page.locator("main > .mapbox:not(.fullscreen)").wait_for()
+    assert slots.last.get_attribute("aria-pressed") == "true"
+    page.locator(".result").click()
+    line = page.locator("dialog .journey-line")
+    line.locator(".change-step").first.wait_for()
+    line.locator(".ride-step summary").first.click()
+    line.locator(".ride-step details time").first.wait_for()
+    assert line.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    click("Закрыть")
+    slots.first.click()
     page.get_by_label("Куда",exact=True).fill("универ Жубанов")
     page.locator(".dropdown button").filter(has_text="Жұбанов").first.wait_for()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -127,7 +173,7 @@ def check(page, proxy):
     page.locator(".shell.dark").wait_for()
     page.reload()
     page.locator(".shell.dark .result").wait_for()
-    assert page.locator(".shell").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(0, 0, 0)"
+    assert page.locator(".shell").evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(9, 9, 11)"
     click("Контраст")
     page.locator(".shell.dark.contrast").wait_for()
     click("Контраст")
@@ -360,6 +406,7 @@ if __name__ == "__main__":
                 page.on("pageerror",lambda e: errors.append(str(e)))
                 for leaflet in (False, True):
                     check_basemap(browser, proxy, errors, leaflet)
+                check_transfer_walk(browser, proxy, client)
                 check(page, proxy)
                 assert not errors, errors
                 from app.database import DEMO_PASSWORD

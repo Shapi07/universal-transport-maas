@@ -261,3 +261,13 @@ test("door walks use the correct direction and platform offsets, or keep estimat
     { heading: 0, meters: 111 },
   ]);
 });
+test("departure cards include approach once and show overnight arrival dates", async () => {
+  const { journeyTiming } = await import("../app/planner.mjs");
+  const option = { legs: [{ times: ["2026-12-31 23:50"] }], arrival: "2027-01-01 00:15" };
+  assert.deepEqual(journeyTiming(option, 76), {
+    departure: "31.12 · 23:50", arrival: "01.01 · 00:15", minutes: 27,
+  });
+  const sameDay = journeyTiming({ ...option, arrival: "2026-12-31 23:59" });
+  assert.equal(sameDay.arrival, "23:59");
+  assert.equal(sameDay.minutes, 9);
+});

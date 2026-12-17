@@ -171,3 +171,15 @@ export function taxiState(t, state) {
   };
   return t(...labels[state]);
 }
+export function journeyTiming(option, approachMeters = 0) {
+  const start = option.legs[0].times[0];
+  const end = option.arrival;
+  const stamp = s => s.slice(8, 10) + "." + s.slice(5, 7) + " · " + s.slice(-5);
+  const instant = s => Date.parse(s.replace(" ", "T") + "+05:00");
+  // Timetable arrival already includes the walk from the final stop.
+  return {
+    departure: stamp(start),
+    arrival: start.slice(0, 10) === end.slice(0, 10) ? end.slice(-5) : stamp(end),
+    minutes: Math.round((instant(end) - instant(start)) / 60000) + Math.ceil(approachMeters / 75),
+  };
+}

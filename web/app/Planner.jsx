@@ -5,7 +5,7 @@ import { FarePicker, FareSaving } from "./Fares";
 import { footRoute, doorWalks, directions } from "./walk.mjs";
 import RailBoard, { shortDay } from "./RailBoard";
 import dynamic from "next/dynamic";
-import { useEffect, useState, useRef, useMemo } from "react";
+import { Fragment, useEffect, useState, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
   Map as MapIcon,
@@ -33,6 +33,7 @@ import {
   api,
   nearestPlatforms,
   requestFor,
+  journeyTiming,
   place,
   utc,
   departure,
@@ -561,18 +562,11 @@ export default function Planner({
             trip: {
               base_total: link.base_total,
               estimate_kzt: link.total,
-              legs: link.legs.map((l, i) => ({
+              legs: link.legs.map((l) => ({
                 number: l.mode,
                 line: l.number,
                 stops: [l.start, l.end],
                 estimate_kzt: l.price,
-                gap: i
-                  ? (Date.parse(l.departure.replace(" ", "T") + "+05:00") -
-                      Date.parse(
-                        link.legs[i - 1].arrival.replace(" ", "T") + "+05:00",
-                      )) /
-                    60000
-                  : 0,
               })),
             },
             options: [
@@ -767,13 +761,8 @@ export default function Planner({
       : m + " " + minute;
   const first = option?.legs[0].times[0],
     last = option?.arrival;
-  const duration = first
-    ? Math.round(
-        (new Date(last.replace(" ", "T") + "+05:00") -
-          new Date(first.replace(" ", "T") + "+05:00")) /
-          60000,
-      ) + Math.ceil((trip.approach_m || 0) / 75)
-    : trip?.minutes;
+  const timing = first && journeyTiming(option, trip.approach_m);
+  const duration = timing?.minutes ?? trip?.minutes;
   function book() {
     if (!user) {
       open("auth", "route");
@@ -1285,7 +1274,7 @@ export default function Planner({
               </>
             )}
             {mode === 0 ? (
-              <div className="row controls">
+              <div className="row controls route-filters">
                 <label className="pref">
                   <SlidersHorizontal />
                   <select
@@ -1696,28 +1685,33 @@ export default function Planner({
                     <div className="badges">{segmentsView}</div>
                     <div className="row muted">
                       <Clock3 />
-                      {first.slice(8, 10)}.{first.slice(5, 7)} ·{" "}
-                      {first.slice(-5)} – {last.slice(-5)}
+                      <span>{timing.departure} → {timing.arrival}</span>
                       <ChevronRight className="ml-auto" />
                     </div>
                   </button>
                   {!mode && (
-                    <div
-                      className="slots"
-                      role="group"
-                      aria-label={t("Отправления", "Жөнелту", "Departures")}
-                    >
-                      {result.options.map((o, i) => (
-                        <button
-                          key={i}
-                          aria-pressed={slot === i}
-                          onClick={() => D(i)}
-                        >
-                          {o.legs[0].times[0].slice(8, 10)}.
-                          {o.legs[0].times[0].slice(5, 7)} ·{" "}
-                          {o.legs[0].times[0].slice(-5)}
-                        </button>
-                      ))}
+                    <div className="departure-list" role="group"
+                      aria-label={t("Отправления", "Жөнелту", "Departures")}>
+                      <div className="row justify-between">
+                        <strong>{t("Отправления", "Жөнелту", "Departures")}</strong>
+                        <span className="muted">
+                          {trip.legs.length === 1
+                            ? t("Без пересадок", "Тікелей", "Direct")
+                            : t("Пересадки", "Ауысу", "Transfers") + ": " + (trip.legs.length - 1)}
+                        </span>
+                      </div>
+                      <div className="slots">
+                        {result.options.map((o, i) => {
+                          const ride = journeyTiming(o, trip.approach_m);
+                          return (
+                            <button key={i} aria-pressed={slot === i} onClick={() => D(i)}>
+                              <span>{ride.departure}</span>
+                              <strong>→ {ride.arrival}</strong>
+                              <span>{format(ride.minutes)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                   <p className="note">
@@ -1859,8 +1853,9 @@ export default function Planner({
                 </select>
               </label>
             )}
+            <ol className="journey-line" aria-label={t("Этапы поездки", "Сапар кезеңдері", "Journey steps")}>
             {trip.approach_m > 0 && (
-              <>
+              <li className="walk-step">
                 <WalkLeg
                   walk={trip.entry}
                   meters={trip.approach_m}
@@ -1885,53 +1880,63 @@ export default function Planner({
                     </p>
                   ))}
                 </details>
-              </>
+              </li>
             )}
-            {trip.legs.map((l, i) => (
-              <div key={i}>
-                {i > 0 && (
-                  <p className="walk">
-                    <Footprints />
-                    {t("Пересадка", "Ауысу", "Transfer")} · {l.stops[0]}{" "}
-                    {l.gap > 0 && " · " + l.gap + " " + minute}
-                    {trip.walks?.[i - 1]?.meters > 0 &&
-                      " · " + trip.walks[i - 1].meters + " м"}
+            {trip.legs.map((leg, i) => {
+              const times = option.legs[i].times;
+              const Icon = icons[iconFor(leg)];
+              const walk = trip.walks?.[i - 1];
+              const previous = option.legs[i - 1]?.times.at(-1);
+              const gap = previous && journeyTiming({
+                legs: [{ times: [previous] }], arrival: times[0],
+              }).minutes;
+              function stop(index) {
+                const stamp = times.at(index);
+                const nextDate = stamp.slice(0, 10) !== first.slice(0, 10);
+                return (
+                  <p className="line-stop" key={index}>
+                    <time dateTime={stamp.replace(" ", "T") + "+05:00"}>
+                      {nextDate && <small>{stamp.slice(8,10)}.{stamp.slice(5,7)} </small>}
+                      {stamp.slice(-5)}
+                    </time>
+                    <span>{translate(leg.stops.at(index))}</span>
                   </p>
-                )}
-                <div className="leg">
-                  <b>
-                    {labelFor(l)}{" "}
-                    {result.link && l.number === "TAXI" && fares[tariff]} ·{" "}
-                    {l.estimate_kzt} ₸
-                  </b>
-                  <p>
-                    {option.legs[i].times[0].slice(-5)}　{translate(l.stops[0])}
-                  </p>
-                  {l.stops.length > 2 && (
-                    <details>
-                      <summary>
-                        {t(
-                          "Промежуточные остановки",
-                          "Аралық аялдамалар",
-                          "Intermediate stops",
-                        )}{" "}
-                        ({l.stops.length - 2})
-                      </summary>
-                      {l.stops.slice(1, -1).map((s, j) => (
-                        <p key={j}>
-                          {option.legs[i].times[j + 1].slice(-5)}　{s}
-                        </p>
-                      ))}
-                    </details>
+                );
+              }
+              return (
+                <Fragment key={i}>
+                  {i > 0 && (
+                    <li className="change-step">
+                      <strong>{t("Пересадка", "Ауысу", "Transfer")} · {translate(leg.stops[0])}</strong>
+                      {gap > 0 && <p>{t("Между рейсами", "Рейстер аралығы", "Between rides")} · {format(gap)}</p>}
+                      {walk?.meters > 0 && (
+                        <WalkLeg walk={walk.path?.length ? walk : null} meters={walk.meters}
+                          title={t("Пешком", "Жаяу", "Walk")} t={t} />
+                      )}
+                    </li>
                   )}
-                  <p>
-                    {option.legs[i].times.at(-1).slice(-5)}　
-                    {translate(l.stops.at(-1))}
-                  </p>
-                </div>
-              </div>
-            ))}
+                  <li className="ride-step">
+                    <div className="line-heading">
+                      <Icon aria-hidden="true" size={19} />
+                      <strong>{labelFor(leg)} {result.link && leg.number === "TAXI" && fares[tariff]}</strong>
+                      <b>{leg.estimate_kzt} ₸</b>
+                    </div>
+                    {stop(0)}
+                    {leg.stops.length > 2 && (
+                      <details>
+                        <summary>
+                          {t("Промежуточные остановки", "Аралық аялдамалар", "Intermediate stops")} ({leg.stops.length - 2})
+                        </summary>
+                        {leg.stops.slice(1, -1).map((_, j) => stop(j + 1))}
+                      </details>
+                    )}
+                    {stop(-1)}
+                  </li>
+                </Fragment>
+              );
+            })}
             {trip.exit_m > 0 && (
+              <li className="walk-step">
               <WalkLeg
                 walk={trip.exit}
                 meters={trip.exit_m}
@@ -1946,7 +1951,9 @@ export default function Planner({
                 }
                 t={t}
               />
+              </li>
             )}
+            </ol>
             <Wallet user={user} t={t} price={trip.estimate_kzt} />
             <p className="note">
               {t(

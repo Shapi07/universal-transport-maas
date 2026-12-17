@@ -2366,3 +2366,85 @@ body:has(.map-drawer) { overflow: hidden; }
     .shell:not(.contrast) .map-drawer { background: var(--glass); backdrop-filter: blur(16px); }
   }
 }
+
+/* Compare departures inside the planner and the narrow map drawer. */
+.route-filters { flex-wrap: wrap; gap: 6px; }
+.route-filters .pref {
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--pale);
+  max-width: 100%;
+}
+.route-filters .pref svg:last-child { right: 9px; }
+.departure-list { margin-top: 18px; font-size: 14px; }
+.departure-list .slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+  gap: 8px;
+}
+.departure-list .slots button {
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 4px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-size: 12px;
+  white-space: normal;
+}
+.departure-list .slots strong { font-size: 15px; }
+.departure-list .slots button[aria-pressed=true] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background-image: var(--glaze, none);
+}
+.result .row.muted { font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+
+/* A solid ride line connects stop markers. Dashes mark walking and transfers. */
+.journey-line { padding: 4px 0 0 10px; overflow-wrap: anywhere; }
+.journey-line > li {
+  position: relative;
+  padding: 0 0 18px 20px;
+  border-left: 3px dashed var(--muted);
+}
+.journey-line > li:last-child { padding-bottom: 0; }
+.journey-line > .ride-step { border-left: 3px solid var(--accent); }
+.line-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.line-heading b { margin-left: auto; white-space: nowrap; }
+.line-heading svg { flex-shrink: 0; }
+.line-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 49px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  align-items: baseline;
+}
+.line-stop time { font-variant-numeric: tabular-nums; font-weight: 800; }
+.line-stop::before, .journey-line > li::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 12px;
+  height: 13px;
+  width: 13px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.line-stop::before { left: -28px; top: 13px; }
+.journey-line details .line-stop::before { transform: scale(.65); }
+.journey-line > .ride-step::before { background: var(--accent); top: 15px; }
+.journey-line .change-step::before { border-radius: 3px; top: 5px; transform: rotate(45deg); }
+.journey-line summary { min-height: 44px; padding-block: 10px; color: var(--accent); }
+.journey-line .foot-summary summary { color: inherit; }
+.change-step > p { color: var(--muted); font-size: 14px; }
+.change-step .foot-summary { margin-top: 8px; }

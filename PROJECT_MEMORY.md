@@ -222,3 +222,7 @@ Shared controls use CSS highlights. Only the floating mobile nav uses backdrop b
 
 ## Sprint 3.2.7 · map drawer
 Planner controls fullscreen for journey maps. The same search form stays mounted when collapsed. Other map instances retain local fullscreen state. Edge themes.py verified button and Escape at 375 and 1440 px. Physical touch gestures remain unverified.
+
+## Sprint 3.2.8 · departure comparison
+Timetable arrival includes exit walking. journeyTiming adds only the approach to elapsed minutes. Production build, 21 Node tests and Edge browser.py with disposable database passed, including departure selection across fullscreen exit.
+Journey details use an ordered timeline with scheduled stops, separate connection intervals and walking directions. Edge smoke passed with a 90 m transfer fixture and demo bookings.
