@@ -33,9 +33,14 @@ body {
   background: #fff8fb;
   color: var(--ink);
   font:
-    600 15px/1.48 "Manrope Variable",
+    600 15px/1.48 "Noto Sans Variable",
     Arial,
     sans-serif;
+}
+.shell .leaflet-container,
+.shell .maplibregl-map,
+.shell .maplibregl-popup {
+  font-family: inherit;
 }
 .shell {
   min-height: 100dvh;

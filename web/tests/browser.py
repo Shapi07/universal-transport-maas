@@ -77,9 +77,31 @@ def check_transfer_walk(browser, proxy, client):
     page.close()
 
 
+def check_kazakh_font(page):
+    # Check actual rendered glyphs, not just the declared CSS family.
+    page.evaluate("""async () => {
+        const sample = document.createElement('span');
+        sample.id = 'font-probe';
+        sample.textContent = 'ӘәҒғҚқҢңӨөҰұҮүҺһІі Ақтөбе Қайда барамыз?';
+        sample.style.position = 'fixed';
+        document.body.append(sample);
+        await document.fonts.load('600 15px "Noto Sans Variable"', sample.textContent);
+    }""")
+    session = page.context.new_cdp_session(page)
+    session.send("DOM.enable")
+    session.send("CSS.enable")
+    root = session.send("DOM.getDocument")["root"]
+    node = session.send("DOM.querySelector", {"nodeId": root["nodeId"], "selector": "#font-probe"})
+    fonts = session.send("CSS.getPlatformFontsForNode", node)["fonts"]
+    session.detach()
+    page.locator("#font-probe").evaluate("el => el.remove()")
+    assert fonts and all(f["isCustomFont"] and "Noto Sans" in f["familyName"] for f in fonts), fonts
+
+
 def check(page, proxy):
     page.goto('http://127.0.0.1:' + os.getenv("WEB_TEST_PORT", "3000"))
     page.locator(".result").wait_for()
+    check_kazakh_font(page)
     page.locator(".nearby [role=alert]").wait_for(timeout=15000)
 
     def click(label):
