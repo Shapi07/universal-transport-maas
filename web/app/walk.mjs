@@ -1,5 +1,5 @@
 // Local A* on the OSM footway graph.
-const distance = (a, b) =>
+export const distance = (a, b) =>
   Math.hypot((a[0] - b[0]) * 71100, (a[1] - b[1]) * 111200);
 function snap(graph, pos) {
   let id = -1,

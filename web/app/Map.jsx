@@ -36,6 +36,8 @@ function tag(text, kind, color) {
   return e;
 }
 export default function Map({
+  cars,
+  onCar,
   geo,
   trip,
   mode,
@@ -146,7 +148,35 @@ export default function Map({
     const ends = [],
       dots = [];
     const label = (name) => (place[name] ? t(...place[name]) : name);
-    if (nearby && position) {
+    if (cars) {
+      for (const car of cars) {
+        const p = flip(car.pos),
+          selected = car.id === nearby?.id;
+        const el = document.createElement("button");
+        el.className = "mappin car-pin";
+        el.textContent = car.id.slice(-2);
+        el.dataset.car = car.id;
+        el.setAttribute(
+          "aria-label",
+          car.model + " " + car.id + " · " + car.station,
+        );
+        el.setAttribute("aria-pressed", String(selected));
+        el.dataset.busy = String(!car.available);
+        el.onclick = (e) => {
+          e.stopPropagation();
+          onCar(car.id);
+        };
+        pins.push({ p, el, z: selected ? 980 : 800 });
+        if (!position || selected) coords.push(p);
+      }
+      if (position) {
+        const here = flip(position);
+        coords.push(here);
+        circles.push({ p: here, radius: 9, color: "#fff", fill: "#1467ff" });
+        if (approach?.path.length)
+          line(approach.path.map(flip), "#1664c0", "3 8");
+      }
+    } else if (nearby && position) {
       const here = flip(position),
         target = flip(nearby.pos);
       coords.push(here, target);
@@ -242,7 +272,7 @@ export default function Map({
       for (const [p, text, kind, c] of ends)
         pin(p, text, "terminal " + kind, c, 900);
     }
-    if (!position && (mode === 0 || !trip)) {
+    if (!cars && !position && (mode === 0 || !trip)) {
       for (const point of [from, to])
         if (point?.pos) {
           const p = flip(point.pos);
@@ -268,7 +298,7 @@ export default function Map({
       }
       pin(point, "🚕 GPS", "driver-position", "#ffbd46", 1100);
     }
-    setOverlay(trip?.dispatch ? null : { tracks, stops: platforms });
+    setOverlay(cars || trip?.dispatch ? null : { tracks, stops: platforms });
     const clear = engine.draw({ lines, pins, circles });
     node.current.dataset.paths = String(lines.length);
     node.current.dataset.dashed = String(lines.some((l) => l.dash));
@@ -304,6 +334,8 @@ export default function Map({
     return clear;
   }, [
     engine,
+    cars,
+    onCar,
     geo,
     trip,
     mode,

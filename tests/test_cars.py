@@ -7,7 +7,11 @@ def test_car_key(client, search_db):
     p, admin = login(client, "passenger"), login(client, "admin")
     def fleet():
         return client.get("/api/cars", headers=p).json()
-    car = fleet()[0]
+    cars = fleet()
+    assert len(cars) == len({c["id"] for c in cars}) == 15
+    assert len({tuple(c["pos"]) for c in cars}) == 15
+    assert all(57 < c["pos"][0] < 57.4 and 50.2 < c["pos"][1] < 50.4 and c["seats"] >= 4 for c in cars)
+    car = cars[0]
     payload = dict(car_id=car["id"], expected_total=car["price"], checkout_id=str(uuid4()))
     def rent(**changes):
         return client.post("/api/cars", headers=p, json=payload | changes)

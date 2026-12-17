@@ -82,6 +82,21 @@ export function Fleet({ t, busy, run, refresh }) {
   );
 }
 
+function Countdown({ expires, t }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.ceil((Date.parse(expires) - now) / 1000));
+  return (
+    <strong role="timer">
+      {t("Осталось", "Қалды", "Time left")} · {Math.floor(seconds / 60)}:
+      {String(seconds % 60).padStart(2, "0")}
+    </strong>
+  );
+}
+
 export function CarKey({ t, b, busy, run, refresh }) {
   const car = b.car,
     route = b.legs[0].route_segment;
@@ -114,6 +129,7 @@ export function CarKey({ t, b, busy, run, refresh }) {
         {route.route_name} · {route.origin}
       </div>
       <div role="status">{states[car.state]}</div>
+      {actions[car.state] && <Countdown expires={car.expires_at} t={t} />}
       {actions[car.state] && (
         <small>
           {t("Действует до", "Жарамды уақыт", "Valid until")}{" "}

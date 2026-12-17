@@ -226,7 +226,7 @@ h2 {
 }
 .modes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 22px;
 }
@@ -2069,3 +2069,15 @@ main.driver-main {
   background: var(--soft);
   color: var(--ink);
 }
+
+.modes button { font-size: clamp(11px, 3vw, 13px); min-width: 0; }
+.modes button:last-child { font-size: 11px; overflow-wrap:anywhere; }
+.planner > .car-list { order: 3; }
+.car-list button[aria-pressed=true] { border: 2px solid var(--accent); background:var(--soft); }
+.map .car-pin {
+  pointer-events:auto; width:44px; height:44px; border-radius:50%;
+  color:#321322; background:#ffc1d7; border:3px solid white;
+  box-shadow:0 2px 9px #24152255; cursor:pointer;
+}
+.map .car-pin[data-busy=true] { background:#ddd; color:#454545; }
+.map .car-pin[aria-pressed=true] { background:#921f51; color:white; outline:3px solid #ff91ba; }

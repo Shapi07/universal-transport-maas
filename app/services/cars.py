@@ -13,9 +13,21 @@ from app.services import booking
 from app.services.audit import record
 
 FLEET = {
-    "AK-01": ("Hyundai Accent", "KeruenCity"),
-    "AK-02": ("Kia Rio", "Aktobe Station"),
-    "AK-03": ("Toyota Corolla", "Batys-2"),
+    "AK-01": ("Hyundai Accent", "KeruenCity", [57.193231, 50.289176], 5),
+    "AK-02": ("Kia Rio", "Aktobe Station", [57.217318, 50.281875], 5),
+    "AK-03": ("Toyota Corolla", "Batys-2", [57.134169, 50.260202], 5),
+    "AK-04": ("Kia Sportage", "Sapar", [57.199325, 50.293791], 5),
+    "AK-05": ("Hyundai Tucson", "Aqtobe Mall", [57.130548, 50.296999], 5),
+    "AK-06": ("Chevrolet Cobalt", "Aqtobe IT Hub", [57.157429, 50.293435], 5),
+    "AK-07": ("Toyota Camry", "Dastan Hotel", [57.196204, 50.278098], 5),
+    "AK-08": ("Kia Carnival", "Auto City", [57.186064, 50.267506], 7),
+    "AK-09": ("Hyundai Sonata", "Arasan De Lux", [57.155285, 50.279493], 5),
+    "AK-10": ("Kia K5", "Elegant Hall", [57.213083, 50.254281], 5),
+    "AK-11": ("Toyota RAV4", "Express", [57.180954, 50.298574], 5),
+    "AK-12": ("Hyundai Elantra", "ACE Tennis", [57.131374, 50.280153], 5),
+    "AK-13": ("Kia Cerato", "Eset Batyr 32", [57.148426, 50.315314], 5),
+    "AK-14": ("Toyota Yaris", "Compass", [57.144704, 50.286175], 5),
+    "AK-15": ("Hyundai Santa Fe", "Eset Batyr 103", [57.166715, 50.296518], 7),
 }
 PRICE = 1200
 
@@ -32,8 +44,8 @@ class Key(BaseModel):
 
 def fleet(db):
     busy = set(db.scalars(select(CarRental.active_car).where(CarRental.expires_at > datetime.utcnow())))
-    return [dict(id=k, model=model, station=station, price=PRICE, available=k not in busy)
-            for k, (model, station) in FLEET.items()]
+    return [dict(id=k, model=model, station=station, pos=pos, seats=seats, price=PRICE, available=k not in busy)
+            for k, (model, station, pos, seats) in FLEET.items()]
 
 
 def purchase(db, user_id, body):
@@ -51,7 +63,7 @@ def purchase(db, user_id, body):
     now = datetime.utcnow()
     db.execute(update(CarRental).where(CarRental.active_car == body.car_id,
                                        CarRental.expires_at <= now).values(active_car=None))
-    model, station = FLEET[body.car_id]
+    model, station, _, _ = FLEET[body.car_id]
     end = now + timedelta(hours=1)
     segment = RouteSegment(transport_type="CAR", route_name=f"{model} · {body.car_id}",
                            operator_name="Aktobe Car Demo", origin=station, destination=station,

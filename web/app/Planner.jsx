@@ -1,3 +1,4 @@
+import { CarPlanner, useCars } from "./CarPlanner";
 import { FarePicker, FareSaving } from "./Fares";
 import { footRoute, doorWalks, directions } from "./walk.mjs";
 import RailBoard, { shortDay } from "./RailBoard";
@@ -220,7 +221,16 @@ function WalkLeg({ walk, meters, title, t }) {
     </div>
   );
 }
-export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
+export default function Planner({
+  modal,
+  benefit,
+  t,
+  user,
+  open,
+  run,
+  busy,
+  dialog,
+}) {
   const [directory, setDirectory] = useState([]);
   const [near, setNear] = useState(null);
   const [locating, setLocating] = useState(false);
@@ -290,9 +300,12 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
         : [],
     [near, geo, directory],
   );
+  const sharing = mode === 3;
+  const fleet = useCars(sharing, user, near, network, modal);
   const destination = nearby.find((s) => s.key === selected) ?? nearby[0];
   useEffect(() => {
-    if ((!destination && !needsWalk) || network?.length) return;
+    if ((!destination && !needsWalk && !(sharing && near)) || network?.length)
+      return;
     const controller = new AbortController();
     fetch("/footpaths.json", { signal: controller.signal })
       .then((r) => {
@@ -304,7 +317,7 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
         if (!controller.signal.aborted) setNetwork([]);
       });
     return () => controller.abort();
-  }, [!!destination, needsWalk, network?.length]);
+  }, [!!destination, needsWalk, network?.length, sharing, !!near]);
   const approach = useMemo(
     () =>
       network && destination ? footRoute(network, near, destination.pos) : null,
@@ -446,6 +459,7 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
     t("Автобус", "Автобус", "Bus"),
     t("Такси", "Такси", "Taxi"),
     t("Поезд", "Пойыз", "Train"),
+    t("Каршеринг", "Каршеринг", "Car sharing"),
   ];
   const prefs = {
     fastest: t("Быстрее", "Жылдам", "Fastest"),
@@ -477,6 +491,7 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
     R(null);
     D(0);
     async function search() {
+      if (sharing) return;
       if (rail) {
         const rows = await get("rail");
         const row = rows[train],
@@ -793,814 +808,862 @@ export default function Planner({ benefit, t, user, open, run, busy, dialog }) {
               aria-pressed={mode === i}
               onClick={() => {
                 setRegional(false);
-                showLocation(null);
+                if (i !== 3) showLocation(null);
                 M(i);
                 P(0);
                 K(false);
               }}
             >
-              <Vehicle mode={i} />
+              {i === 3 ? (
+                <CarFront
+                  className="vehicle text-[var(--accent)]"
+                  strokeWidth={1.6}
+                />
+              ) : (
+                <Vehicle mode={i} />
+              )}
               {name}
             </button>
           ))}
         </div>
-        {!mode && (
-          <div className="nearby">
-            <button
-              className="find-stops"
-              disabled={locating}
-              onClick={locateStops}
-            >
-              <LocateFixed size={19} />
-              {locating
-                ? t("Ищем…", "Іздеу…", "Locating…")
-                : t("Остановки рядом", "Жақын аялдамалар", "Stops near me")}
-            </button>
-            {gpsError && (
-              <p role="alert">
-                {t(
-                  "Разрешите доступ к геолокации или выберите остановку вручную.",
-                  "Орналасуға рұқсат беріңіз немесе аялдаманы таңдаңыз.",
-                  "Allow location access or choose a stop manually.",
-                )}
-              </p>
-            )}
-            {near && geo && directory.length > 0 && (
-              <div className="near-results">
-                <div className="row justify-between">
-                  <b role="status">
-                    {nearby.length
-                      ? t(
-                          "Ближайшая остановка",
-                          "Ең жақын аялдама",
-                          "Nearest stop",
-                        )
-                      : t(
-                          "В радиусе 2 км остановок не найдено",
-                          "2 км ішінде аялдама жоқ",
-                          "No stops within 2 km",
-                        )}
-                  </b>
-                  <button onClick={() => showLocation(null)}>
-                    {t("Скрыть", "Жасыру", "Hide")}
-                  </button>
-                </div>
-                {accuracy !== null && (
-                  <p className="gps-accuracy">
-                    {t("Точность GPS", "GPS дәлдігі", "GPS accuracy")} ±
-                    {accuracy} {t("м", "м", "m")}
-                    {accuracy > 100 &&
-                      t(
-                        " · Уточните точку на карте",
-                        " · Картада нақтылаңыз",
-                        " · Refine on the map",
-                      )}
+        {sharing ? (
+          <CarPlanner
+            {...{
+              t,
+              near,
+              user,
+              open,
+              run,
+              busy,
+              locating,
+              gpsError,
+              accuracy,
+            }}
+            state={fleet}
+            locate={locateStops}
+          />
+        ) : (
+          <>
+            {!mode && (
+              <div className="nearby">
+                <button
+                  className="find-stops"
+                  disabled={locating}
+                  onClick={locateStops}
+                >
+                  <LocateFixed size={19} />
+                  {locating
+                    ? t("Ищем…", "Іздеу…", "Locating…")
+                    : t("Остановки рядом", "Жақын аялдамалар", "Stops near me")}
+                </button>
+                {gpsError && (
+                  <p role="alert">
+                    {t(
+                      "Разрешите доступ к геолокации или выберите остановку вручную.",
+                      "Орналасуға рұқсат беріңіз немесе аялдаманы таңдаңыз.",
+                      "Allow location access or choose a stop manually.",
+                    )}
                   </p>
                 )}
-                {nearby.length > 0 && (
-                  <button
-                    className="find-stops"
-                    onClick={() => {
-                      F({
-                        name: t(
-                          "Моё местоположение",
-                          "Менің орным",
-                          "My location",
-                        ),
-                        pos: near,
-                      });
-                      showLocation(null);
-                    }}
-                  >
-                    {t(
-                      "Маршрут от меня",
-                      "Менен бағыт",
-                      "Route from my location",
-                    )}
-                  </button>
-                )}
-                {nearby.map((s, i) => {
-                  const card = (
-                    <>
-                      <div className="row justify-between">
-                        <b>{s.name}</b>
-                        <b>
-                          ≈ {s.meters} {t("м", "м", "m")}
-                        </b>
-                      </div>
-                      {s.buses.map((b) => (
-                        <div className="near-line" key={b.number + b.next}>
-                          <b>№ {b.number}</b>
-                          <span>→ {b.next}</span>
-                        </div>
-                      ))}
-                      {s === destination ? (
-                        <div className="foot-summary" role="status">
-                          {!network ? (
-                            t("Строим путь…", "Жол ізделуде…", "Finding path…")
-                          ) : !approach ? (
-                            t(
-                              "Пеший путь не найден",
-                              "Жаяу жол табылмады",
-                              "No walking path found",
+                {near && geo && directory.length > 0 && (
+                  <div className="near-results">
+                    <div className="row justify-between">
+                      <b role="status">
+                        {nearby.length
+                          ? t(
+                              "Ближайшая остановка",
+                              "Ең жақын аялдама",
+                              "Nearest stop",
                             )
-                          ) : !approach.meters ? (
-                            t(
-                              "Вы у остановки",
-                              "Аялдамаға жеттіңіз",
-                              "At the stop",
-                            )
-                          ) : (
-                            <span>
-                              {t("Пешком", "Жаяу", "Walk")} ≈ {approach.minutes}{" "}
-                              {t("мин", "мин", "min")} · {approach.meters}{" "}
-                              {t("м", "м", "m")}
-                            </span>
+                          : t(
+                              "В радиусе 2 км остановок не найдено",
+                              "2 км ішінде аялдама жоқ",
+                              "No stops within 2 km",
+                            )}
+                      </b>
+                      <button onClick={() => showLocation(null)}>
+                        {t("Скрыть", "Жасыру", "Hide")}
+                      </button>
+                    </div>
+                    {accuracy !== null && (
+                      <p className="gps-accuracy">
+                        {t("Точность GPS", "GPS дәлдігі", "GPS accuracy")} ±
+                        {accuracy} {t("м", "м", "m")}
+                        {accuracy > 100 &&
+                          t(
+                            " · Уточните точку на карте",
+                            " · Картада нақтылаңыз",
+                            " · Refine on the map",
                           )}
-                          <WalkSteps walk={approach} t={t} />
-                        </div>
-                      ) : (
-                        <button
-                          className="find-stops"
-                          onClick={() => selectStop(s.key)}
-                        >
-                          {t("Пешком сюда", "Осы жерге жаяу", "Walk here")}
-                        </button>
-                      )}
+                      </p>
+                    )}
+                    {nearby.length > 0 && (
                       <button
                         className="find-stops"
                         onClick={() => {
-                          F({ name: s.name });
+                          F({
+                            name: t(
+                              "Моё местоположение",
+                              "Менің орным",
+                              "My location",
+                            ),
+                            pos: near,
+                          });
                           showLocation(null);
                         }}
                       >
-                        {t("Отсюда", "Осы жерден", "Start here")}
+                        {t(
+                          "Маршрут от меня",
+                          "Менен бағыт",
+                          "Route from my location",
+                        )}
                       </button>
-                    </>
-                  );
-                  return i === 0 ? (
-                    <div key={s.key}>{card}</div>
-                  ) : (
-                    <details key={s.key}>
-                      <summary>
-                        {s.name} · {s.meters} {t("м", "м", "m")}
-                      </summary>
-                      {card}
-                    </details>
-                  );
-                })}
-                <small>
-                  {t(
-                    "В списке — расстояние по прямой. Пеший путь примерный, проверяйте переходы. Стрелка показывает следующую остановку. Только маршруты из базы приложения.",
-                    "Тізімде түзу қашықтық. Жаяу жол шамамен берілген. Көрсеткі келесі аялдаманы көрсетеді. Тек қолданбадағы бағыттар.",
-                    "List shows straight-line distances. Walking paths are estimates. Arrows show the next stop. Only routes in the app are listed.",
-                  )}
-                </small>
+                    )}
+                    {nearby.map((s, i) => {
+                      const card = (
+                        <>
+                          <div className="row justify-between">
+                            <b>{s.name}</b>
+                            <b>
+                              ≈ {s.meters} {t("м", "м", "m")}
+                            </b>
+                          </div>
+                          {s.buses.map((b) => (
+                            <div className="near-line" key={b.number + b.next}>
+                              <b>№ {b.number}</b>
+                              <span>→ {b.next}</span>
+                            </div>
+                          ))}
+                          {s === destination ? (
+                            <div className="foot-summary" role="status">
+                              {!network ? (
+                                t(
+                                  "Строим путь…",
+                                  "Жол ізделуде…",
+                                  "Finding path…",
+                                )
+                              ) : !approach ? (
+                                t(
+                                  "Пеший путь не найден",
+                                  "Жаяу жол табылмады",
+                                  "No walking path found",
+                                )
+                              ) : !approach.meters ? (
+                                t(
+                                  "Вы у остановки",
+                                  "Аялдамаға жеттіңіз",
+                                  "At the stop",
+                                )
+                              ) : (
+                                <span>
+                                  {t("Пешком", "Жаяу", "Walk")} ≈{" "}
+                                  {approach.minutes} {t("мин", "мин", "min")} ·{" "}
+                                  {approach.meters} {t("м", "м", "m")}
+                                </span>
+                              )}
+                              <WalkSteps walk={approach} t={t} />
+                            </div>
+                          ) : (
+                            <button
+                              className="find-stops"
+                              onClick={() => selectStop(s.key)}
+                            >
+                              {t("Пешком сюда", "Осы жерге жаяу", "Walk here")}
+                            </button>
+                          )}
+                          <button
+                            className="find-stops"
+                            onClick={() => {
+                              F({ name: s.name });
+                              showLocation(null);
+                            }}
+                          >
+                            {t("Отсюда", "Осы жерден", "Start here")}
+                          </button>
+                        </>
+                      );
+                      return i === 0 ? (
+                        <div key={s.key}>{card}</div>
+                      ) : (
+                        <details key={s.key}>
+                          <summary>
+                            {s.name} · {s.meters} {t("м", "м", "m")}
+                          </summary>
+                          {card}
+                        </details>
+                      );
+                    })}
+                    <small>
+                      {t(
+                        "В списке — расстояние по прямой. Пеший путь примерный, проверяйте переходы. Стрелка показывает следующую остановку. Только маршруты из базы приложения.",
+                        "Тізімде түзу қашықтық. Жаяу жол шамамен берілген. Көрсеткі келесі аялдаманы көрсетеді. Тек қолданбадағы бағыттар.",
+                        "List shows straight-line distances. Walking paths are estimates. Arrows show the next stop. Only routes in the app are listed.",
+                      )}
+                    </small>
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        )}
-        {(mode === 0 || taxi) && (
-          <>
-            <div className="points">
-              <Point
-                point={from}
-                update={(point) => {
-                  showLocation(null);
-                  F(point);
-                }}
-                names={names}
-                favorites={favorites}
-                t={t}
-                start
-                onLocation={mode === 0 ? showLocation : undefined}
-              />
-              <Point
-                point={to}
-                update={(point) => {
-                  showLocation(null);
-                  T(point);
-                }}
-                names={names}
-                favorites={favorites}
-                t={t}
-              />
-              <button
-                className="swap"
-                aria-label={t("Поменять местами", "Ауыстыру", "Swap")}
-                onClick={() => {
-                  showLocation(null);
-                  F(to);
-                  T(from);
-                }}
-              >
-                <ArrowDownUp />
-              </button>
-            </div>
-            <div className="saved-places">
-              {favorites.map(({ key, title, Icon, value }) => (
-                <details
-                  name="favorite"
-                  key={key}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") e.currentTarget.open = false;
-                  }}
-                  onClick={(e) => {
-                    if (e.target.closest("button"))
-                      e.currentTarget.open = false;
-                  }}
-                  onBlur={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget))
-                      e.currentTarget.open = false;
-                  }}
-                >
-                  <summary>
-                    <Icon />
-                    {title}
-                    <ChevronDown />
-                  </summary>
-                  <div className="saved-actions">
-                    <strong>
-                      {title} ·{" "}
-                      {syncPlaces
-                        ? t("В аккаунте", "Аккаунтта", "In your account")
-                        : t(
-                            "На этом устройстве",
-                            "Осы құрылғыда",
-                            "On this device",
-                          )}
-                    </strong>
-                    {value && (
-                      <>
-                        <span>{value.name}</span>
-                        <div>
-                          <button
-                            onClick={() => {
-                              showLocation(null);
-                              F({ ...value });
-                            }}
-                          >
-                            {t("Отсюда", "Осы жерден", "From here")}
-                          </button>
-                          <button
-                            onClick={() => {
-                              showLocation(null);
-                              T({ ...value });
-                            }}
-                          >
-                            {t("Сюда", "Осы жерге", "To here")}
-                          </button>
+            {(mode === 0 || taxi) && (
+              <>
+                <div className="points">
+                  <Point
+                    point={from}
+                    update={(point) => {
+                      showLocation(null);
+                      F(point);
+                    }}
+                    names={names}
+                    favorites={favorites}
+                    t={t}
+                    start
+                    onLocation={mode === 0 ? showLocation : undefined}
+                  />
+                  <Point
+                    point={to}
+                    update={(point) => {
+                      showLocation(null);
+                      T(point);
+                    }}
+                    names={names}
+                    favorites={favorites}
+                    t={t}
+                  />
+                  <button
+                    className="swap"
+                    aria-label={t("Поменять местами", "Ауыстыру", "Swap")}
+                    onClick={() => {
+                      showLocation(null);
+                      F(to);
+                      T(from);
+                    }}
+                  >
+                    <ArrowDownUp />
+                  </button>
+                </div>
+                <div className="saved-places">
+                  {favorites.map(({ key, title, Icon, value }) => (
+                    <details
+                      name="favorite"
+                      key={key}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") e.currentTarget.open = false;
+                      }}
+                      onClick={(e) => {
+                        if (e.target.closest("button"))
+                          e.currentTarget.open = false;
+                      }}
+                      onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget))
+                          e.currentTarget.open = false;
+                      }}
+                    >
+                      <summary>
+                        <Icon />
+                        {title}
+                        <ChevronDown />
+                      </summary>
+                      <div className="saved-actions">
+                        <strong>
+                          {title} ·{" "}
+                          {syncPlaces
+                            ? t("В аккаунте", "Аккаунтта", "In your account")
+                            : t(
+                                "На этом устройстве",
+                                "Осы құрылғыда",
+                                "On this device",
+                              )}
+                        </strong>
+                        {value && (
+                          <>
+                            <span>{value.name}</span>
+                            <div>
+                              <button
+                                onClick={() => {
+                                  showLocation(null);
+                                  F({ ...value });
+                                }}
+                              >
+                                {t("Отсюда", "Осы жерден", "From here")}
+                              </button>
+                              <button
+                                onClick={() => {
+                                  showLocation(null);
+                                  T({ ...value });
+                                }}
+                              >
+                                {t("Сюда", "Осы жерге", "To here")}
+                              </button>
+                              <button
+                                disabled={writingPlace}
+                                onClick={() => savePlace(key, null)}
+                              >
+                                {t("Удалить", "Жою", "Remove")}
+                              </button>
+                            </div>
+                          </>
+                        )}
+                        {[from, to].map((point, i) => (
                           <button
                             disabled={writingPlace}
-                            onClick={() => savePlace(key, null)}
+                            key={i}
+                            onClick={() => savePlace(key, point)}
                           >
-                            {t("Удалить", "Жою", "Remove")}
+                            {value
+                              ? t("Заменить", "Ауыстыру", "Replace")
+                              : t("Сохранить", "Сақтау", "Save")}{" "}
+                            ·{" "}
+                            {i
+                              ? t("Куда", "Қайда", "To")
+                              : t("Откуда", "Қайдан", "From")}{" "}
+                            · {point.name}
                           </button>
-                        </div>
-                      </>
-                    )}
-                    {[from, to].map((point, i) => (
-                      <button
-                        disabled={writingPlace}
-                        key={i}
-                        onClick={() => savePlace(key, point)}
-                      >
-                        {value
-                          ? t("Заменить", "Ауыстыру", "Replace")
-                          : t("Сохранить", "Сақтау", "Save")}{" "}
-                        ·{" "}
-                        {i
-                          ? t("Куда", "Қайда", "To")
-                          : t("Откуда", "Қайдан", "From")}{" "}
-                        · {point.name}
-                      </button>
-                    ))}
-                  </div>
-                </details>
-              ))}
-            </div>
-            {saveError && (
-              <p role="alert">
-                {t(
-                  "Не удалось синхронизировать избранное",
-                  "Таңдаулы орындар синхрондалмады",
-                  "Could not sync favorites",
-                )}
-              </p>
-            )}
-            {taxi && (
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-[var(--pale)] p-3">
-                <input
-                  type="checkbox"
-                  className="size-5 shrink-0"
-                  checked={nanny}
-                  onChange={(e) => setNanny(e.target.checked)}
-                />
-                <span>
-                  <strong>
-                    {t("Автоняня", "Бала тасымалы", "Child ride")}
-                  </strong>
-                  <small className="block">
+                        ))}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+                {saveError && (
+                  <p role="alert">
                     {t(
-                      "Демо · только водители с допуском администратора. Без доплаты.",
-                      "Демо · тек әкімші мақұлдаған жүргізушілер. Қосымша ақысыз.",
-                      "Demo · admin-approved drivers only. No extra charge.",
+                      "Не удалось синхронизировать избранное",
+                      "Таңдаулы орындар синхрондалмады",
+                      "Could not sync favorites",
                     )}
-                  </small>
-                </span>
-              </label>
-            )}
-            {taxi && (
-              <div className="home-pickup">
-                <label>
-                  {t("Подъезд", "Кіреберіс", "Entrance")}
-                  <input
-                    maxLength={20}
-                    value={entrance}
-                    placeholder={t(
-                      "Необязательно",
-                      "Міндетті емес",
-                      "Optional",
-                    )}
-                    onChange={(e) => setEntrance(e.target.value)}
-                  />
-                </label>
-                <label>
-                  {t(
-                    "Вход у финиша",
-                    "Межедегі кіреберіс",
-                    "Drop-off entrance",
-                  )}
-                  <input
-                    maxLength={20}
-                    placeholder={t(
-                      "Необязательно",
-                      "Міндетті емес",
-                      "Optional",
-                    )}
-                    value={dropoff}
-                    onChange={(e) => setDropoff(e.target.value)}
-                  />
-                </label>
-              </div>
-            )}
-          </>
-        )}
-        {mode === 0 ? (
-          <div className="row controls">
-            <label className="pref">
-              <SlidersHorizontal />
-              <select
-                aria-label={t("Приоритет", "Басымдық", "Priority")}
-                value={priority}
-                onChange={(e) => Y(e.target.value)}
-              >
-                {Object.entries(prefs).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <label className="pref">
-              <select
-                aria-label={t("Пересадки", "Ауысу", "Transfers")}
-                value={limit}
-                onChange={(e) => L(+e.target.value)}
-              >
-                {[
-                  t("Без пересадок", "Тікелей", "Direct"),
-                  t("До 1 пересадки", "1 ауысуға дейін", "Up to 1 change"),
-                  t("До 2 пересадок", "2 ауысуға дейін", "Up to 2 changes"),
-                ].map((s, i) => (
-                  <option key={i} value={i}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-          </div>
-        ) : (
-          <div className="stack demo">
-            <p>
-              {t(
-                "Деморейсы · без реального заказа",
-                "Демо сапарлар",
-                "Demo departures only",
-              )}
-            </p>
-            {taxi && result?.quote && (
-              <>
-                <div className="departures taxi-fares">
-                  {Object.entries(fares).map(([key, title]) => (
-                    <button
-                      key={key}
-                      aria-pressed={tariff === key}
-                      onClick={() => choose(key)}
-                    >
-                      <CarFront aria-hidden="true" />
-                      <span>{title}</span>
-                      <b>{result.quote.fares[key]} ₸</b>
-                    </button>
-                  ))}
-                </div>
-                <small>
-                  ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
-                  {t(
-                    "Подача через ~5 мин",
-                    "Көлік ~5 мин ішінде",
-                    "Pickup in ~5 min",
-                  )}{" "}
-                  · {result.quote.minutes} {minute}{" "}
-                  {t("в пути", "жолда", "drive")}
-                </small>
-              </>
-            )}
-            {mode === 2 && !combined && (
-              <div className="rail-tabs">
-                <button
-                  aria-pressed={!regional}
-                  onClick={() => setRegional(false)}
-                >
-                  {t("Междугородние", "Қалааралық", "Intercity")}
-                </button>
-                <button
-                  aria-pressed={regional}
-                  onClick={() => setRegional(true)}
-                >
-                  {t("Пригородные", "Қала маңы", "Suburban")}
-                </button>
-              </div>
-            )}
-            {rail && result?.row && (
-              <>
-                <div className="rail-filter">
-                  <label>
-                    {t("Дата", "Күні", "Date")}
-                    <select
-                      value={result.row.day}
-                      onChange={(e) =>
-                        selectTrain(
-                          result.rows.findIndex(
-                            (r) =>
-                              r.day === e.target.value &&
-                              r.number === result.row.number,
-                          ),
-                        )
-                      }
-                    >
-                      {[...new Set(result.rows.map((r) => r.day))].map(
-                        (day) => (
-                          <option key={day} value={day}>
-                            {shortDay(day)}
-                          </option>
-                        ),
-                      )}
-                    </select>
+                  </p>
+                )}
+                {taxi && (
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-[var(--pale)] p-3">
+                    <input
+                      type="checkbox"
+                      className="size-5 shrink-0"
+                      checked={nanny}
+                      onChange={(e) => setNanny(e.target.checked)}
+                    />
+                    <span>
+                      <strong>
+                        {t("Автоняня", "Бала тасымалы", "Child ride")}
+                      </strong>
+                      <small className="block">
+                        {t(
+                          "Демо · только водители с допуском администратора. Без доплаты.",
+                          "Демо · тек әкімші мақұлдаған жүргізушілер. Қосымша ақысыз.",
+                          "Demo · admin-approved drivers only. No extra charge.",
+                        )}
+                      </small>
+                    </span>
                   </label>
-                  <label>
-                    {t("Куда", "Қайда", "To")}
-                    <select
-                      aria-label={t("Рейс", "Рейс", "Departure")}
-                      value={train}
-                      onChange={(e) => selectTrain(Number(e.target.value))}
-                    >
-                      {result.rows.map(
-                        (r, i) =>
-                          r.day === result.row.day && (
-                            <option key={r.number} value={i}>
-                              {translate(r.destination)} · № {r.number}
-                            </option>
-                          ),
-                      )}
-                    </select>
-                  </label>
-                </div>
-                <div className="departures rail-classes">
-                  {Object.entries(result.row.classes).map(([key, c]) => (
-                    <button
-                      key={key}
-                      aria-pressed={coach === key}
-                      onClick={() => setCoach(key)}
-                    >
-                      <span>
-                        {coaches[key]}
-                        <small>
-                          {t("Свободно", "Бос орын", "Seats left")} · {c.left}
-                        </small>
-                      </span>
-                      <b>{c.price} ₸</b>
-                    </button>
-                  ))}
-                </div>
-                <button
-                  className="rail-access"
-                  aria-pressed={access}
-                  onClick={() => {
-                    setKind("");
-                    setAccess(!access);
-                  }}
-                >
-                  <Ticket size={19} />
-                  {t(
-                    "С дорогой до вокзала",
-                    "Вокзалға дейінгі жолмен",
-                    "Include station transfer",
-                  )}
-                </button>
-                {access && (
-                  <>
+                )}
+                {taxi && (
+                  <div className="home-pickup">
                     <label>
-                      {t("Откуда", "Қайдан", "From")}
-                      <select
-                        value={stationStart}
-                        onChange={(e) => {
-                          setKind("");
-                          setStationStart(e.target.value);
-                        }}
-                      >
-                        {names
-                          .filter((n) => n !== "Железнодорожный вокзал")
-                          .map((n) => (
-                            <option key={n}>{n}</option>
-                          ))}
-                      </select>
+                      {t("Подъезд", "Кіреберіс", "Entrance")}
+                      <input
+                        maxLength={20}
+                        value={entrance}
+                        placeholder={t(
+                          "Необязательно",
+                          "Міндетті емес",
+                          "Optional",
+                        )}
+                        onChange={(e) => setEntrance(e.target.value)}
+                      />
                     </label>
                     <label>
                       {t(
-                        "Запас на посадку",
-                        "Отыруға уақыт",
-                        "Boarding buffer",
+                        "Вход у финиша",
+                        "Межедегі кіреберіс",
+                        "Drop-off entrance",
                       )}
-                      <select
-                        value={margin}
-                        onChange={(e) => setMargin(Number(e.target.value))}
-                      >
-                        {[30, 45, 60].map((m) => (
-                          <option key={m} value={m}>
-                            {m} {minute}
-                          </option>
-                        ))}
-                      </select>
+                      <input
+                        maxLength={20}
+                        placeholder={t(
+                          "Необязательно",
+                          "Міндетті емес",
+                          "Optional",
+                        )}
+                        value={dropoff}
+                        onChange={(e) => setDropoff(e.target.value)}
+                      />
                     </label>
-                    <div className="rail-tabs">
-                      {Object.entries(fares).map(([key, value]) => (
+                  </div>
+                )}
+              </>
+            )}
+            {mode === 0 ? (
+              <div className="row controls">
+                <label className="pref">
+                  <SlidersHorizontal />
+                  <select
+                    aria-label={t("Приоритет", "Басымдық", "Priority")}
+                    value={priority}
+                    onChange={(e) => Y(e.target.value)}
+                  >
+                    {Object.entries(prefs).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+                <label className="pref">
+                  <select
+                    aria-label={t("Пересадки", "Ауысу", "Transfers")}
+                    value={limit}
+                    onChange={(e) => L(+e.target.value)}
+                  >
+                    {[
+                      t("Без пересадок", "Тікелей", "Direct"),
+                      t("До 1 пересадки", "1 ауысуға дейін", "Up to 1 change"),
+                      t("До 2 пересадок", "2 ауысуға дейін", "Up to 2 changes"),
+                    ].map((s, i) => (
+                      <option key={i} value={i}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+              </div>
+            ) : (
+              <div className="stack demo">
+                <p>
+                  {t(
+                    "Деморейсы · без реального заказа",
+                    "Демо сапарлар",
+                    "Demo departures only",
+                  )}
+                </p>
+                {taxi && result?.quote && (
+                  <>
+                    <div className="departures taxi-fares">
+                      {Object.entries(fares).map(([key, title]) => (
                         <button
                           key={key}
                           aria-pressed={tariff === key}
                           onClick={() => choose(key)}
                         >
-                          {types[1]} · {value}
-                        </button>
-                      ))}
-                    </div>
-                    {result.links?.length === 0 && (
-                      <p role="status">
-                        {t(
-                          "Нет подходящей пересадки. Выберите другой рейс или остановку.",
-                          "Ауысу табылмады. Басқа рейсті немесе аялдаманы таңдаңыз.",
-                          "No connection. Choose another departure or stop.",
-                        )}
-                      </p>
-                    )}
-                    <div className="departures connections">
-                      {result.links?.map((l) => (
-                        <button
-                          key={l.kind}
-                          data-kind={l.kind}
-                          aria-pressed={result.link?.choice === l.choice}
-                          onClick={() => setKind(l.kind)}
-                        >
-                          <span>
-                            {l.legs
-                              .map((x) =>
-                                x.mode === "BUS"
-                                  ? "№ " + x.number
-                                  : x.mode === "TAXI"
-                                    ? types[1]
-                                    : types[2],
-                              )
-                              .join(" → ")}
-                            <small>
-                              {l.legs[0].departure.slice(-5)} ·{" "}
-                              {t("на вокзале", "вокзалда", "at station")}{" "}
-                              {l.legs.at(-2).arrival.slice(-5)}
-                            </small>
-                            <small>
-                              {t("До поезда", "Пойызға дейін", "Before train")}{" "}
-                              · {format(l.station_minutes)}
-                              {l.kind === "mixed" &&
-                                " · " +
-                                  t("Такси из", "Такси", "Taxi from") +
-                                  " " +
-                                  l.legs[0].end}
-                            </small>
-                          </span>
-                          <b>{l.total} ₸</b>
+                          <CarFront aria-hidden="true" />
+                          <span>{title}</span>
+                          <b>{result.quote.fares[key]} ₸</b>
                         </button>
                       ))}
                     </div>
                     <small>
+                      ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
                       {t(
-                        "Цена за всю поездку · один QR-билет",
-                        "Толық жол ақысы · бір QR-билет",
-                        "Total fare · one QR pass",
-                      )}
+                        "Подача через ~5 мин",
+                        "Көлік ~5 мин ішінде",
+                        "Pickup in ~5 min",
+                      )}{" "}
+                      · {result.quote.minutes} {minute}{" "}
+                      {t("в пути", "жолда", "drive")}
                     </small>
                   </>
                 )}
-                {first && (
-                  <small>
-                    {shortDay(first)} {first.slice(-5)} → {shortDay(last)}{" "}
-                    {last.slice(-5)} · {format(duration)}
-                  </small>
-                )}
-              </>
-            )}
-            {!combined && !taxi && !rail && (
-              <div className="departures">
-                {segments.map((s) => (
-                  <button
-                    key={s.id}
-                    aria-pressed={s.id === (pick || segments[0]?.id)}
-                    onClick={() => P(s.id)}
-                  >
-                    <span>
-                      {translate(s.origin)} → {translate(s.destination)}
-                      <small>
-                        {local(departure(s)).slice(8, 10)}.
-                        {local(departure(s)).slice(5, 7)} ·{" "}
-                        {local(departure(s)).slice(-5)} –{" "}
-                        {local(
-                          new Date(
-                            +utc(s.arrival_time) + s.delay_minutes * 60000,
-                          ),
-                        ).slice(-5)}{" "}
-                        {s.delay_minutes > 0 &&
-                          "(+" + s.delay_minutes + " " + minute + ")"}
-                      </small>
-                    </span>
-                    <b>{s.price} ₸</b>
-                  </button>
-                ))}
-              </div>
-            )}
-            {!(rail && access) && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={combined}
-                  onChange={(e) => K(e.target.checked)}
-                />
-                {[types[0], types[2], types[1]].join(" + ")}
-              </label>
-            )}
-            {combined && (
-              <>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={bag}
-                    onChange={(e) => B(e.target.checked)}
-                  />
-                  {t("Тяжёлый багаж", "Ауыр жүк", "Heavy luggage")}
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={slow}
-                    onChange={(e) => A(e.target.checked)}
-                  />
-                  {t(
-                    "Больше времени на переход",
-                    "Көбірек уақыт",
-                    "More walking time",
-                  )}
-                </label>
-              </>
-            )}
-          </div>
-        )}
-        {showTier && (
-          <FarePicker
-            approved={approved}
-            t={t}
-            tier={fareTier}
-            onChange={setTier}
-          />
-        )}
-        <button
-          className="primary"
-          disabled={loading || result?.fare?.left === 0}
-          onClick={() => {
-            if (trip && option) open("route");
-            else V((v) => v + 1);
-          }}
-        >
-          {result?.fare?.left === 0
-            ? t("Нет мест", "Орын жоқ", "Sold out")
-            : loading
-              ? t("Ищем…", "Іздеу…", "Searching…")
-              : t("Найти маршрут", "Бағытты табу", "Find route")}
-          <ArrowRight />
-        </button>
-        <div className="results" aria-live="polite">
-          {trip && option ? (
-            <>
-              <div className="row justify-between">
-                <h2>{t("Ваш маршрут", "Бағытыңыз", "Your route")}</h2>
-                <span className="muted">
-                  {mode ? t("Демо", "Демо", "Demo") : prefs[priority]}
-                </span>
-              </div>
-              <button
-                disabled={result?.fare?.left === 0}
-                className="result"
-                onClick={() => open("route")}
-              >
-                <div className="row justify-between">
-                  <strong>{format(duration)}</strong>
-                  <b>
-                    {trip.base_total > trip.estimate_kzt && (
-                      <del className="mr-2 font-normal">
-                        {trip.base_total} ₸
-                      </del>
-                    )}
-                    {trip.estimate_kzt} ₸
-                  </b>
-                </div>
-                <FareSaving
-                  t={t}
-                  tier={fareTier}
-                  saved={trip.base_total - trip.estimate_kzt}
-                />
-                <div className="badges">{segmentsView}</div>
-                <div className="row muted">
-                  <Clock3 />
-                  {first.slice(8, 10)}.{first.slice(5, 7)} · {first.slice(-5)} –{" "}
-                  {last.slice(-5)}
-                  <ChevronRight className="ml-auto" />
-                </div>
-              </button>
-              {!mode && (
-                <div
-                  className="slots"
-                  role="group"
-                  aria-label={t("Отправления", "Жөнелту", "Departures")}
-                >
-                  {result.options.map((o, i) => (
+                {mode === 2 && !combined && (
+                  <div className="rail-tabs">
                     <button
-                      key={i}
-                      aria-pressed={slot === i}
-                      onClick={() => D(i)}
+                      aria-pressed={!regional}
+                      onClick={() => setRegional(false)}
                     >
-                      {o.legs[0].times[0].slice(8, 10)}.
-                      {o.legs[0].times[0].slice(5, 7)} ·{" "}
-                      {o.legs[0].times[0].slice(-5)}
+                      {t("Междугородние", "Қалааралық", "Intercity")}
                     </button>
-                  ))}
-                </div>
-              )}
-              <p className="note">
-                {result.row
-                  ? "№ " +
-                    result.row.number +
-                    " · " +
-                    coaches[coach] +
-                    " · " +
-                    shortDay(first) +
-                    " → " +
-                    shortDay(last)
-                  : mode
-                    ? t(
-                        "Демо · схема пути",
-                        "Демо · бағыт сызбасы",
-                        "Demo · schematic path",
-                      )
-                    : t(
-                        "Время и тариф расчётные",
-                        "Уақыт пен тариф болжамды",
-                        "Estimated time and fare",
+                    <button
+                      aria-pressed={regional}
+                      onClick={() => setRegional(true)}
+                    >
+                      {t("Пригородные", "Қала маңы", "Suburban")}
+                    </button>
+                  </div>
+                )}
+                {rail && result?.row && (
+                  <>
+                    <div className="rail-filter">
+                      <label>
+                        {t("Дата", "Күні", "Date")}
+                        <select
+                          value={result.row.day}
+                          onChange={(e) =>
+                            selectTrain(
+                              result.rows.findIndex(
+                                (r) =>
+                                  r.day === e.target.value &&
+                                  r.number === result.row.number,
+                              ),
+                            )
+                          }
+                        >
+                          {[...new Set(result.rows.map((r) => r.day))].map(
+                            (day) => (
+                              <option key={day} value={day}>
+                                {shortDay(day)}
+                              </option>
+                            ),
+                          )}
+                        </select>
+                      </label>
+                      <label>
+                        {t("Куда", "Қайда", "To")}
+                        <select
+                          aria-label={t("Рейс", "Рейс", "Departure")}
+                          value={train}
+                          onChange={(e) => selectTrain(Number(e.target.value))}
+                        >
+                          {result.rows.map(
+                            (r, i) =>
+                              r.day === result.row.day && (
+                                <option key={r.number} value={i}>
+                                  {translate(r.destination)} · № {r.number}
+                                </option>
+                              ),
+                          )}
+                        </select>
+                      </label>
+                    </div>
+                    <div className="departures rail-classes">
+                      {Object.entries(result.row.classes).map(([key, c]) => (
+                        <button
+                          key={key}
+                          aria-pressed={coach === key}
+                          onClick={() => setCoach(key)}
+                        >
+                          <span>
+                            {coaches[key]}
+                            <small>
+                              {t("Свободно", "Бос орын", "Seats left")} ·{" "}
+                              {c.left}
+                            </small>
+                          </span>
+                          <b>{c.price} ₸</b>
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      className="rail-access"
+                      aria-pressed={access}
+                      onClick={() => {
+                        setKind("");
+                        setAccess(!access);
+                      }}
+                    >
+                      <Ticket size={19} />
+                      {t(
+                        "С дорогой до вокзала",
+                        "Вокзалға дейінгі жолмен",
+                        "Include station transfer",
                       )}
-              </p>
-            </>
-          ) : (
-            !loading && (
-              <div className="error" role="alert">
-                {error ||
-                  t(
-                    "Подходящих рейсов нет. Измените точки или пересадки.",
-                    "Рейс табылмады",
-                    "No matching departures. Change your options.",
-                  )}
+                    </button>
+                    {access && (
+                      <>
+                        <label>
+                          {t("Откуда", "Қайдан", "From")}
+                          <select
+                            value={stationStart}
+                            onChange={(e) => {
+                              setKind("");
+                              setStationStart(e.target.value);
+                            }}
+                          >
+                            {names
+                              .filter((n) => n !== "Железнодорожный вокзал")
+                              .map((n) => (
+                                <option key={n}>{n}</option>
+                              ))}
+                          </select>
+                        </label>
+                        <label>
+                          {t(
+                            "Запас на посадку",
+                            "Отыруға уақыт",
+                            "Boarding buffer",
+                          )}
+                          <select
+                            value={margin}
+                            onChange={(e) => setMargin(Number(e.target.value))}
+                          >
+                            {[30, 45, 60].map((m) => (
+                              <option key={m} value={m}>
+                                {m} {minute}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <div className="rail-tabs">
+                          {Object.entries(fares).map(([key, value]) => (
+                            <button
+                              key={key}
+                              aria-pressed={tariff === key}
+                              onClick={() => choose(key)}
+                            >
+                              {types[1]} · {value}
+                            </button>
+                          ))}
+                        </div>
+                        {result.links?.length === 0 && (
+                          <p role="status">
+                            {t(
+                              "Нет подходящей пересадки. Выберите другой рейс или остановку.",
+                              "Ауысу табылмады. Басқа рейсті немесе аялдаманы таңдаңыз.",
+                              "No connection. Choose another departure or stop.",
+                            )}
+                          </p>
+                        )}
+                        <div className="departures connections">
+                          {result.links?.map((l) => (
+                            <button
+                              key={l.kind}
+                              data-kind={l.kind}
+                              aria-pressed={result.link?.choice === l.choice}
+                              onClick={() => setKind(l.kind)}
+                            >
+                              <span>
+                                {l.legs
+                                  .map((x) =>
+                                    x.mode === "BUS"
+                                      ? "№ " + x.number
+                                      : x.mode === "TAXI"
+                                        ? types[1]
+                                        : types[2],
+                                  )
+                                  .join(" → ")}
+                                <small>
+                                  {l.legs[0].departure.slice(-5)} ·{" "}
+                                  {t("на вокзале", "вокзалда", "at station")}{" "}
+                                  {l.legs.at(-2).arrival.slice(-5)}
+                                </small>
+                                <small>
+                                  {t(
+                                    "До поезда",
+                                    "Пойызға дейін",
+                                    "Before train",
+                                  )}{" "}
+                                  · {format(l.station_minutes)}
+                                  {l.kind === "mixed" &&
+                                    " · " +
+                                      t("Такси из", "Такси", "Taxi from") +
+                                      " " +
+                                      l.legs[0].end}
+                                </small>
+                              </span>
+                              <b>{l.total} ₸</b>
+                            </button>
+                          ))}
+                        </div>
+                        <small>
+                          {t(
+                            "Цена за всю поездку · один QR-билет",
+                            "Толық жол ақысы · бір QR-билет",
+                            "Total fare · one QR pass",
+                          )}
+                        </small>
+                      </>
+                    )}
+                    {first && (
+                      <small>
+                        {shortDay(first)} {first.slice(-5)} → {shortDay(last)}{" "}
+                        {last.slice(-5)} · {format(duration)}
+                      </small>
+                    )}
+                  </>
+                )}
+                {!combined && !taxi && !rail && (
+                  <div className="departures">
+                    {segments.map((s) => (
+                      <button
+                        key={s.id}
+                        aria-pressed={s.id === (pick || segments[0]?.id)}
+                        onClick={() => P(s.id)}
+                      >
+                        <span>
+                          {translate(s.origin)} → {translate(s.destination)}
+                          <small>
+                            {local(departure(s)).slice(8, 10)}.
+                            {local(departure(s)).slice(5, 7)} ·{" "}
+                            {local(departure(s)).slice(-5)} –{" "}
+                            {local(
+                              new Date(
+                                +utc(s.arrival_time) + s.delay_minutes * 60000,
+                              ),
+                            ).slice(-5)}{" "}
+                            {s.delay_minutes > 0 &&
+                              "(+" + s.delay_minutes + " " + minute + ")"}
+                          </small>
+                        </span>
+                        <b>{s.price} ₸</b>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {!(rail && access) && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={combined}
+                      onChange={(e) => K(e.target.checked)}
+                    />
+                    {[types[0], types[2], types[1]].join(" + ")}
+                  </label>
+                )}
+                {combined && (
+                  <>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={bag}
+                        onChange={(e) => B(e.target.checked)}
+                      />
+                      {t("Тяжёлый багаж", "Ауыр жүк", "Heavy luggage")}
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={slow}
+                        onChange={(e) => A(e.target.checked)}
+                      />
+                      {t(
+                        "Больше времени на переход",
+                        "Көбірек уақыт",
+                        "More walking time",
+                      )}
+                    </label>
+                  </>
+                )}
               </div>
-            )
-          )}
-        </div>
+            )}
+            {showTier && (
+              <FarePicker
+                approved={approved}
+                t={t}
+                tier={fareTier}
+                onChange={setTier}
+              />
+            )}
+            <button
+              className="primary"
+              disabled={loading || result?.fare?.left === 0}
+              onClick={() => {
+                if (trip && option) open("route");
+                else V((v) => v + 1);
+              }}
+            >
+              {result?.fare?.left === 0
+                ? t("Нет мест", "Орын жоқ", "Sold out")
+                : loading
+                  ? t("Ищем…", "Іздеу…", "Searching…")
+                  : t("Найти маршрут", "Бағытты табу", "Find route")}
+              <ArrowRight />
+            </button>
+            <div className="results" aria-live="polite">
+              {trip && option ? (
+                <>
+                  <div className="row justify-between">
+                    <h2>{t("Ваш маршрут", "Бағытыңыз", "Your route")}</h2>
+                    <span className="muted">
+                      {mode ? t("Демо", "Демо", "Demo") : prefs[priority]}
+                    </span>
+                  </div>
+                  <button
+                    disabled={result?.fare?.left === 0}
+                    className="result"
+                    onClick={() => open("route")}
+                  >
+                    <div className="row justify-between">
+                      <strong>{format(duration)}</strong>
+                      <b>
+                        {trip.base_total > trip.estimate_kzt && (
+                          <del className="mr-2 font-normal">
+                            {trip.base_total} ₸
+                          </del>
+                        )}
+                        {trip.estimate_kzt} ₸
+                      </b>
+                    </div>
+                    <FareSaving
+                      t={t}
+                      tier={fareTier}
+                      saved={trip.base_total - trip.estimate_kzt}
+                    />
+                    <div className="badges">{segmentsView}</div>
+                    <div className="row muted">
+                      <Clock3 />
+                      {first.slice(8, 10)}.{first.slice(5, 7)} ·{" "}
+                      {first.slice(-5)} – {last.slice(-5)}
+                      <ChevronRight className="ml-auto" />
+                    </div>
+                  </button>
+                  {!mode && (
+                    <div
+                      className="slots"
+                      role="group"
+                      aria-label={t("Отправления", "Жөнелту", "Departures")}
+                    >
+                      {result.options.map((o, i) => (
+                        <button
+                          key={i}
+                          aria-pressed={slot === i}
+                          onClick={() => D(i)}
+                        >
+                          {o.legs[0].times[0].slice(8, 10)}.
+                          {o.legs[0].times[0].slice(5, 7)} ·{" "}
+                          {o.legs[0].times[0].slice(-5)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <p className="note">
+                    {result.row
+                      ? "№ " +
+                        result.row.number +
+                        " · " +
+                        coaches[coach] +
+                        " · " +
+                        shortDay(first) +
+                        " → " +
+                        shortDay(last)
+                      : mode
+                        ? t(
+                            "Демо · схема пути",
+                            "Демо · бағыт сызбасы",
+                            "Demo · schematic path",
+                          )
+                        : t(
+                            "Время и тариф расчётные",
+                            "Уақыт пен тариф болжамды",
+                            "Estimated time and fare",
+                          )}
+                  </p>
+                </>
+              ) : (
+                !loading && (
+                  <div className="error" role="alert">
+                    {error ||
+                      t(
+                        "Подходящих рейсов нет. Измените точки или пересадки.",
+                        "Рейс табылмады",
+                        "No matching departures. Change your options.",
+                      )}
+                  </div>
+                )
+              )}
+            </div>
+          </>
+        )}
       </aside>
-      {rail ? (
+      {sharing ? (
+        <MapView
+          t={t}
+          mode={mode}
+          cars={fleet.list}
+          onCar={fleet.select}
+          nearby={
+            fleet.selected && { ...fleet.selected, key: fleet.selected.id }
+          }
+          position={near}
+          approach={fleet.walk}
+        />
+      ) : rail ? (
         result?.rows && (
           <RailBoard
             t={t}
