@@ -23,7 +23,7 @@ def foundation(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'foundation.db'}")
     init_db(engine)
     with Session(engine) as db:
-        users = {role: db.scalar(select(User).where(User.email == f"{role}@demo.lezdezhet.test"))
+        users = {role: db.scalar(select(User).where(User.email == f"{'testadmin' if role == 'admin' else role}@demo.lezdezhet.test"))
                  for role in ("passenger", "operator", "admin")}
         tokens = {role: sign_in(db, user.email, DEMO_PASSWORD) for role, user in users.items()}
         routes = list(db.scalars(select(RouteSegment).order_by(RouteSegment.id)))
@@ -45,7 +45,7 @@ def test_seed_repairs_missing_data_without_resetting_existing_accounts(tmp_path)
         assert db.query(RouteSegment).count() == db.query(SegmentCapacity).count() == db.query(OperatorSegmentGrant).count() == 6
         assert db.query(UserCredential).count() == 5
         for role in ("passenger", "operator", "admin", "driver"):
-            assert sign_in(db, f"{role}@demo.lezdezhet.test", DEMO_PASSWORD)
+            assert sign_in(db, f"{'testadmin' if role == 'admin' else role}@demo.lezdezhet.test", DEMO_PASSWORD)
         passenger = db.scalar(select(User).where(User.email == "passenger@demo.lezdezhet.test"))
         db.get(UserCredential, passenger.id).suspended = True
         route = db.scalar(select(RouteSegment).order_by(RouteSegment.id))

@@ -231,7 +231,7 @@ def check(page, proxy):
     admin.route("**/api/**",proxy)
     admin.goto(page.url)
     admin.locator(".login").click()
-    admin.locator("input[name=email]").fill("admin@demo.lezdezhet.test")
+    admin.locator("input[name=email]").fill("testadmin@demo.lezdezhet.test")
     admin.locator("input[name=password]").fill(DEMO_PASSWORD)
     admin.locator("input[name=password]").press("Enter")
     admin.locator(".desk-tabs button").nth(1).click()
@@ -449,7 +449,9 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         os.environ["DATABASE_URL"] = "sqlite:///" + (Path(tmp) / "test.db").as_posix()
         from app.api import app
-        from app.database import engine
+        from app.database import engine, DEMO_ACCOUNTS
+        assert engine.dialect.name == "sqlite"
+        DEMO_ACCOUNTS["testadmin"] = ("Test Admin", "ADMIN")
         from urllib.parse import urlsplit
 
         with TestClient(app) as client, sync_playwright() as pw:

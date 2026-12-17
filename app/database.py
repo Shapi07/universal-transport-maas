@@ -107,6 +107,8 @@ def init_db(bind_engine: Optional[Engine] = None) -> None:
         from app.services.city import seed_city
         seed_city(db)
         migrate_booking_segments(db)
+        from app.services.auth import retire_demo_admin
+        retire_demo_admin(db)
         if os.getenv("LEZDEZHET_DEMO_SEED", "1") == "1":
             _execute_seed(db)
         db.commit()
@@ -116,7 +118,6 @@ DEMO_ACCOUNTS = {
     "passenger": ("Demo Passenger", UserRole.PASSENGER.value),
     "driver": ("Demo Driver", UserRole.DRIVER.value),
     "operator": ("Demo Operator", UserRole.OPERATOR.value),
-    "admin": ("Demo Admin", UserRole.ADMIN.value),
 }
 DEMO_PASSWORD = "LezdeZheT-demo-2026!"
 

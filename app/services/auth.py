@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.config import UserRole, MANAGED_ROLES
 from app.services.audit import record
-from app.models import LastLogin, NannyDriver
+from app.models import AccountProfile, LastLogin, NannyDriver
 from app.models import OperatorSegmentGrant, User, UserCredential, UserSession
 
 PASSWORDS = PasswordHash.recommended()
@@ -61,6 +61,32 @@ def create_administrator(db: Session, name: str, email: str, password: str) -> U
     return _create_account(db, name, email, password, UserRole.ADMIN)
 
 
+def retire_demo_admin(db: Session) -> None:
+    user = db.scalar(select(User).filter_by(email="admin@demo.lezdezhet.test").with_for_update())
+    if not user:
+        return
+    credential = db.get(UserCredential, user.id)
+    if credential and not credential.suspended:
+        credential.suspended = True
+        credential.password_hash = PASSWORDS.hash(secrets.token_urlsafe(32))
+        record(db, user.id, "demo_admin_retired", "user", user.id, "Startup migration")
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+
+
+def promote_google(db: Session, email: str) -> None:
+    """Maintenance only. Caller owns the transaction."""
+    user = db.scalar(select(User).filter_by(email=email.strip().lower()).with_for_update())
+    profile = db.get(AccountProfile, user.id) if user else None
+    if not profile or not profile.verified or not profile.google_sub or user.email.endswith("@demo.lezdezhet.test"):
+        raise ValueError("Verified Google account required.")
+    credential = db.get(UserCredential, user.id, with_for_update=True)
+    if not credential or credential.suspended or user.role != UserRole.PASSENGER.value:
+        raise ValueError("Expected an active passenger.")
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    user.role = UserRole.ADMIN.value
+    record(db, user.id, "role_changed", "user", user.id, "Maintenance: PASSENGER -> ADMIN")
+
+
 def sign_in(db: Session, email: str, password: str) -> str | None:
     if not _valid_password(password) or len(email) > 120:
         return None
@@ -76,6 +102,10 @@ def sign_in(db: Session, email: str, password: str) -> str | None:
     if not PASSWORDS.verify(password, credential.password_hash) or credential.suspended:
         return None
 
+    if user.role == UserRole.ADMIN.value:
+        profile = db.get(AccountProfile, user.id)
+        if user.email == "admin@demo.lezdezhet.test" or (profile and profile.google_sub):
+            return None
     return issue_session(db, user)
 
 

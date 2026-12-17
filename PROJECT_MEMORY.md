@@ -244,3 +244,6 @@ Online and saved pass QR eligibility share expiry(). Never show a rental key as 
 
 ## Sprint 3.4.2 · admin directory
 Registration counts exclude demo accounts and use Aktobe calendar days. LastLogin starts at rollout and is updated within session issuance. Booking counts include cancellations. Admin-only data stays out of public user DTOs. Verified 96 pytest, 22 Node tests, Next production build and Edge user selection at 320px.
+
+### Sprint 3.4.3
+Keep privileged fixtures in isolated tests only. Retire legacy shared access even with demo seeding disabled. Promote verified Google profiles only through a maintenance transaction and invalidate old sessions.

@@ -9,7 +9,7 @@ from test_search_api import client, search_db, params
 
 
 def login(client, role):
-    result = client.post("/api/auth/login", json={"email": f"{role}@demo.lezdezhet.test", "password": DEMO_PASSWORD})
+    result = client.post("/api/auth/login", json={"email": f"{'testadmin' if role == 'admin' else role}@demo.lezdezhet.test", "password": DEMO_PASSWORD})
     assert result.status_code == 200
     return {"Authorization": "Bearer " + result.json()["token"]}
 

@@ -159,7 +159,7 @@ def test_recovery_badge_and_operator_scoped_ui(account_db):
         operator = db.query(User).filter_by(email="operator@demo.lezdezhet.test").one()
         routes = db.query(RouteSegment).order_by(RouteSegment.id).all()
         booking_id = create_passenger_booking(db, passenger.id, [r.id for r in routes[:3]]).id
-        token = sign_in(db, "admin@demo.lezdezhet.test", DEMO_PASSWORD)
+        token = sign_in(db, "testadmin@demo.lezdezhet.test", DEMO_PASSWORD)
         set_operator_segments(db, token, operator.id, [routes[0].id])
         handle_segment_delay(db, routes[0].id, 25, token=token)
     app = AppTest.from_file(str(APP), default_timeout=30).run()
@@ -171,7 +171,7 @@ def test_recovery_badge_and_operator_scoped_ui(account_db):
     assert len(operator_app.selectbox(key="fare_route").options) == 1
     assert len(operator_app.selectbox(key="delay_route").options) == 1
     admin = AppTest.from_file(str(APP), default_timeout=30).run()
-    login(admin, "admin@demo.lezdezhet.test", DEMO_PASSWORD)
+    login(admin, "testadmin@demo.lezdezhet.test", DEMO_PASSWORD)
     click(admin, "🚀 Trigger Live Disruption Simulation")
     assert any("require assistance" in message.value for message in admin.warning)
     click(admin, "Force full simulated refund")

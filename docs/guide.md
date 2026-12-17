@@ -70,7 +70,7 @@ Local demonstration accounts (all use `LezdeZheT-demo-2026!`):
 | --- | --- |
 | Passenger | passenger@demo.lezdezhet.test |
 | Operator | operator@demo.lezdezhet.test |
-| Admin | admin@demo.lezdezhet.test |
+| Driver | driver@demo.lezdezhet.test |
 
 These are synthetic public demo credentials; keep this demo on localhost.
 Passwords are hashed with Argon2id. No arbitrary-role public registration.

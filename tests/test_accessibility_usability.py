@@ -37,7 +37,7 @@ def test_wcag_and_stage1_usability_findings_in_passenger_ui(tmp_path, monkeypatc
         passenger = db.query(User).filter_by(email="passenger@demo.lezdezhet.test").one()
         routes = db.query(RouteSegment).order_by(RouteSegment.id).all()
         create_passenger_booking(db, passenger.id, [r.id for r in routes[:3]])
-        admin_token = sign_in(db, "admin@demo.lezdezhet.test", DEMO_PASSWORD)
+        admin_token = sign_in(db, "testadmin@demo.lezdezhet.test", DEMO_PASSWORD)
         handle_segment_delay(db, routes[0].id, 15, reason="Track work", token=admin_token)
 
     app = AppTest.from_file(str(APP), default_timeout=30).run()
