@@ -5,6 +5,7 @@ import tiles from "./tiles.json";
 import { place, busPaths } from "./planner.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
+  CarFront,
   Plus,
   Minus,
   LocateFixed,
@@ -272,7 +273,7 @@ export default function Map({
         }
 
       for (const [p, text, kind, c] of ends)
-        pin(p, text, "terminal " + kind, c, 900);
+        pin(p, trip.dispatch ? (kind === "start" ? "A" : "B") : text, "terminal " + kind, c, 900);
     }
     if (!cars && !position && (mode === 0 || !trip)) {
       for (const point of [from, to])
@@ -445,6 +446,17 @@ export default function Map({
       >
         <LocateFixed />
       </button>
+      {trip?.driverPos && (
+        <button className="float focus-car" onClick={() => {
+          const target = trip.legs[0].points[trip.target === "pickup" ? 0 : 1];
+          engine?.fit([flip(trip.driverPos), flip(target)], {
+            left: 48, right: 64, top: 60, bottom: 80,
+          });
+        }}>
+          <CarFront aria-hidden="true" />
+          {t("Где авто?", "Көлік қайда?", "Find car")}
+        </button>
+      )}
       {trip && !nearby && (
         <span className="path-key">
           {t("– – Примерный путь", "– – Болжамды жол", "– – Estimated path")}

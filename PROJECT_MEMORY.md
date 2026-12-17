@@ -226,3 +226,6 @@ Planner controls fullscreen for journey maps. The same search form stays mounted
 ## Sprint 3.2.8 · departure comparison
 Timetable arrival includes exit walking. journeyTiming adds only the approach to elapsed minutes. Production build, 21 Node tests and Edge browser.py with disposable database passed, including departure selection across fullscreen exit.
 Journey details use an ordered timeline with scheduled stops, separate connection intervals and walking directions. Edge smoke passed with a 90 m transfer fixture and demo bookings.
+
+## Sprint 3.2.9 · taxi booking and tracking
+Use quote prices and times, driver identity and rating from the API. A/B labels keep nearby map pins distinct. Find car fits the latest valid fix and target. Production build, 21 Node tests and two-session Edge smoke passed with simulated GPS, including 320px fare selection and GPS removal.

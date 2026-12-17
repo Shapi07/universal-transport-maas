@@ -1320,29 +1320,36 @@ export default function Planner({
                 </p>
                 {taxi && result?.quote && (
                   <>
-                    <div className="departures taxi-fares">
+                    <div className="taxi-estimate">
+                      <span>
+                        {t("Подача", "Келу", "Pickup")}
+                        <time>{result.quote.pickup.slice(-5)}</time>
+                      </span>
+                      <span>
+                        ≈ {result.quote.km} {t("км", "км", "km")}
+                        <b>{result.quote.minutes} {minute}</b>
+                      </span>
+                      <span>
+                        {t("Прибытие", "Жету", "Arrival")}
+                        <time>{result.quote.arrival.slice(-5)}</time>
+                      </span>
+                    </div>
+                    <div className="departures taxi-fares" role="group"
+                      aria-label={t("Тариф такси", "Такси тарифі", "Taxi fare")}>
                       {Object.entries(fares).map(([key, title]) => (
-                        <button
-                          key={key}
-                          aria-pressed={tariff === key}
-                          onClick={() => choose(key)}
-                        >
-                          <CarFront aria-hidden="true" />
-                          <span>{title}</span>
+                        <button key={key} aria-pressed={tariff === key} onClick={() => choose(key)}>
+                          <Vehicle mode={1} comfort={key === "comfort"} />
+                          <span>
+                            {title}
+                            <small>{key === "economy"
+                              ? t("Базовый тариф", "Негізгі тариф", "Base fare")
+                              : "+" + (result.quote.fares[key] - result.quote.fares.economy) + " ₸ " +
+                                t("к базе", "негізгіге", "vs base")}</small>
+                          </span>
                           <b>{result.quote.fares[key]} ₸</b>
                         </button>
                       ))}
                     </div>
-                    <small>
-                      ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
-                      {t(
-                        "Подача через ~5 мин",
-                        "Көлік ~5 мин ішінде",
-                        "Pickup in ~5 min",
-                      )}{" "}
-                      · {result.quote.minutes} {minute}{" "}
-                      {t("в пути", "жолда", "drive")}
-                    </small>
                   </>
                 )}
                 {mode === 2 && !combined && (

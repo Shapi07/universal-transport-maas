@@ -189,6 +189,7 @@ function RideTracking({ b, t, offline }) {
       offline={offline}
       start={b.taxi_pickup.pos}
       stops={[leg.origin, leg.destination]}
+      rating={b.driver_rating}
       {...tracking}
     />
   );
@@ -306,7 +307,7 @@ export function Passes({ t, run, busy, user, trips }) {
                 · {b.dropoff_entrance}
               </small>
             )}
-            {b.driver_rating && <DriverScore rating={b.driver_rating} t={t} />}
+            {b.driver_rating && !b.taxi_tracking && <DriverScore rating={b.driver_rating} t={t} />}
             {b.taxi_status === "completed" && user.role === "PASSENGER" && (
               <ReviewForm b={b} t={t} busy={busy} run={run} refresh={refresh} />
             )}

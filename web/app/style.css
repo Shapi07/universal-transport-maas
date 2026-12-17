@@ -1003,21 +1003,54 @@ summary,
   }
 }
 
-.taxi-fares {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.taxi-estimate {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+.taxi-estimate span { flex: 1; }
+.taxi-estimate span + span { border-left: 1px solid var(--border); }
+.taxi-estimate :is(time, b) {
+  display: block;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
 }
 .taxi-fares button {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 6px;
-  font-weight: 700;
+  grid-template-columns: minmax(44px, 23%) 1fr auto;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 21px;
+  padding: 13px 12px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
 }
-.taxi-fares button b {
-  grid-column: 1/-1;
-  font-size: 18px;
+.taxi-fares .vehicle { width: 100%; height: auto; }
+.taxi-fares button small { margin-top: 2px; font-weight: 600; font-size: 12px; }
+.taxi-fares button b { text-align: right; font-variant-numeric: tabular-nums; }
+.taxi-fares button[aria-pressed=true] {
+  background-image: var(--glaze, none);
+  box-shadow: inset 0 0 0 1px var(--accent), var(--lift, 0 0 transparent);
 }
-.taxi-fares svg {
-  color: #965000;
+.taxi-fares button[aria-pressed=true] b::after {
+  content: "";
+  display: block;
+  margin: 5px 0 0 auto;
+  width: 18px;
+  height: 9px;
+  transform: rotate(-45deg);
+  border-left: 3px solid var(--accent);
+  border-bottom: 3px solid var(--accent);
+}
+@media (max-width: 370px) {
+  .taxi-fares button { font-size: 14px; padding: 10px 8px; gap: 6px; }
 }
 .pin-picker {
   bottom: 32px;
@@ -1861,15 +1894,35 @@ main.driver-main {
   min-height: 310px;
   width: 100%;
 }
-.ride-tracking .terminal {
-  max-width: 113px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.ride-tracking .mapbox .terminal {
+  padding: 4px 8px;
+  border-radius: 50%;
+  font-weight: 850;
+  line-height: 16px;
+}
+.ride-tracking .terminal.end { transform: translate(-50%, 45%); }
+.ride-tracking .terminal.end::before { top: -24px; bottom: auto; }
+.ride-tracking .terminal.end::after { display: none; }
+.ride-stops li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-block: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ride-stops b {
+  flex: none;
+  width: 26px;
+  text-align: center;
+  line-height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
 }
 .mapbox .driver-position {
-  background: #ffcf52;
-  color: #301e08;
+  background: var(--pink);
+  color: var(--on-pink);
   border: 2px solid white;
   border-radius: 20px;
   box-shadow: 0 3px 12px #241c2444;
@@ -2448,3 +2501,51 @@ body:has(.map-drawer) { overflow: hidden; }
 .journey-line .foot-summary summary { color: inherit; }
 .change-step > p { color: var(--muted); font-size: 14px; }
 .change-step .foot-summary { margin-top: 8px; }
+
+.ride-driver {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 20px;
+  background: var(--surface);
+  background-image: var(--glaze, none);
+  padding: 14px;
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.ride-driver > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--pink);
+  color: var(--on-pink);
+  font-weight: 850;
+  font-size: 22px;
+}
+.ride-driver strong { display: block; font-size: 18px; }
+.ride-signal { font-variant-numeric: tabular-nums; }
+.ride-signal::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.ride-signal[data-live=true]::before { background: #13966c; }
+.mapbox .focus-car {
+  right: auto;
+  bottom: 30px;
+  left: 10px;
+  padding: 0 14px;
+  border-radius: 24px;
+  color: var(--on-pink);
+  background: var(--pink);
+  background-image: var(--glaze, none);
+  font-size: 13px;
+  font-weight: 800;
+}

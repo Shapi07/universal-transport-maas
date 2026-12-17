@@ -255,8 +255,18 @@ def check(page, proxy):
             page.get_by_role("checkbox",name="Автоняня").check()
             page.get_by_label("Подъезд").fill("3Б")
             page.get_by_label("Вход у финиша").fill("4А")
-            page.locator(".taxi-fares button").last.click()
+            cards = page.locator(".taxi-fares button")
+            cards.first.wait_for()
+            assert cards.count() == 2
+            assert page.locator(".taxi-fares .vehicle").count() == 2
+            assert page.locator(".taxi-estimate time").count() == 2
+            assert page.locator(".taxi-fares").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+            page.set_viewport_size({"width": 320, "height": 740})
+            assert page.locator(".taxi-fares").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+            cards.last.click()
             page.locator(".taxi-fares button[aria-pressed=true]").filter(has_text="Комфорт").wait_for()
+            page.locator(".result b").filter(has_text=cards.last.locator("b").inner_text()).wait_for()
+            page.set_viewport_size({"width": 1360, "height": 900})
         else:
             assert page.locator(".rail-days button").count() == 7
             page.locator(".rail-days button").last.click()
@@ -448,8 +458,14 @@ if __name__ == "__main__":
                 page.get_by_role("button", name="My passes",exact=True).first.click()
                 marker = page.locator(".ride-tracking .driver-position")
                 marker.wait_for(timeout=18000)
+                assert page.locator(".ride-driver strong").inner_text().strip()
+                page.locator(".ride-driver .driver-score").wait_for()
+                page.locator(".ride-tracking .focus-car").click()
                 passenger_eta = page.locator(".ride-tracking .ride-eta")
                 passenger_eta.wait_for()
+                assert page.locator(".ride-stops li").count() == 2
+                assert page.locator(".ride-tracking .terminal.start").inner_text() == "A"
+                assert page.locator(".ride-tracking .terminal.end").inner_text() == "B"
                 assert passenger_eta.inner_text() == initial
                 driver.bring_to_front()
                 page.context.set_geolocation({"longitude":57.18,"latitude":50.28,"accuracy":8})
@@ -468,6 +484,7 @@ if __name__ == "__main__":
                 assert passenger_eta.count() == 0
                 page.locator(".ride-tracking").get_by_text("No recent driver position").wait_for()
                 driver.bring_to_front()
+                assert page.locator(".ride-tracking .focus-car").count() == 0
                 for text in ["I've arrived","Start ride","Finish ride"]:
                     driver.get_by_role("button",name=text,exact=True).click()
                 driver.get_by_text("Completed · 1").wait_for()

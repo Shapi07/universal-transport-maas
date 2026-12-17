@@ -1,4 +1,6 @@
-export default function Vehicle({ mode }) {
+import { useId } from "react";
+export default function Vehicle({ mode, comfort = false }) {
+  const uid = useId();
   if (mode === 3)
     return (
       <svg viewBox="0 0 130 70" aria-hidden="true" className="vehicle">
@@ -33,21 +35,21 @@ export default function Vehicle({ mode }) {
     );
   const train = mode === 2,
     gold = mode === 1;
-  const color = ["#eb84ab", "#ffbd18", "#317bdf"][mode],
-    shadow = ["#9b3863", "#e5960c", "#1449a6"][mode];
+  const color = comfort ? "#48516a" : ["#eb84ab", "#ffbd18", "#317bdf"][mode],
+    shadow = comfort ? "#141726" : ["#9b3863", "#e5960c", "#1449a6"][mode];
   return (
     <svg viewBox="0 0 130 70" aria-hidden="true" className="vehicle">
       <defs>
-        <linearGradient id={"body" + mode} x2="0" y2="1">
+        <linearGradient id={uid + "-body"} x2="0" y2="1">
           <stop stopColor="#fff" />
           <stop
             offset=".21"
-            stopColor={gold ? "#ffe385" : train ? "#fafbff" : "#ffcada"}
+            stopColor={comfort ? "#bcc2d2" : gold ? "#ffe385" : train ? "#fafbff" : "#ffcada"}
           />
           <stop offset=".82" stopColor={train ? "#d5e1f3" : color} />
           <stop offset="1" stopColor={train ? color : shadow} />
         </linearGradient>
-        <linearGradient id={"glass" + mode} x2=".8" y2="1">
+        <linearGradient id={uid + "-glass"} x2=".8" y2="1">
           <stop stopColor="#415176" />
           <stop offset="1" stopColor="#11192f" />
         </linearGradient>
@@ -57,12 +59,12 @@ export default function Vehicle({ mode }) {
         {gold ? (
           <>
             <path
-              fill="url(#body1)"
+              fill={`url(#${uid}-body)`}
               stroke="#f3ae08"
               d="M9 54Q8 39 22 37L37 33 55 20Q62 16 90 20L107 32 119 36 122 51 118 55 38 60 12 58Z"
             />
             <path
-              fill="url(#glass1)"
+              fill={`url(#${uid}-glass)`}
               d="M39 34L56 21 75 21 63 33ZM67 33L78 21 88 22 104 32Z"
             />
             <path stroke="#e99b0e" strokeWidth="3" d="M85 21L86 34" />
@@ -93,12 +95,12 @@ export default function Vehicle({ mode }) {
               d="M12 64L116 55M40 67L124 57M76 13L86 4H100L90 12"
             />
             <path
-              fill="url(#body2)"
+              fill={`url(#${uid}-body)`}
               stroke="#aabdda"
               d="M9 49Q20 22 48 13Q64 7 117 14L119 50 49 61 18 59Q6 58 9 49Z"
             />
             <path
-              fill="url(#glass2)"
+              fill={`url(#${uid}-glass)`}
               d="M21 34Q32 19 51 16L65 15Q53 22 46 35L27 37Z"
             />
             <path
@@ -122,11 +124,11 @@ export default function Vehicle({ mode }) {
         ) : (
           <>
             <path
-              fill="url(#body0)"
+              fill={`url(#${uid}-body)`}
               d="M14 20Q15 10 24 10L62 6 117 14 118 50 52 60 13 56Z"
             />
             <path fill={shadow} d="M54 15L117 17 117 51 53 60Z" />
-            <path fill="url(#glass0)" d="M16 20Q16 15 21 15H49L50 42 15 40Z" />
+            <path fill={`url(#${uid}-glass)`} d="M16 20Q16 15 21 15H49L50 42 15 40Z" />
             <path fill="#121834" d="M17 16L21 13H48V20H17Z" />
             <path stroke="#fcc642" strokeWidth="2" d="M25 17H40" />
             <path
@@ -137,7 +139,7 @@ export default function Vehicle({ mode }) {
             {[0, 1, 2, 3, 4].map((i) => (
               <path
                 key={i}
-                fill="url(#glass0)"
+                fill={`url(#${uid}-glass)`}
                 d={`M${56 + 12 * i} ${17 + i * 0.6}h10v${20 - i}h-10Z`}
               />
             ))}

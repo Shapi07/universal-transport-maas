@@ -1,3 +1,4 @@
+import { DriverScore } from "./Reviews";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { local } from "./planner.mjs";
@@ -15,6 +16,7 @@ export default function LiveRide({
   position,
   offline,
   driver,
+  rating,
   state,
 }) {
   const [now, setNow] = useState(Date.now);
@@ -34,19 +36,25 @@ export default function LiveRide({
       dispatch: true,
       rideId: id,
       driverPos: fix?.pos,
+      target: eta?.target,
       approach: eta?.target === "pickup" ? eta.path : null,
       estimatedPickup: eta?.target === "pickup" && eta.source === "estimate",
       legs: [{ number: "TAXI", points: [start, end], path, stops }],
     }),
-    [id, state, fix?.pos[0], fix?.pos[1], eta?.source, stops[0], stops[1]],
+    [id, state, fix?.pos[0], fix?.pos[1], eta?.target, eta?.source, stops[0], stops[1]],
   );
 
   return (
     <section className="ride-tracking">
       {driver && (
-        <strong>
-          {t("Водитель", "Жүргізуші", "Driver")} · {driver}
-        </strong>
+        <div className="ride-driver">
+          <span aria-hidden="true">{driver.trim().slice(0, 1).toUpperCase()}</span>
+          <div>
+            <small>{t("Водитель", "Жүргізуші", "Driver")}</small>
+            <strong>{driver}</strong>
+            <DriverScore rating={rating} t={t} />
+          </div>
+        </div>
       )}
       {eta && (
         <div className="ride-eta" role="status">
@@ -75,7 +83,7 @@ export default function LiveRide({
           </small>
         </div>
       )}
-      <small>
+      <small className="ride-signal" data-live={!!fix}>
         {fix
           ? "GPS · ±" +
             Math.ceil(fix.accuracy) +
@@ -93,6 +101,14 @@ export default function LiveRide({
             )}
       </small>
       <RideMap t={t} trip={trip} mode={1} geo={geo} />
+      <ol className="ride-stops">
+        {stops.map((address, i) => (
+          <li key={i}>
+            <b>{i ? "B" : "A"}</b>
+            <span>{address}</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
