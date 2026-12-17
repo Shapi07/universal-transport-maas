@@ -313,6 +313,15 @@ class WalletEntry(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+class LegPayment(Base):
+    """Original paid fare per leg, including any discount."""
+    __tablename__ = "leg_payments"
+    __table_args__ = (CheckConstraint("amount_cents >= 0"),)
+    segment_link_id = Column(Integer, ForeignKey("booking_segments.segment_link_id", ondelete="CASCADE"),
+                             primary_key=True)
+    amount_cents = Column(Integer, nullable=False)
+
+
 class BookingSettlement(Base):
     """Simulated payment receipt associated with a confirmed booking."""
 

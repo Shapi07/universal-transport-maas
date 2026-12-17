@@ -18,6 +18,7 @@ import {
 import { Avatar, Profile, GoogleButton, Reset } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
+import Analytics from "./Analytics";
 import Wallet from "./Wallet";
 import Driver from "./Driver";
 import { useBenefit, BenefitPanel } from "./Benefits";
@@ -140,6 +141,7 @@ export default function Home() {
     );
   }
   const titles = {
+    analytics: t("Аналитика", "Талдау", "Analytics"),
     notifications: t("Уведомления", "Хабарламалар", "Notifications"),
     reset: t(
       "Восстановление доступа",
@@ -547,6 +549,10 @@ export default function Home() {
           )}
           {modal === "board" && <Board {...props} />}
           {modal === "passes" && user && <Passes {...props} trips={trips} />}
+          {modal === "analytics" &&
+            ["ADMIN", "OPERATOR"].includes(user?.role) && (
+              <Analytics {...props} />
+            )}
           {modal === "staff" && user && <Staff {...props} />}
           <div id="details" />
         </div>

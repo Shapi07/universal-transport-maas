@@ -1,3 +1,4 @@
+import { ChartColumn } from "lucide-react";
 import { Fleet, CarKey } from "./Cars";
 import { BenefitQueue } from "./Benefits";
 import { FareSaving } from "./Fares";
@@ -424,6 +425,10 @@ export function Staff({ user, t, busy, run, open }) {
   return (
     <div className="stack">
       {status}
+      <button className="secondary" onClick={() => open("analytics")}>
+        <ChartColumn />
+        {t("Аналитика", "Талдау", "Analytics")}
+      </button>
       <p role="status">{msg}</p>
       {admin &&
         (benefitStatus || (

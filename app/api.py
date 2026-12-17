@@ -517,6 +517,15 @@ def review_benefit(user_id: int, body: BenefitDecision, db: DB, identity: Identi
     return save_benefit(db, row, actor, body.action)
 
 
+@app.get("/api/analytics")
+def staff_analytics(db: DB, identity: Identity, days: int = 7):
+    from app.services import analytics
+    user, _ = require_role(identity, "ADMIN", "OPERATOR")
+    if days not in (7, 30, 90):
+        raise HTTPException(422, "Choose 7, 30 or 90 days.")
+    return analytics.report(db, user, days)
+
+
 @app.get("/api/admin/accounts")
 def admin_accounts(db: DB, identity: Identity):
     require_role(identity, "ADMIN")

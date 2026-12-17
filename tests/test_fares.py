@@ -58,6 +58,9 @@ def test_city_discount(client, search_db, tier, total):
     assert buy(fare_tier="student" if tier=="social" else "social").status_code == 403
     assert buy(expected_total=1).status_code == 400
     ticket = buy().json()
+    stats = client.get("/api/analytics", headers=login(client,"admin")).json()
+    assert stats["net_cents"] == total * 100 and stats["trips"] == 1
+    assert stats["legs"] == 2 and stats["estimated"] == 0
     assert ticket["total_price"] == total and ticket["qr_code_payload"]
     assert ticket["receipt"]["paid_cents"] == total * 100
     assert ticket["discount"] == {"tier":tier, "saved_cents":(160-total)*100}

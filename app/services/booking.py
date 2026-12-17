@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
 from app.services.fares import cents as _cents, fare_cents, FareTier
-from app.models import BookingDiscount, Benefit
+from app.models import BookingDiscount, Benefit, LegPayment
 import secrets
 from uuid import uuid4
 
@@ -118,7 +118,8 @@ def create_passenger_booking(
         ):
             raise ValueError("The itinerary no longer has a valid connection.")
         base_cents = sum(_cents(s.price) for s in segments)
-        total_cents = sum(fare_cents(s.price, s.transport_type, fare_tier) for s in segments)
+        charges = [fare_cents(s.price, s.transport_type, fare_tier) for s in segments]
+        total_cents = sum(charges)
         if total_cents < base_cents:
             benefit = db.get(Benefit, user_id, with_for_update=True)
             if not benefit or benefit.tier != fare_tier or benefit.state() != "approved":
@@ -144,6 +145,8 @@ def create_passenger_booking(
             db.add(BookingDiscount(booking_id=booking.id, tier=fare_tier, saved_cents=base_cents-total_cents))
         if connection_digest:
             db.add(ConnectionReceipt(booking_id=booking.id, digest=connection_digest))
+        db.add_all(LegPayment(segment_link_id=leg.segment_link_id, amount_cents=charges[leg.segment_order])
+                   for leg in booking.legs)
         wallet.charge(db, booking, total_cents)
         db.add(BookingSettlement(booking_id=booking.id, checkout_id=request_id, paid_cents=total_cents))
         notifications.booked(db, booking, taxi)

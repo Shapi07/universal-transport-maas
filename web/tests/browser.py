@@ -166,6 +166,9 @@ def check(page, proxy):
     admin.locator('select[aria-label="Email"]').select_option(label="driver@demo.lezdezhet.test")
     admin.get_by_role("button",name="Выдать допуск").click()
     admin.get_by_role("button",name="Отозвать допуск").wait_for()
+    admin.get_by_role("button",name="Аналитика").click()
+    admin.locator(".report-stats").wait_for()
+    admin.get_by_role("button",name="Кабинет").click()
     admin.close()
     click("Обновить статус")
     page.get_by_text("Одобрено до",exact=False).wait_for()
@@ -242,6 +245,22 @@ def check(page, proxy):
     operator = client.post("/api/auth/login", json={
         "email":"operator@demo.lezdezhet.test", "password":DEMO_PASSWORD
     }).json()["token"]
+    staff = page.context.browser.new_page(viewport={"width":375,"height":812})
+    staff.route("**/api/**",proxy)
+    staff.goto(page.url)
+    staff.locator(".login").click()
+    staff.locator("input[name=email]").fill("operator@demo.lezdezhet.test")
+    staff.locator("input[name=password]").fill(DEMO_PASSWORD)
+    staff.locator("input[name=password]").press("Enter")
+    staff.get_by_role("button",name="Аналитика").click()
+    staff.locator(".route-bar").first.wait_for()
+    staff.get_by_role("button",name="30 дн.").click()
+    staff.locator(".daily-chart span").nth(29).wait_for()
+    staff.get_by_role("button",name="Выручка",exact=True).click()
+    staff.get_by_text("Данные по дням").click()
+    assert staff.locator(".analytics tbody tr").count() == 30
+    assert staff.evaluate("document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1")
+    staff.close()
     train = next(s for s in client.get("/api/segments").json()
                  if s["transport_type"].upper()=="TRAIN" and s["route_name"].startswith("Demo "))
     changed = client.post(f"/api/segments/{train['id']}/disruption",
