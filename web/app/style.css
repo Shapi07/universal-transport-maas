@@ -2835,3 +2835,54 @@ dialog { overscroll-behavior: contain; scroll-padding-block: 72px 16px; }
   .traffic-controls .motion { font-size: 0; gap: 0; }
   .traffic-controls .stop-picker { width: 88px; }
 }
+
+.directory.stack { gap: 10px; }
+.directory button, .user-detail button { color: var(--accent); font-weight: 750; }
+.directory .registration-stats, .user-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.registration-stats button {
+  flex-direction: column;
+  gap: 0;
+  padding: 10px 4px;
+  background: var(--pale);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  font-size: 13px;
+}
+.registration-stats b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.registration-stats button[aria-pressed=true] {
+  background: var(--pink);
+  color: var(--on-pink);
+  border-color: var(--accent);
+}
+.user-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.user-filters select { min-width: 0; text-overflow: ellipsis; }
+.directory li button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--ink);
+}
+.directory li button:hover { background: var(--pale); }
+.directory li span, .user-detail { display: grid; min-width: 0; gap: 4px; }
+.directory li b { color: var(--accent); }
+.user-detail button { justify-self: start; }
+.user-detail dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 14px;
+  background: var(--pale);
+  border-radius: 16px;
+  font-size: 14px;
+}
+.user-detail dd { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 510px) {
+  .directory .registration-stats, .user-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .user-filters select:first-child { grid-column: 1 / -1; }
+}

@@ -241,3 +241,6 @@ Traffic stops its animation loop when the map leaves the viewport or the planner
 
 ## Sprint 3.4.0 · demo readiness
 Online and saved pass QR eligibility share expiry(). Never show a rental key as a ticket or retain refunded passes, including zero refunds. See docs/demo.md and scripts/check_demo.py. Verified 95 pytest and 21 Node tests, production build and Edge browser, themes and mobile checks. Render public route checks do not identify the deployed commit.
+
+## Sprint 3.4.2 · admin directory
+Registration counts exclude demo accounts and use Aktobe calendar days. LastLogin starts at rollout and is updated within session issuance. Booking counts include cancellations. Admin-only data stays out of public user DTOs. Verified 96 pytest, 22 Node tests, Next production build and Edge user selection at 320px.

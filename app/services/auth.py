@@ -1,5 +1,6 @@
 """Account registration, password verification, and revocable sessions."""
 
+from datetime import datetime
 import hashlib
 import re
 import secrets
@@ -12,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.config import UserRole, MANAGED_ROLES
 from app.services.audit import record
-from app.models import NannyDriver
+from app.models import LastLogin, NannyDriver
 from app.models import OperatorSegmentGrant, User, UserCredential, UserSession
 
 PASSWORDS = PasswordHash.recommended()
@@ -82,6 +83,15 @@ def issue_session(db: Session, user: User) -> str:
     token = secrets.token_urlsafe(32)
     now = int(time.time())
     db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.expires_at <= now))
+    if db.get_bind().dialect.name == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    else:
+        from sqlalchemy.dialects.sqlite import insert
+    stamp = insert(LastLogin).values(user_id=user.id, logged_at=datetime.utcnow())
+    db.execute(stamp.on_conflict_do_update(
+        index_elements=[LastLogin.user_id], set_={"logged_at": stamp.excluded.logged_at},
+        where=LastLogin.logged_at < stamp.excluded.logged_at,
+    ))
     db.add(UserSession(token_digest=_digest(token), user_id=user.id, expires_at=now + SESSION_TTL))
     db.commit()
     return token

@@ -103,6 +103,12 @@ class EmailChallenge(Base):
     expires = Column(Integer, nullable=False)
 
 
+class LastLogin(Base):
+    __tablename__ = "last_logins"
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    logged_at = Column(DateTime, nullable=False)
+
+
 class UserSession(Base):
     __tablename__ = "user_sessions"
 

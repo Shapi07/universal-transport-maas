@@ -529,11 +529,36 @@ def staff_analytics(db: DB, identity: Identity, days: int = 7):
 @app.get("/api/admin/accounts")
 def admin_accounts(db: DB, identity: Identity):
     require_role(identity, "ADMIN")
+    from sqlalchemy import func
+    from app.models import AccountProfile, LastLogin, OperatorSegmentGrant
+
     approved = set(db.scalars(select(NannyDriver.user_id)))
-    return [{"user": dto.UserView.model_validate(user), "suspended": credential.suspended,
-             "nanny_approved": user.id in approved,
-             "assigned_ids": [s.id for s in booking.assigned_segments(db, user.id)]}
-            for user, credential in db.query(User, UserCredential).join(UserCredential).order_by(User.email)]
+    grants = {}
+    for uid, segment in db.execute(
+        select(OperatorSegmentGrant.user_id, RouteSegment.id)
+        .join(RouteSegment, RouteSegment.id == OperatorSegmentGrant.segment_id)
+        .order_by(RouteSegment.departure_time, RouteSegment.id)
+    ):
+        grants.setdefault(uid, []).append(segment)
+    counts = dict(db.execute(select(Booking.user_id, func.count(Booking.id))
+                             .group_by(Booking.user_id)).all())
+    rows = db.execute(
+        select(User, UserCredential.suspended, LastLogin.logged_at,
+               AccountProfile.google_sub.is_not(None))
+        .join(UserCredential, UserCredential.user_id == User.id)
+        .outerjoin(LastLogin, LastLogin.user_id == User.id)
+        .outerjoin(AccountProfile, AccountProfile.user_id == User.id)
+        .order_by(User.email)
+    )
+    return [{
+        "user": dto.UserView.model_validate(user), "suspended": suspended,
+        "registered_at": user.created_at, "last_login": last_login,
+        "provider": "demo" if user.email.endswith("@demo.lezdezhet.test") else
+                    "google" if google else "email",
+        "booking_count": counts.get(user.id, 0),
+        "nanny_approved": user.id in approved, "assigned_ids": grants.get(user.id, []),
+    } for user, suspended, last_login, google in rows]
+
 
 class NannyApproval(BaseModel):
     approved: bool

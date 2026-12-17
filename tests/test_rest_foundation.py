@@ -119,3 +119,34 @@ def test_core_rest_latency_under_200ms(client, monkeypatch):
         assert response.status_code == 200, response.text
     print("Core REST latency (ms):", [(path, round(elapsed * 1000, 2)) for path, elapsed in measurements])
     assert all(elapsed < .2 for _, elapsed in measurements), measurements
+
+
+def test_admin_directory(client, monkeypatch):
+    from app.services import accounts
+    admin = login(client, "admin")
+    passenger = login(client, "passenger")
+    path = "/api/admin/accounts"
+    assert client.get(path, headers=login(client, "operator")).status_code == 403
+
+    def row(email):
+        return next(r for r in client.get(path, headers=admin).json() if r["user"]["email"] == email)
+
+    email = f"{uuid4()}@example.test"
+    credentials = dict(email=email, password="Example123!" + str(uuid4()))
+    assert client.post("/api/auth/register", json=dict(name="Test", **credentials)).status_code == 201
+    assert row(email)["last_login"] is None
+    assert client.post("/api/auth/login", json=credentials).status_code == 200
+    result = row(email)
+    assert result["registered_at"] and result["last_login"] and result["provider"] == "email"
+    assert "password_hash" not in str(result)
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "client")
+    monkeypatch.setattr(accounts, "google_claims", lambda *args: dict(
+        sub="private-google-sub", email="google@example.test", email_verified=True))
+    assert client.post("/api/auth/google", json={"credential":"signed"}).json()["token"]
+    google = row("google@example.test")
+    assert google["provider"] == "google" and google["last_login"]
+    assert "private-google-sub" not in str(google)
+    before = row("passenger@demo.lezdezhet.test")
+    assert before["provider"] == "demo"
+    assert client.post("/api/bookings", headers=passenger, json=checkout_payload(client)).is_success
+    assert row("passenger@demo.lezdezhet.test")["booking_count"] == before["booking_count"] + 1

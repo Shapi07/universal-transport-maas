@@ -9,6 +9,7 @@ import { taxiState } from "./planner.mjs";
 import { Timeline, TripStatus } from "./TripUpdates";
 import { filterRoutes, tripProgress } from "./planner.mjs";
 import { expiry } from "./offline.mjs";
+import Directory from "./Directory.jsx";
 import SavePass from "./SavePass";
 import { api, local, utc, departure } from "./planner.mjs";
 function useData(path) {
@@ -417,7 +418,7 @@ export function Staff({ user, t, busy, run, open }) {
     [Settings2, t("Тариф", "Тариф", "Fare")],
     [TriangleAlert, t("Сбои", "Іркілістер", "Disruptions")],
   ];
-  const item = rows?.[id];
+  const item = admin ? rows?.find(row => row.user.id === id) : rows?.[id];
   const submit =
     (path, method = "POST") =>
     (e) => {
@@ -467,7 +468,7 @@ export function Staff({ user, t, busy, run, open }) {
       <div className="desk-tabs" role="group" aria-label={t("Разделы", "Бөлімдер", "Sections")}>
         {tabs.map(([Icon, label], i) => (
           <button key={i} aria-pressed={section === i} disabled={busy}
-            onClick={() => { selectSection(i); M(""); }}>
+            onClick={() => { selectSection(i); M(""); if (admin) I(null); }}>
             <Icon aria-hidden="true" />{label}
           </button>
         ))}
@@ -508,12 +509,16 @@ export function Staff({ user, t, busy, run, open }) {
             }}
           />
         ))}
-      {rows && (!admin || section === 0) && (
+      {admin && rows && section === 0 && (
+        <Directory rows={rows} t={t} busy={busy} refresh={refresh}
+          selected={item} select={next => { I(next); M(""); }} />
+      )}
+      {rows && !admin && (
         <label className="desk-selector">
-          {admin ? t("Пользователи", "Пайдаланушылар", "Users") : t("Назначенные рейсы", "Тағайындалған рейстер", "Assigned departures")} · {rows.length}
+          {t("Назначенные рейсы", "Тағайындалған рейстер", "Assigned departures")} · {rows.length}
         <select
           disabled={busy || !rows.length}
-          aria-label={admin ? "Email" : "ID"}
+          aria-label="ID"
           value={id}
           onChange={(e) => {
             I(+e.target.value);
@@ -522,9 +527,7 @@ export function Staff({ user, t, busy, run, open }) {
         >
           {rows.map((r, i) => (
             <option key={i} value={i}>
-              {admin
-                ? r.user.email
-                : r.id + " · " + r.route_name + " · " + local(departure(r))}
+              {r.id + " · " + r.route_name + " · " + local(departure(r))}
             </option>
           ))}
         </select>
