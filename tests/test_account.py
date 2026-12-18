@@ -61,6 +61,9 @@ def test_google(client, monkeypatch):
     claims["email_verified"] = True
     for _ in range(2):
         assert google().json()["token"]
+    token = google().json()["token"]
+    assert client.post("/api/auth/recovery-key", headers={"Authorization": "Bearer " + token},
+                       json={"password": "anything"}).status_code == 403
     claims["sub"] = "other"
     assert google().status_code == 409
 
@@ -103,3 +106,29 @@ def test_signed_google_token(client, monkeypatch):
     assert exchange(iss="https://example.test").status_code == 401
     assert exchange(iat=stamp-500, exp=stamp-100).status_code == 401
     assert exchange().status_code == 200
+
+
+def test_recovery_key(client, monkeypatch):
+    monkeypatch.delenv("RESEND_API_KEY", raising=False)
+    client.post("/api/auth/register", json=dict(account, name="Test"))
+    h = sign(client)
+    path = "/api/auth/recovery-key"
+    def issue(password):
+        return client.post(path, headers=h, json={"password": password})
+    assert issue("wrong").status_code == 400
+    first = issue(account["password"])
+    assert first.headers["cache-control"] == "no-store"
+    key = issue(account["password"]).json()["key"]
+    def reset(code):
+        return client.post("/api/auth/recover", json=dict(email=account["email"],
+                           password="a-new-password", code=code))
+    assert reset(first.json()["key"]).status_code == 400
+    assert reset(key).is_success
+    assert reset(key).status_code == 400
+    assert client.get("/api/auth/me", headers=h).status_code == 401
+    assert client.post("/api/auth/login", json=account).status_code == 401
+    login_data = dict(account, password="a-new-password")
+    token = client.post("/api/auth/login", json=login_data).json()["token"]
+    profile = client.get("/api/auth/profile", headers={"Authorization": "Bearer " + token}).json()
+    assert not profile["verified"] and not profile["has_key"]
+    assert client.post(path, headers=login(client, "passenger"), json={"password":"x"}).status_code == 403

@@ -35,6 +35,9 @@ def details(db, user, token):
         UserSession.user_id == user.id, UserSession.expires_at > int(time.time())
     ).order_by(UserSession.expires_at.desc()))
     return dict(avatar=item.avatar if item else "person", verified=bool(item and item.verified),
+                google=bool(item and item.google_sub),
+                has_key=bool(db.scalar(select(EmailChallenge.user_id).filter_by(
+                    user_id=user.id, purpose="recovery").where(EmailChallenge.expires > int(time.time())))),
                 sessions=[dict(current=row.token_digest == auth._digest(token),
                                expires=row.expires_at) for row in rows])
 
@@ -59,6 +62,25 @@ def send_code(email, purpose, code):
              "text": f"{subject}\n{code}\n15 минут · 15 минут ішінде · 15 minutes"}).raise_for_status()
 
 
+def password_account(db, user):
+    item = db.get(AccountProfile, user.id)
+    return not (item and item.google_sub)
+
+
+def issue_key(db, user, password):
+    personal(user)
+    credential = db.get(UserCredential, user.id, with_for_update=True)
+    if user.role == "ADMIN" or not password_account(db, user) or not credential or credential.suspended:
+        raise PermissionError("Password recovery unavailable.")
+    if not auth.PASSWORDS.verify(password, credential.password_hash):
+        raise ValueError("Invalid password.")
+    key = secrets.token_hex(16)
+    db.merge(EmailChallenge(user_id=user.id, purpose="recovery", digest=auth._digest(key),
+                            expires=int(time.time()) + 365 * 86400))
+    db.commit()
+    return key
+
+
 def request_code(db, email, purpose, tasks):
     if not mail_enabled():
         raise HTTPException(503, "Email delivery unavailable.")
@@ -66,6 +88,8 @@ def request_code(db, email, purpose, tasks):
                      .where(User.email == email.strip().lower(),
                             UserCredential.suspended.is_(False)).with_for_update())
     if not user or user.email.endswith("@demo.lezdezhet.test"):
+        return
+    if purpose == "reset" and not password_account(db, user):
         return
     now = int(time.time())
     old = db.get(EmailChallenge, (user.id, purpose))
@@ -93,16 +117,20 @@ def consume(db, user, purpose, code, password=None):
     credential = db.get(UserCredential, user.id, with_for_update=True)
     if not credential or credential.suspended:
         raise ValueError("Invalid or expired code.")
+    if password is not None and (not password_account(db, user) or (purpose == "recovery" and user.role == "ADMIN")):
+        raise ValueError("Invalid or expired code.")
     used = db.execute(delete(EmailChallenge).where(
         EmailChallenge.user_id == user.id, EmailChallenge.purpose == purpose,
         EmailChallenge.digest == auth._digest(code.strip()), EmailChallenge.expires > int(time.time())))
     if used.rowcount != 1:
         raise ValueError("Invalid or expired code.")
-    profile(db, user).verified = True
+    if purpose != "recovery":
+        profile(db, user).verified = True
     if password is not None:
         if not auth._valid_password(password):
             raise ValueError("Use 12 to 128 characters.")
         credential.password_hash = auth.PASSWORDS.hash(password)
+        db.execute(delete(EmailChallenge).where(EmailChallenge.user_id == user.id))
         revoke(db, user)
     db.commit()
 

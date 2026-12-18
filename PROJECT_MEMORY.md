@@ -250,3 +250,6 @@ Keep privileged fixtures in isolated tests only. Retire legacy shared access eve
 
 ### Sprint 3.4.5
 Mobile checks use separate Playwright contexts (iPhone 13 WebKit and Pixel 5 Chromium) with a disposable local API. The mobile suite books and cancels demo tickets, so never point it at Render. Only the handle captures pointer gestures. Movement events and vehicle simulation share one animation frame.
+
+### Sprint 3.4.6
+Recovery keys are single-use and stored as digests in EmailChallenge. Never mark an email verified solely from a recovery key. Use isolated browser tests for password changes. Public checks must not create real accounts or send messages.

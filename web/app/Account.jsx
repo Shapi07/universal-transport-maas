@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bus, Bike, Car, TrainFront, UserRound } from "lucide-react";
+import { Eye, EyeOff, Bus, Bike, Car, TrainFront, UserRound } from "lucide-react";
 import Script from "next/script";
 import { api } from "./planner.mjs";
 
@@ -48,7 +48,73 @@ function Code({ t }) {
   );
 }
 
-export function Reset({ t, busy, run, open }) {
+export function Password({ t, fresh = false, reset = false }) {
+  const [visible, show] = useState(false);
+  const [value, change] = useState("");
+  const [repeat, confirm] = useState("");
+  const mismatch = t("Пароли не совпадают", "Құпиясөздер сәйкес емес", "Passwords do not match");
+  return <>
+    <div className="secret">
+      <label>
+        {reset ? t("Новый пароль", "Жаңа құпиясөз", "New password") : t("Пароль", "Құпиясөз", "Password")}
+        <input name="password" type={visible ? "text" : "password"} required
+          autoComplete={fresh ? "new-password" : "current-password"}
+          minLength={fresh ? 12 : 1} maxLength={128} value={value}
+          onChange={e => change(e.target.value)} />
+      </label>
+      <button type="button" aria-label={visible ? t("Скрыть пароль","Құпиясөзді жасыру","Hide password")
+        : t("Показать пароль","Құпиясөзді көрсету","Show password")} onClick={() => show(!visible)}>
+        {visible ? <EyeOff /> : <Eye />}
+      </button>
+    </div>
+    {fresh && <>
+      <small>{t("От 12 до 128 символов", "12–128 таңба", "12–128 characters")} · {Array.from(value).length}/128</small>
+      <label>{t("Повторите пароль", "Құпиясөзді қайталаңыз", "Confirm password")}
+        <input name="confirmation" type={visible ? "text" : "password"} required
+          autoComplete="new-password" maxLength={128} value={repeat}
+          ref={el => el?.setCustomValidity(repeat && value !== repeat ? mismatch : "")}
+          onChange={e => confirm(e.target.value)} />
+      </label>
+      {repeat && repeat !== value && <small role="alert" className="error">{mismatch}</small>}
+    </>}
+  </>;
+}
+
+function RecoveryKey({ t, busy, run, exists }) {
+  const [key, save] = useState("");
+  const [issued, mark] = useState(exists);
+  const title = t("Резервный ключ", "Резервтік кілт", "Recovery key");
+  return <details className="recovery" onToggle={e => { if (!e.currentTarget.open) save(""); }}>
+    <summary>{title}</summary>
+    {key ? <div className="stack">
+      <p role="status">{t("Сохраните ключ в менеджере паролей. После закрытия он исчезнет.",
+        "Кілтті құпиясөз менеджеріне сақтаңыз. Жапқан соң ол көрінбейді.",
+        "Save this key in a password manager. You cannot view it again after closing.")}</p>
+      <input aria-label={title} readOnly value={key} onFocus={e => e.target.select()} />
+      <button className="secondary" onClick={() => save("")}>{t("Готово","Дайын","Done")}</button>
+    </div> : <form className="stack" onSubmit={e => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const password = form.elements.password.value;
+      run(async () => {
+        const data = await api("auth/recovery-key", {password});
+        form.reset();
+        save(data.key);
+        mark(true);
+      });
+    }}>
+      <p>{t("Одноразовый ключ на год для сброса пароля без почты. Новый ключ отменяет предыдущий.",
+        "Поштасыз құпиясөзді жаңартуға арналған бір реттік кілт бір жыл жарамды. Жаңа кілт ескісін жояды.",
+        "One use within a year to reset without email. A new key replaces the previous one.")}</p>
+      <Password t={t} />
+      <button className="secondary" disabled={busy}>{issued ? t("Заменить ключ","Кілтті ауыстыру","Replace key")
+        : t("Создать ключ","Кілт жасау","Create key")}</button>
+    </form>}
+  </details>;
+}
+
+export function Reset({ t, busy, run, open, mail }) {
+  const [useKey, setKey] = useState(!mail);
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
   if (done)
@@ -73,8 +139,9 @@ export function Reset({ t, busy, run, open }) {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.currentTarget));
         run(async () => {
-          await api(email ? "auth/reset" : "auth/reset/request", data);
-          if (email) setDone(true);
+          delete data.confirmation;
+          await api(useKey ? "auth/recover" : email ? "auth/reset" : "auth/reset/request", data);
+          if (email || useKey) setDone(true);
           else setEmail(data.email);
         });
       }}
@@ -99,24 +166,30 @@ export function Reset({ t, busy, run, open }) {
             )}
           </p>
           <Code t={t} />
-          <label>
-            {t("Новый пароль", "Жаңа құпиясөз", "New password")} (12–128)
-            <input
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength="12"
-              maxLength="128"
-            />
-          </label>
         </>
       )}
+      {useKey && <>
+        <p>{t("Введите ключ, созданный заранее в профиле. Для аккаунта Google вернитесь ко входу через Google.",
+          "Профильде бұрын жасалған кілтті енгізіңіз. Google аккаунты үшін Google арқылы кіріңіз.",
+          "Use the key saved from your profile. For a Google account, go back and sign in with Google.")}</p>
+        <label>{t("Резервный ключ","Резервтік кілт","Recovery key")}
+          <input name="code" type="password" autoComplete="off" required maxLength={64}/>
+        </label>
+      </>}
+      {(useKey || email) && <Password t={t} fresh reset />}
       <button className="primary" disabled={busy}>
-        {email
+        {useKey || email
           ? t("Сменить пароль", "Құпиясөзді өзгерту", "Change password")
           : t("Получить код", "Код алу", "Send code")}
       </button>
+      {mail && <button disabled={busy} type="button" className="link"
+        onClick={() => {setEmail(""); setKey(!useKey);}}>
+        {useKey ? t("Получить код по почте","Поштаға код алу","Email a code")
+          : t("Использовать резервный ключ","Резервтік кілтті қолдану","Use recovery key")}
+      </button>}
+      {email && <button type="button" disabled={busy} onClick={() => setEmail("")}>
+        {t("Изменить адрес или запросить код снова", "Мекенжайды өзгерту немесе кодты қайта сұрату", "Edit email or request another code")}
+      </button>}
       <button type="button" onClick={() => open("auth")}>
         {t("Назад", "Артқа", "Back")}
       </button>
@@ -148,6 +221,8 @@ export function Profile({ t, user, update, run, busy, mail }) {
   ];
   return (
     <>
+      {!info.google && user.role !== "ADMIN" &&
+        <RecoveryKey t={t} busy={busy} run={run} exists={info.has_key} />}
       <form
         className="stack profile-edit"
         onSubmit={(e) => {

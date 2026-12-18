@@ -239,6 +239,23 @@ def verify_email(body: MailCode, db: DB, identity: Identity):
     return {"ok": True}
 
 
+class KeyRequest(dto.Input):
+    password: str = Field(max_length=128)
+
+
+@app.post("/api/auth/recovery-key")
+def recovery_key(body: KeyRequest, db: DB, identity: Identity):
+    key = accounts.issue_key(db, identity[0], body.password)
+    return JSONResponse({"key": key}, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/auth/recover")
+def recover(body: ResetPassword, db: DB):
+    user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
+    accounts.consume(db, user, "recovery", body.code, body.password)
+    return {"ok": True}
+
+
 @app.post("/api/auth/reset/request")
 def request_reset(body: MailAddress, db: DB, tasks: BackgroundTasks):
     accounts.request_code(db, body.email, "reset", tasks)

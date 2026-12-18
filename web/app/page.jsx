@@ -17,7 +17,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { useSheetDrag } from "./useSheetDrag";
-import { Avatar, Profile, GoogleButton, Reset } from "./Account";
+import { Avatar, Profile, GoogleButton, Reset, Password } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
 import Analytics from "./Analytics";
@@ -146,6 +146,12 @@ export default function Home() {
               "Демо қаражат жеткіліксіз. Әмиянды профильде немесе билеттерде толықтырыңыз.",
               "Insufficient demo funds. Top up in your profile or passes.",
             )
+          : e.message === "Invalid or expired code."
+            ? t("Неверный или просроченный ключ или код.", "Кілт немесе код қате не мерзімі өткен.", "Invalid or expired key or code.")
+          : e.message === "Invalid password." || (modal === "auth" && e.status === 401)
+            ? t("Проверьте email и пароль.", "Пошта мен құпиясөзді тексеріңіз.", "Check your email and password.")
+          : e.message === "An account with this email already exists."
+            ? t("Этот email уже зарегистрирован. Войдите в аккаунт.", "Бұл пошта тіркелген. Аккаунтқа кіріңіз.", "Email already registered. Sign in instead.")
           : e.message,
       );
     } finally {
@@ -500,7 +506,7 @@ export default function Home() {
               {reg && (
                 <label>
                   {t("Имя", "Аты", "Name")}
-                  <input name="name" required maxLength="100" />
+                  <input name="name" autoComplete="name" required pattern=".*\S.*" maxLength="100" />
                 </label>
               )}
               <label>
@@ -512,26 +518,10 @@ export default function Home() {
                   required
                 />
               </label>
-              <label>
-                {t("Пароль", "Құпиясөз", "Password")}
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={reg ? "new-password" : "current-password"}
-                  required
-                  minLength={reg ? 12 : 1}
-                  maxLength="128"
-                  placeholder={
-                    reg
-                      ? t(
-                          "Минимум 12 символов",
-                          "Кемінде 12 таңба",
-                          "12 characters minimum",
-                        )
-                      : ""
-                  }
-                />
-              </label>
+              <Password key={String(reg)} t={t} fresh={reg} />
+              {reg && <small>{t("После регистрации сохраните резервный ключ в профиле для восстановления пароля.",
+                "Тіркелген соң құпиясөзді қалпына келтіру үшін профильдегі резервтік кілтті сақтаңыз.",
+                "After signing up, save a recovery key from your profile to reset your password.")}</small>}
               <button className="primary" disabled={busy}>
                 {reg
                   ? t("Создать аккаунт", "Тіркелу", "Create account")
@@ -554,15 +544,13 @@ export default function Home() {
           )}
           {modal === "auth" && !reg && (
             <div className="stack">
-              {options.mail && (
-                <button className="link" onClick={() => open("reset")}>
+              <button className="link" onClick={() => open("reset")}>
                   {t(
                     "Забыли пароль?",
                     "Құпиясөзді ұмыттыңыз ба?",
                     "Forgot password?",
                   )}
                 </button>
-              )}
               {options.google && (
                 <GoogleButton
                   clientId={options.google}
@@ -572,7 +560,7 @@ export default function Home() {
               )}
             </div>
           )}
-          {modal === "reset" && <Reset {...props} />}
+          {modal === "reset" && <Reset {...props} mail={options.mail} />}
           {modal === "profile" && user && (
             <div className="stack">
               <BenefitPanel {...props} />
