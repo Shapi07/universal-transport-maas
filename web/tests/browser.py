@@ -293,9 +293,9 @@ def check(page, proxy):
     assert admin.locator(".directory li").count() == 1
     assert admin.locator("dialog").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
     search.fill("")
-    admin.locator(".user-filters select").last.select_option("demo")
+    admin.locator(".user-filters select").last.select_option("email")
     admin.locator(".user-filters select").first.select_option("DRIVER")
-    admin.locator(".directory li button").filter(has_text="driver@demo.lezdezhet.test").click()
+    admin.locator(".directory li button").filter(has_text="driver@example.test").click()
     admin.get_by_role("button",name="Выдать допуск").click()
     admin.get_by_role("button",name="Отозвать допуск").wait_for()
     admin.locator(".desk-tabs button").last.click()
@@ -336,6 +336,15 @@ def check(page, proxy):
             other.locator("dialog").wait_for(state="hidden")
             other.get_by_label("Откуда",exact=True).click()
             other.locator(".dropdown button").filter(has_text="Дом · Точка подачи").wait_for()
+            other.evaluate("""() => {
+                sessionStorage.setItem('lez.recent.42', 'private');
+                sessionStorage.setItem('lez.offline.passes', 'private');
+                sessionStorage.setItem('session', 'revoked-test-session');
+            }""")
+            other.reload()
+            other.wait_for_function("""() => !sessionStorage.session &&
+                !sessionStorage.getItem('lez.recent.42') &&
+                !sessionStorage.getItem('lez.offline.passes')""")
             other.close()
             page.bring_to_front()
             click("Выбрать финиш")
@@ -501,6 +510,13 @@ if __name__ == "__main__":
         from urllib.parse import urlsplit
 
         with TestClient(app) as client, sync_playwright() as pw:
+            from sqlalchemy.orm import Session
+            from app.services.auth import _create_account
+            from app.config import UserRole
+            from app.database import DEMO_PASSWORD
+            with Session(engine) as db:
+                _create_account(db, "Personal Driver", "driver@example.test", DEMO_PASSWORD, UserRole.DRIVER)
+
             def proxy(route):
                 r = route.request
                 url = urlsplit(r.url)
@@ -531,7 +547,7 @@ if __name__ == "__main__":
                 driver.set_default_timeout(12000)
                 driver.goto(page.url)
                 driver.get_by_role("button",name="Sign in",exact=True).click()
-                driver.locator("input[name=email]").fill("driver@demo.lezdezhet.test")
+                driver.locator("input[name=email]").fill("driver@example.test")
                 driver.locator("input[name=password]").fill(DEMO_PASSWORD)
                 driver.locator("input[name=password]").press("Enter")
                 driver.get_by_text("My shift").wait_for()

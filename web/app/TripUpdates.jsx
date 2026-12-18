@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { syncPasses, storePasses } from "./offline.mjs";
+import { syncPasses } from "./offline.mjs";
 import { api, changeKey, local, utc } from "./planner.mjs";
 
 export function useTrips(user, opened) {
@@ -42,8 +42,7 @@ export function useTrips(user, opened) {
             }
             return { id, rows, unread, updated: Date.now() };
           });
-      } catch (err) {
-        if (!controller.signal.aborted && err.status === 401) storePasses([]);
+      } catch {
         if (!controller.signal.aborted)
           set((old) => ({
             ...(old?.id === id ? old : { id, unread: [] }),

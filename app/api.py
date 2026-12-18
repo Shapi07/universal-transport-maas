@@ -3,7 +3,8 @@ from contextlib import asynccontextmanager
 import os
 from sqlalchemy import select
 from uuid import UUID
-from app.services import accounts, notifications, wallet
+from app.services import accounts, attempts, notifications, wallet
+from fastapi.exceptions import RequestValidationError
 from app.services.fares import FareTier, bus_price, fare_cents
 from app.models import BookingDiscount, Benefit, NannyDriver, NannyRide
 from sqlalchemy.exc import IntegrityError
@@ -29,6 +30,21 @@ async def lifespan(app):
 
 
 app = FastAPI(title="LezdeZheT Search API", version="1.0.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def response_policy(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def reject_invalid_input(request, error):
+    # Validation details can contain raw passwords, coordinates and QR payloads.
+    return JSONResponse(status_code=422, content={"detail": "Invalid request data."})
 
 
 class SearchQuery(BaseModel):
@@ -167,9 +183,10 @@ def register(body: dto.Registration, db: DB):
 
 @app.post("/api/auth/login")
 def login(body: dto.Login, db: DB):
-    token = auth.sign_in(db, body.email, body.password)
-    if not token:
-        raise HTTPException(401, "Invalid email or password, or account suspended.")
+    with attempts.guard("login", body.email):
+        token = auth.sign_in(db, body.email, body.password)
+        if not token:
+            raise HTTPException(401, "Invalid email or password, or account suspended.")
     return {"token": token}
 
 class ProfileChange(dto.Input):
@@ -235,7 +252,8 @@ def request_verification(db: DB, identity: Identity, tasks: BackgroundTasks):
 
 @app.post("/api/auth/verify")
 def verify_email(body: MailCode, db: DB, identity: Identity):
-    accounts.consume(db, identity[0], "verify", body.code)
+    with attempts.guard("verify", identity[0].email):
+        accounts.consume(db, identity[0], "verify", body.code)
     return {"ok": True}
 
 
@@ -245,14 +263,16 @@ class KeyRequest(dto.Input):
 
 @app.post("/api/auth/recovery-key")
 def recovery_key(body: KeyRequest, db: DB, identity: Identity):
-    key = accounts.issue_key(db, identity[0], body.password)
+    with attempts.guard("key", identity[0].email):
+        key = accounts.issue_key(db, identity[0], body.password)
     return JSONResponse({"key": key}, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/auth/recover")
 def recover(body: ResetPassword, db: DB):
     user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
-    accounts.consume(db, user, "recovery", body.code, body.password)
+    with attempts.guard("recovery", body.email):
+        accounts.consume(db, user, "recovery", body.code, body.password)
     return {"ok": True}
 
 
@@ -265,7 +285,8 @@ def request_reset(body: MailAddress, db: DB, tasks: BackgroundTasks):
 @app.post("/api/auth/reset")
 def reset_password(body: ResetPassword, db: DB):
     user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
-    accounts.consume(db, user, "reset", body.code, body.password)
+    with attempts.guard("reset", body.email):
+        accounts.consume(db, user, "reset", body.code, body.password)
     return {"ok": True}
 
 
@@ -328,14 +349,18 @@ def delete_favorite(kind: Literal["home", "work"], db: DB, identity: Identity):
 
 class CurrentUser(dto.UserView):
     avatar: str
+    session_expires_at: int
 
 
 @app.get("/api/auth/me", response_model=CurrentUser)
 def me(db: DB, identity: Identity):
-    from app.models import AccountProfile
+    from app.models import AccountProfile, UserSession
     user = identity[0]
+    session = db.get(UserSession, auth._digest(identity[1]))
+    if session is None:
+        raise HTTPException(401, "Session ended.")
     item = db.get(AccountProfile, user.id)
-    return CurrentUser(**dto.UserView.model_validate(user).model_dump(),
+    return CurrentUser(**dto.UserView.model_validate(user).model_dump(), session_expires_at=session.expires_at,
                        avatar=item.avatar if item else "person")
 
 @app.post("/api/auth/logout")
@@ -343,10 +368,19 @@ def logout(db: DB, identity: Identity):
     auth.sign_out(db, identity[1])
     return {"ok": True}
 
-def route_view(db, route):
-    return dto.RouteView.model_validate(route).model_copy(update={"capacity": booking._capacity(db, route)})
+def staff_route(db, route):
+    if route.transport_type == "TAXI" and db.get(taxi.TaxiRide, route.id):
+        route.origin = route.destination = "—"
+    return route
 
-def booking_view(db, item, *, owner=False):
+
+def route_view(db, route):
+    view = dto.RouteView.model_validate(route)
+    view.capacity = booking._capacity(db, route)
+    return view
+
+def booking_view(db, item, *, viewer_id):
+    owner = item.user_id == viewer_id
     result = dto.BookingView.model_validate(item)
     if len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "CAR":
         car = db.get(cars.CarRental, item.segment_ids[0])
@@ -354,8 +388,10 @@ def booking_view(db, item, *, owner=False):
             expired = car.expires_at <= datetime.utcnow() and item.status == "confirmed"
             result.car = dto.CarView(id=car.car_id, state="expired" if expired else car.state,
                                      expires_at=car.expires_at.replace(tzinfo=timezone.utc))
-            if not owner:
-                result.qr_code_payload = ""
+    if not owner:
+        result.qr_code_payload = ""
+        for leg in result.legs:
+            staff_route(db, leg.route_segment)
     if owner and len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "TAXI":
         dispatch = db.get(taxi.TaxiDispatch, item.segment_ids[0])
         if dispatch:
@@ -393,13 +429,13 @@ def bookings(db: DB, identity: Identity):
     query = db.query(Booking).order_by(Booking.created_at.desc())
     if user.role != "ADMIN":
         query = query.filter(Booking.user_id == user.id)
-    return [booking_view(db, item, owner=item.user_id == user.id) for item in query]
+    return [booking_view(db, item, viewer_id=user.id) for item in query]
 
 @app.post("/api/bookings", response_model=dto.BookingView, status_code=201)
 def checkout(body: dto.Checkout, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
     item = booking.create_passenger_booking(db, user.id, **body.model_dump())
-    return booking_view(db, item)
+    return booking_view(db, item, viewer_id=user.id)
 
 @app.post("/api/bookings/{booking_id}/review", response_model=dto.ReviewView, status_code=201)
 def review_ride(booking_id: int, body: dto.ReviewInput, db: DB, identity: Identity):
@@ -421,7 +457,7 @@ def cancel(booking_id: int, db: DB, identity: Identity):
 @app.get("/api/operator/segments", response_model=list[dto.RouteView])
 def operator_segments(db: DB, identity: Identity):
     user, _ = require_role(identity, "OPERATOR", "ADMIN")
-    return [route_view(db, item) for item in booking.assigned_segments(db, user.id)]
+    return [staff_route(db, route_view(db, item)) for item in booking.assigned_segments(db, user.id)]
 
 @app.patch("/api/segments/{segment_id}")
 def edit(segment_id: int, body: dto.DepartureEdit, db: DB, identity: Identity):
@@ -430,7 +466,12 @@ def edit(segment_id: int, body: dto.DepartureEdit, db: DB, identity: Identity):
 
 @app.post("/api/segments/{segment_id}/disruption")
 def disrupt(segment_id: int, body: dto.Delay, db: DB, identity: Identity):
-    return disruption_engine.handle_segment_delay(db, segment_id, token=identity[1], **body.model_dump())
+    result = disruption_engine.handle_segment_delay(db, segment_id, token=identity[1], **body.model_dump())
+    if identity[0].role != "ADMIN":
+        for detail in result["impacted_details"]:
+            for field in ("passenger_name", "passenger_phone", "booking_reference"):
+                detail.pop(field, None)
+    return result
 
 @app.post("/api/segments/{segment_id}/validate")
 def validate(segment_id: int, body: dto.Validation, db: DB, identity: Identity):
@@ -694,7 +735,7 @@ def city_timetable(body: timetable.Request, db: DB):
 @app.post("/api/city/bookings", response_model=dto.BookingView, status_code=201)
 def city_checkout(body: timetable.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
-    return booking_view(db, timetable.purchase(db, user.id, body))
+    return booking_view(db, timetable.purchase(db, user.id, body), viewer_id=user.id)
 
 
 @app.get("/api/city/arrivals")
@@ -732,13 +773,13 @@ def fleet(db: DB, identity: Identity):
 @app.post("/api/cars", response_model=dto.BookingView, status_code=201)
 def rent_car(body: cars.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
-    return booking_view(db, cars.purchase(db, user.id, body), owner=True)
+    return booking_view(db, cars.purchase(db, user.id, body), viewer_id=user.id)
 
 
 @app.post("/api/cars/{booking_id}/{action}", response_model=dto.BookingView)
 def car_action(booking_id: int, action: Literal["unlock","lock","finish"], body: cars.Key, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
-    return booking_view(db, cars.control(db, user.id, booking_id, action, body.key), owner=True)
+    return booking_view(db, cars.control(db, user.id, booking_id, action, body.key), viewer_id=user.id)
 
 
 @app.post("/api/taxi/quote")
@@ -749,7 +790,7 @@ def taxi_quote(body: taxi.Route):
 @app.post("/api/taxi/bookings", response_model=dto.BookingView, status_code=201)
 def taxi_checkout(body: taxi.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
-    return booking_view(db, taxi.purchase(db, user.id, body), owner=True)
+    return booking_view(db, taxi.purchase(db, user.id, body), viewer_id=user.id)
 
 
 @app.get("/api/rail")
@@ -760,7 +801,7 @@ def rail_board(db: DB):
 @app.post("/api/rail/bookings", response_model=dto.BookingView, status_code=201)
 def rail_checkout(body: rail.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
-    return booking_view(db, rail.purchase(db, user.id, body))
+    return booking_view(db, rail.purchase(db, user.id, body), viewer_id=user.id)
 
 
 @app.post("/api/connections")
@@ -771,7 +812,7 @@ def connection_options(body: connections.Query, db: DB):
 @app.post("/api/connections/bookings", response_model=dto.BookingView, status_code=201)
 def connection_checkout(body: connections.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
-    return booking_view(db, connections.purchase(db, user.id, body))
+    return booking_view(db, connections.purchase(db, user.id, body), viewer_id=user.id)
 
 
 @app.get("/api/driver")

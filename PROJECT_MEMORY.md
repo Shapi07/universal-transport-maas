@@ -253,3 +253,6 @@ Mobile checks use separate Playwright contexts (iPhone 13 WebKit and Pixel 5 Chr
 
 ### Sprint 3.4.6
 Recovery keys are single-use and stored as digests in EmailChallenge. Never mark an email verified solely from a recovery key. Use isolated browser tests for password changes. Public checks must not create real accounts or send messages.
+
+### Sprint 3.4.7
+Use a personal driver fixture for personal rides. Shared demo drivers must not receive personal offers. Keep QR data owner-only and mask private taxi endpoints on staff DTOs. Account cooldowns are bounded per process. Offline QR copies must respect the original session deadline. API suite 102 passed, frontend 22 passed, Next build, Edge and mobile WebKit/Chromium checks passed locally. GitHub-only release requested.

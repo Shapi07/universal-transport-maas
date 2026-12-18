@@ -96,7 +96,8 @@
         return;
       }
       if (!Array.isArray(list)) return;
-      const active = sessionStorage.session
+      const deadline = Number(sessionStorage.getItem("lez.deadline"));
+      const active = sessionStorage.session && deadline > Date.now()
         ? list.filter(
             (c) =>
               c?.expires > Date.now() &&
@@ -128,7 +129,7 @@
           format(copy.checked) +
           " · " +
           t("Копия до ", "Көшірме мерзімі ", "Copy until ") +
-          format(copy.expires);
+          format(Math.min(deadline, copy.expires));
         const remove = document.createElement("button");
         remove.textContent = t("Удалить копию", "Көшірмені жою", "Remove copy");
         remove.onclick = () => {
@@ -144,7 +145,7 @@
       clearTimeout(display.timer);
       display.timer = setTimeout(
         display,
-        Math.max(1, Math.min(...active.map((c) => c.expires)) - Date.now()),
+        Math.max(1, Math.min(deadline, ...active.map((c) => c.expires)) - Date.now()),
       );
     }
     display();

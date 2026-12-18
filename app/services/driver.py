@@ -21,6 +21,10 @@ NEXT = {"waiting": "accepted", "accepted": "arrived", "arrived": "riding", "ridi
 ACTIVE = ("accepted", "arrived", "riding")
 
 
+def shared_driver(db, driver_id):
+    return db.get(User, driver_id).email.endswith("@demo.lezdezhet.test")
+
+
 def orders():
     return (select(TaxiDispatch, Booking, RouteSegment)
             .join(BookingSegment, BookingSegment.route_segment_id == TaxiDispatch.segment_id)
@@ -57,7 +61,7 @@ def locate(db, driver_id, booking_id, fix):
         )).values(state=TaxiDispatch.state))
         row = db.execute(orders().where(Booking.id == booking_id,
                          TaxiDispatch.driver_id == driver_id, TaxiDispatch.state.in_(ACTIVE))).first()
-        if not row:
+        if not row or (shared_driver(db, driver_id) and not row[1].user.email.endswith("@demo.lezdezhet.test")):
             raise PermissionError("No active assignment.")
         segment = row[0].segment_id
         tracking = db.get(TaxiTracking, segment) or TaxiTracking(segment_id=segment)
@@ -150,6 +154,9 @@ def rating(db, driver_id):
 def board(db, driver_id):
     today = local_time(datetime.utcnow(), "%Y-%m-%d")
     query = orders().where(or_(TaxiDispatch.driver_id == driver_id, TaxiDispatch.state == "waiting"))
+    if shared_driver(db, driver_id):
+        query = query.where(Booking.user_id.in_(
+            select(User.id).where(User.email.endswith("@demo.lezdezhet.test"))))
     offers, history, active = [], [], None
     query = query.outerjoin(NannyRide, NannyRide.segment_id == TaxiDispatch.segment_id).add_columns(NannyRide.segment_id)
     approved = db.get(NannyDriver, driver_id) is not None
@@ -193,6 +200,8 @@ def advance(db, driver_id, booking_id, state):
         if not row or NEXT.get(row[0].state) != state:
             raise ValueError("Order is no longer available for this action.")
         job, booking, route = row
+        if shared_driver(db, driver_id) and not booking.user.email.endswith("@demo.lezdezhet.test"):
+            raise PermissionError("Shared drivers can only access demo rides.")
         if state == "accepted":
             if db.get(NannyRide, job.segment_id) and not db.get(NannyDriver, driver_id):
                 raise PermissionError("Driver approval required.")

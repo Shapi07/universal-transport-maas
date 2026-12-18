@@ -33,6 +33,8 @@ def booked(db, booking, taxi):
     if taxi and db.get(TaxiDispatch, booking.segment_ids[0]):
         drivers = select(User.id).join(UserCredential, UserCredential.user_id == User.id).where(
             User.role == "DRIVER", UserCredential.suspended.is_(False))
+        if not booking.user.email.endswith("@demo.lezdezhet.test"):
+            drivers = drivers.where(~User.email.endswith("@demo.lezdezhet.test"))
         if db.get(NannyRide, booking.segment_ids[0]):
             drivers = drivers.where(User.id.in_(select(NannyDriver.user_id)))
         for driver in db.scalars(drivers):

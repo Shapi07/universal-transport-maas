@@ -20,7 +20,10 @@ with sync_playwright() as pw:
         page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(25000)
-        page.goto(url)
+        response = page.goto(url)
+        assert response.headers["x-frame-options"] == "DENY"
+        assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+        assert page.request.get(url + "/api/auth/me").headers["cache-control"] == "no-store"
         page.locator(".result").wait_for()
         page.locator('.map[data-ready=true]').wait_for()
         page.locator(".near-results").filter(has_text="Железнодорожный вокзал").wait_for()
@@ -147,9 +150,17 @@ with sync_playwright() as pw:
           return Array.from(svg.querySelectorAll('path'),p=>p.getAttribute('d'))
         }""") == pattern
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.evaluate("""() => {
+            sessionStorage.setItem("lez.deadline","1");
+            document.dispatchEvent(new Event("visibilitychange"));
+        }""")
+        assert image.count() == 0 and not page.evaluate("sessionStorage.getItem('lez.offline.passes')")
         context.set_offline(False)
         page.locator(".result").wait_for()
         page.get_by_role("button",name="Мои билеты",exact=True).first.tap()
+        # Exercise cancellation separately after the simulated offline expiry.
+        card.locator(".save-pass").tap()
+        card.get_by_text("Удалить офлайн-копию").wait_for()
         card.get_by_text("Отменить билет",exact=True).tap()
         card.get_by_text("Подтвердить отмену",exact=True).tap()
         page.wait_for_function("!sessionStorage.getItem('lez.offline.passes')")

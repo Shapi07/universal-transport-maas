@@ -14,7 +14,7 @@ export default function SavePass({ b, t, offline }) {
     try {
       const copies = readPasses().filter((c) => c.id !== b.id);
       if (!saved) {
-        const expires = expiry(b);
+        const expires = Math.min(expiry(b), Number(sessionStorage.getItem("lez.deadline")));
         if (
           !expires ||
           !navigator.serviceWorker?.controller ||

@@ -37,6 +37,15 @@ export const place = {
   ],
   "Aktobe Airport": ["Аэропорт", "Әуежай", "Airport"],
 };
+export function clearSession() {
+  sessionStorage.removeItem("session");
+  sessionStorage.removeItem("lez.deadline");
+  sessionStorage.removeItem("lez.offline.passes");
+  for (const key of Object.keys(sessionStorage)) {
+    if (/^lez\.recent\.\d+$/.test(key)) sessionStorage.removeItem(key);
+  }
+}
+
 export async function api(path, body, method, signal) {
   const token = sessionStorage.getItem("session");
   const r = await fetch("/api/" + path, {
@@ -51,6 +60,12 @@ export async function api(path, body, method, signal) {
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
+    // An old response must never sign out a newer session in the same tab.
+    if (r.status === 401 && token && token === sessionStorage.session &&
+        !["auth/login", "auth/google", "auth/logout"].includes(path)) {
+      clearSession();
+      location.reload();
+    }
     const error = new Error(
       typeof data.detail === "string" ? data.detail : "HTTP " + r.status,
     );

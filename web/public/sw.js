@@ -1,4 +1,4 @@
-// Cache the public offline viewer only. Saved QR images stay in tab-scoped sessionStorage.
+// v3.4.7: Refresh the session-bound public offline viewer. Saved QR images stay in tab-scoped sessionStorage.
 const cacheName = "lezdezhet-offline-v1";
 self.addEventListener("install", (event) => {
   event.waitUntil(

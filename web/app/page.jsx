@@ -21,12 +21,11 @@ import { Avatar, Profile, GoogleButton, Reset, Password } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
 import Analytics from "./Analytics";
-import { storePasses } from "./offline.mjs";
 import Wallet from "./Wallet";
 import Driver from "./Driver";
 import { useBenefit, BenefitPanel } from "./Benefits";
 import Planner from "./Planner.jsx";
-import { api } from "./planner.mjs";
+import { api, clearSession } from "./planner.mjs";
 import { Board, Passes, Staff } from "./Panels";
 
 export default function Home() {
@@ -104,8 +103,7 @@ export default function Home() {
         .catch((e) => {
           if (c.signal.aborted || token !== sessionStorage.session) return;
           if (e.status === 401) {
-            storePasses([]);
-            sessionStorage.removeItem("session");
+            clearSession();
             U(null);
           } else {
             setOffline(true);
@@ -123,6 +121,26 @@ export default function Home() {
       window.removeEventListener("online", connect);
     };
   }, []);
+  useEffect(() => {
+    if (!user?.session_expires_at) return;
+    const token = sessionStorage.session;
+    const deadline = user.session_expires_at * 1000;
+    sessionStorage.setItem("lez.deadline", String(deadline));
+    function expire() {
+      if (token === sessionStorage.session && Date.now() >= deadline) {
+        clearSession();
+        location.reload();
+      }
+    }
+    const timeout = setTimeout(expire, Math.max(0, deadline - Date.now()));
+    document.addEventListener("visibilitychange", expire);
+    window.addEventListener("pageshow", expire);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", expire);
+      window.removeEventListener("pageshow", expire);
+    };
+  }, [user?.session_expires_at, user?.id]);
   useEffect(() => {
     document.documentElement.lang = ["ru", "kk", "en"][lang];
   }, [lang]);
@@ -146,6 +164,10 @@ export default function Home() {
               "Демо қаражат жеткіліксіз. Әмиянды профильде немесе билеттерде толықтырыңыз.",
               "Insufficient demo funds. Top up in your profile or passes.",
             )
+          : e.status === 429
+            ? t("Слишком много попыток. Повторите через минуту.",
+                "Әрекет тым көп. Бір минуттан кейін қайталаңыз.",
+                "Too many attempts. Try again in a minute.")
           : e.message === "Invalid or expired code."
             ? t("Неверный или просроченный ключ или код.", "Кілт немесе код қате не мерзімі өткен.", "Invalid or expired key or code.")
           : e.message === "Invalid password." || (modal === "auth" && e.status === 401)
@@ -169,7 +191,7 @@ export default function Home() {
     });
   };
   async function login({ token }) {
-    storePasses([]);
+    clearSession();
     sessionStorage.session = token;
     const u = await api("auth/me");
     U(u);
@@ -586,9 +608,7 @@ export default function Home() {
                     try {
                       await api("auth/logout", {});
                     } finally {
-                      storePasses([]);
-                      sessionStorage.removeItem("lez.recent." + user.id);
-                      sessionStorage.removeItem("session");
+                      clearSession();
                       location.reload();
                     }
                   })
