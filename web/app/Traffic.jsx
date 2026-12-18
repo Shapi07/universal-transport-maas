@@ -176,7 +176,7 @@ export default function Traffic({
   useLayoutEffect(() => {
     if (!tracks.length || covered || !visible) return;
     const elements = Array.from(layer.current.children);
-    let frame,
+    let frame, dirty = false,
       last = performance.now();
     function render() {
       tracks.forEach(({ track }, i) => {
@@ -194,18 +194,23 @@ export default function Traffic({
     }
     const interval = window.matchMedia("(pointer: coarse)").matches ? 32 : 16;
     function tick(now) {
-      if (now - last < interval) {
-        frame = requestAnimationFrame(tick);
-        return;
+      frame = undefined;
+      const advance = !paused && now - last >= interval;
+      if (advance) {
+        elapsed.current += Math.min(80, now - last);
+        last = now;
       }
-      elapsed.current += Math.min(80, now - last);
-      last = now;
-      render();
-      frame = requestAnimationFrame(tick);
+      if (dirty || advance) render();
+      dirty = false;
+      if (!paused) frame = requestAnimationFrame(tick);
     }
     render();
     if (!paused) frame = requestAnimationFrame(tick);
-    const off = engine.onMove(render);
+    // Pan, zoom and simulation share a single projection pass per frame.
+    const off = engine.onMove(() => {
+      dirty = true;
+      frame ??= requestAnimationFrame(tick);
+    });
     return () => {
       off();
       cancelAnimationFrame(frame);

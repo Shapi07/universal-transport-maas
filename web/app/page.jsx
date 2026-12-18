@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 import {
   Download,
+  Map as MapIcon,
   MapPin,
   Clock3,
   Route,
@@ -15,6 +16,7 @@ import {
   X,
   LogOut,
 } from "lucide-react";
+import { useSheetDrag } from "./useSheetDrag";
 import { Avatar, Profile, GoogleButton, Reset } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
@@ -196,7 +198,13 @@ export default function Home() {
     route: t("Детали поездки", "Сапар мәліметтері", "Journey details"),
   };
   const [benefit, refreshBenefit] = useBenefit(user, modal);
+  const pullable = ["board", "install", "passes", "route"].includes(modal);
+  const sheetDrag = useSheetDrag((dy) => {
+    if (dy > 96) open("");
+  }, true);
+  const mapButton = useRef(null);
   const props = {
+    mapButton,
     mapFirst,
     setMapFirst,
     benefit,
@@ -232,6 +240,7 @@ export default function Home() {
             <nav aria-label={t("Навигация", "Навигация", "Navigation")}>
               {[
                 [Route, t("Маршруты", "Бағыттар", "Routes"), ""],
+                [MapIcon, t("На карте", "Картада", "Map view"), "map"],
                 [Clock3, titles.board, "board"],
                 user && user.role !== "PASSENGER"
                   ? [Settings2, titles.staff, "staff"]
@@ -239,9 +248,10 @@ export default function Home() {
               ].map(([Icon, label, id]) => (
                 <button
                   key={id}
-                  className={modal === id ? "active" : ""}
+                  className={id === "map" ? "map-tab" : modal === id ? "active" : ""}
                   aria-current={modal === id ? "page" : undefined}
                   onClick={() => {
+                    if (id === "map") return mapButton.current?.click();
                     if (!id) {
                       setMapFirst(false);
                       window.scrollTo({ top: 0, behavior: "instant" });
@@ -381,7 +391,8 @@ export default function Home() {
         }}
       >
         <div className="sheet">
-          <div className="row justify-between">
+          <div className="row justify-between" {...(pullable ? sheetDrag : {})}
+               data-pullable={pullable || undefined}>
             <h2 id="title">{titles[modal]}</h2>
             <button
               aria-label={t("Закрыть", "Жабу", "Close")}

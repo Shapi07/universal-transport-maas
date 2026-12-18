@@ -2891,3 +2891,36 @@ dialog { overscroll-behavior: contain; scroll-padding-block: 72px 16px; }
   .directory .registration-stats, .user-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .user-filters select:first-child { grid-column: 1 / -1; }
 }
+
+/* Mobile Rose Glass dock and draggable sheets */
+.bar nav .map-tab { display: none; }
+@media (max-width: 860px) {
+  .bar nav .map-tab { display: flex; }
+  .bar nav .install-app { flex: 0 0 44px; align-self: center; min-height: 44px; }
+  .bar nav .install-app span { display: none; }
+  .bar nav button { min-height: 48px; font-weight: 700; }
+  .shell:not(.contrast) .bar nav button.active {
+    background: linear-gradient(150deg, var(--soft), var(--pink));
+    color: var(--on-pink);
+    box-shadow: inset 0 1px 1px #ffffffaa, 0 3px 9px #981b501c;
+  }
+  .bar nav button.active svg { stroke-width: 2.5; }
+}
+.map-drawer[data-snap=half] .planner:not([hidden]) {
+  max-height: min(37dvh, calc(100dvh - 150px));
+}
+.map-drawer, dialog[open] { translate: 0 var(--pull, 0px); }
+.drawer-handle, .sheet > [data-pullable] { user-select: none; -webkit-user-select: none; }
+@media (max-width: 600px) {
+  .sheet > .row:first-child[data-pullable] { padding-top: 19px; touch-action: pan-x; }
+  .sheet > [data-pullable]::before {
+    content: ""; position: absolute; top: 7px; left: calc(50% - 21px);
+    width: 42px; height: 4px; border-radius: 4px; background: var(--muted);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-drawer:not([data-dragging]), dialog[open]:not([data-dragging]) {
+    transition: translate 175ms ease-out;
+  }
+  .map-drawer .planner { transition: max-height 200ms ease-out; }
+}

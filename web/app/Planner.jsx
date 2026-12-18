@@ -1,3 +1,4 @@
+import { useSheetDrag } from "./useSheetDrag";
 import { Recent, useRecent } from "./RecentRoutes.jsx";
 import Wallet from "./Wallet";
 import { CarPlanner, useCars } from "./CarPlanner";
@@ -227,6 +228,7 @@ function WalkLeg({ walk, meters, title, t }) {
   );
 }
 export default function Planner({
+  mapButton,
   mapFirst,
   setMapFirst,
   modal,
@@ -349,7 +351,16 @@ export default function Planner({
   const [fullscreen, setFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const handle = useRef(null);
-  const swipe = useRef(null);
+  const [half, setHalf] = useState(false);
+  function snap(level) {
+    setHalf(level === 1);
+    setExpanded(level > 0);
+  }
+  const level = !expanded ? 0 : half ? 1 : 2;
+  const drag = useSheetDrag(dy => {
+    const step = Math.abs(dy) > window.innerHeight * .32 ? 2 : 1;
+    snap(Math.min(2, Math.max(0, level - Math.sign(dy) * step)));
+  });
   const full = fullscreen && !rail;
   function resizeMap(next) {
     setExpanded(false);
@@ -830,18 +841,21 @@ export default function Planner({
   });
   return (
     <>
-      <div className={full ? "map-drawer" : "contents"}>
+      <div className={full ? "map-drawer" : "contents"}
+           data-snap={full ? ["closed", "half", "full"][level] : undefined}>
         {full && (
           <button
             className="drawer-handle"
             ref={handle}
             aria-expanded={expanded}
             aria-controls="journey-search"
-            onClick={() => setExpanded(!expanded)}
-            onTouchStart={e => { swipe.current = e.touches[0].clientY; }}
-            onTouchEnd={e => {
-              const delta = e.changedTouches[0].clientY - swipe.current;
-              if (Math.abs(delta) > 32) setExpanded(delta < 0);
+            {...drag}
+            onClick={e => { if (!e.defaultPrevented) snap(expanded ? 0 : 2); }}
+            onKeyDown={e => {
+              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                e.preventDefault();
+                snap(Math.max(0, Math.min(2, level + (e.key === "ArrowUp" ? 1 : -1))));
+              }
             }}
           >
             <Search />
@@ -868,7 +882,7 @@ export default function Planner({
                     : t("Куда поедем?", "Қайда барамыз?", "Where to?")}
             </h1>
           </div>
-          <button className="view-swap" onClick={() => rail ? setMapFirst(!mapFirst) : resizeMap(true)}>
+          <button ref={mapButton} className="view-swap" onClick={() => rail ? setMapFirst(!mapFirst) : resizeMap(true)}>
             {mapFirst ? (
               <>
                 <Search />

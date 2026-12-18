@@ -247,3 +247,6 @@ Registration counts exclude demo accounts and use Aktobe calendar days. LastLogi
 
 ### Sprint 3.4.3
 Keep privileged fixtures in isolated tests only. Retire legacy shared access even with demo seeding disabled. Promote verified Google profiles only through a maintenance transaction and invalidate old sessions.
+
+### Sprint 3.4.5
+Mobile checks use separate Playwright contexts (iPhone 13 WebKit and Pixel 5 Chromium) with a disposable local API. The mobile suite books and cancels demo tickets, so never point it at Render. Only the handle captures pointer gestures. Movement events and vehicle simulation share one animation frame.

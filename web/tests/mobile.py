@@ -9,8 +9,12 @@ with sync_playwright() as pw:
         engine = pw.chromium if name in ("chrome","msedge") else getattr(pw,name)
         channel = name if name in ("chrome","msedge") else None
         errors = []
-        context = engine.launch_persistent_context("", channel=channel, headless=True,
-            has_touch=True, viewport={"width":375,"height":812},is_mobile=name!="firefox")
+        browser = engine.launch(channel=channel, headless=True)
+        device = {"webkit": "iPhone 13", "chromium": "Pixel 5"}.get(name)
+        options = pw.devices[device].copy() if device else dict(
+            has_touch=True, viewport={"width":375,"height":812}, is_mobile=name!="firefox")
+        options.pop("default_browser_type", None)
+        context = browser.new_context(**options)
         context.grant_permissions(["geolocation"])
         context.set_geolocation(dict(longitude=57.217321,latitude=50.2817486,accuracy=15))
         page = context.new_page()
@@ -43,6 +47,35 @@ with sync_playwright() as pw:
             page.locator("dialog").get_by_role("button",name="Закрыть").tap()
         page.set_viewport_size(dict(width=390,height=844))
         page.locator(".mapbox").scroll_into_view_if_needed()
+        for lang in ["1", "2", "0"]:
+            page.locator(".lang select").select_option(lang)
+            assert page.locator("nav").evaluate("""el => el.scrollWidth <= el.clientWidth + 1 &&
+                [...el.querySelectorAll("button")].every(btn => btn.offsetWidth >= 44 &&
+                btn.offsetHeight >= 44 && btn.scrollHeight <= btn.clientHeight + 1)""")
+        page.locator(".install-app").tap()
+        header = page.locator("[data-pullable]")
+        header.evaluate("e=>Promise.all(e.closest('dialog').getAnimations().map(a=>a.finished))")
+        top = header.bounding_box()["y"]
+        page.mouse.move(100, top + 15)
+        page.mouse.down()
+        page.mouse.move(100, top + 130, steps=6)
+        page.mouse.up()
+        page.locator("dialog").wait_for(state="hidden", timeout=3500)
+        page.locator(".map-tab").tap(timeout=4000)
+        handle = page.locator(".drawer-handle")
+        handle.wait_for()
+        box = handle.bounding_box()
+        x, y = box["x"] + box["width"]/2, box["y"] + 30
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x, y - 110, steps=6)
+        page.mouse.up()
+        page.locator(".map-drawer[data-snap=half]").wait_for(timeout=3000)
+        handle.press("ArrowUp")
+        page.locator(".map-drawer[data-snap=full]").wait_for(timeout=3000)
+        handle.tap()
+        assert handle.get_attribute("aria-expanded") == "false"
+        page.locator(".mapbox .expand").tap()
         page.locator(".motion").tap()
         page.emulate_media(reduced_motion="reduce")
         page.emulate_media(reduced_motion="no-preference")
@@ -127,3 +160,4 @@ with sync_playwright() as pw:
         assert not errors,errors
         print(name, "passed", context.browser.version if context.browser else "", flush=True)
         context.close()
+        browser.close()
