@@ -1,3 +1,4 @@
+import { DriverCheck, RidePreferences } from "./TaxiDetails";
 import { useSheetDrag } from "./useSheetDrag";
 import { Recent, useRecent } from "./RecentRoutes.jsx";
 import Wallet from "./Wallet";
@@ -392,8 +393,13 @@ export default function Planner({
     coupe: t("Купе", "Купе", "Compartment"),
   };
   const taxi = mode === 1 && !combined;
+  const [checkingDrivers, setCheckingDrivers] = useState(true);
+  const [preferences, setPreferences] = useState([]);
   const [nanny, setNanny] = useState(false);
-  useEffect(() => setNanny(false), [user?.id, taxi]);
+  useEffect(() => {
+    setNanny(false);
+    setPreferences([]);
+  }, [taxi]);
   const [dropoff, setDropoff] = useState("");
   useEffect(() => setDropoff(""), [to, user?.id]);
   const [entrance, setEntrance] = useState("");
@@ -791,6 +797,7 @@ export default function Planner({
           : { ...requestFor(trip), departures: option.legs.map((l) => l.run) });
       if (taxi) {
         body.nanny = nanny;
+        body.preferences = preferences;
         body.entrance = entrance.trim();
         body.dropoff_entrance = dropoff.trim();
       }
@@ -815,6 +822,13 @@ export default function Planner({
         },
       );
       token.current = null;
+      if (taxi) {
+        setPreferences([]);
+        setNanny(false);
+        setEntrance("");
+        setDropoff("");
+        V(v => v + 1);
+      }
       if (result.row) V((v) => v + 1);
       open("passes");
     });
@@ -1348,6 +1362,7 @@ export default function Planner({
                         <time>{result.quote.arrival.slice(-5)}</time>
                       </span>
                     </div>
+                    <RidePreferences t={t} value={preferences} onChange={setPreferences} />
                     <div className="departures taxi-fares" role="group"
                       aria-label={t("Тариф такси", "Такси тарифі", "Taxi fare")}>
                       {Object.entries(fares).map(([key, title]) => (
@@ -1656,7 +1671,9 @@ export default function Planner({
                 ? t("Нет мест", "Орын жоқ", "Sold out")
                 : loading
                   ? t("Ищем…", "Іздеу…", "Searching…")
-                  : t("Найти маршрут", "Бағытты табу", "Find route")}
+                  : taxi && trip
+                    ? t("Проверить заказ", "Тапсырысты тексеру", "Review ride")
+                    : t("Найти маршрут", "Бағытты табу", "Find route")}
               <ArrowRight />
             </button>
             {mode === 0 && (
@@ -1858,6 +1875,8 @@ export default function Planner({
                   {fares[tariff]} · ≈ {result.quote.km} {t("км", "км", "km")} ·{" "}
                   {trip.estimate_kzt} ₸
                 </b>
+                <RidePreferences t={t} value={preferences} />
+                {user?.role === "PASSENGER" && <DriverCheck t={t} nanny={nanny} checking={setCheckingDrivers} />}
               </>
             )}
             {!mode && (
@@ -1987,12 +2006,14 @@ export default function Planner({
             </p>
             <button
               className="primary"
-              disabled={busy || (!!user && user.role !== "PASSENGER")}
+              disabled={busy || (!!user && user.role !== "PASSENGER") || (taxi && !!user && checkingDrivers)}
               onClick={book}
             >
               <Ticket />
               {user
-                ? t("Оформить демобилет", "Демо билет алу", "Book demo pass")
+                ? taxi
+                  ? t("Заказать такси", "Такси шақыру", "Order taxi")
+                  : t("Оформить демобилет", "Демо билет алу", "Book demo pass")
                 : t("Войти для покупки", "Кіру", "Sign in to book")}{" "}
               · {trip.estimate_kzt} ₸
             </button>

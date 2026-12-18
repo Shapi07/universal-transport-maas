@@ -8,7 +8,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
-from app.models import NannyRide
+from app.models import NannyRide, TaxiPreferences
 from app.models import (Booking, BookingSettlement, OperatorSegmentGrant,
                         RouteSegment, SegmentCapacity, TaxiRide, TaxiPickup, TaxiTracking, TaxiDispatch, User)
 from app.services.booking import create_passenger_booking
@@ -33,6 +33,7 @@ class Route(BaseModel):
 
 
 class Purchase(Route):
+    preferences: list[Literal["quiet", "luggage", "meet"]] = Field(default_factory=list, max_length=3)
     nanny: bool = False
     dropoff_entrance: str = Field(default="", max_length=20)
     entrance: str = Field(default="", max_length=20)
@@ -81,7 +82,13 @@ def purchase(db, user_id, body):
     if price != body.expected_total:
         raise ValueError("Fare changed. Refresh the estimate.")
     key = str(body.checkout_id)
-    digest = sha256(body.model_dump_json(exclude=set() if body.nanny else {"nanny"}).encode()).hexdigest()
+    # Preserve the checkout signature for retries from older clients.
+    excluded = set() if body.nanny else {"nanny"}
+    if not body.preferences:
+        excluded.add("preferences")
+    else:
+        body = body.model_copy(update={"preferences": sorted(set(body.preferences))})
+    digest = sha256(body.model_dump_json(exclude=excluded).encode()).hexdigest()
     try:
         # Serialize retries before looking up the checkout in SQLite.
         db.execute(update(User).where(User.id == user_id).values(id=User.id))
@@ -101,6 +108,8 @@ def purchase(db, user_id, body):
         lon, lat = estimate["points"][1]
         db.add(TaxiDispatch(segment_id=segment_id, km=estimate["km"], end_lon=lon, end_lat=lat))
         db.flush()
+        if body.preferences:
+            db.add(TaxiPreferences(segment_id=segment_id, codes=",".join(body.preferences)))
         if body.nanny:
             db.add(NannyRide(segment_id=segment_id))
             db.flush()

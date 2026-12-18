@@ -2932,3 +2932,84 @@ dialog { overscroll-behavior: contain; scroll-padding-block: 72px 16px; }
 .recovery { background:var(--pale); border:1px solid var(--border); border-radius:18px; padding:8px 14px; margin-block:12px; }
 .recovery summary { line-height:44px; font-weight:800; color:var(--accent); }
 .recovery .stack { padding-bottom:8px; }
+
+/* Taxi order and driver shift */
+.ride-prefs, .offer-sort, .shift-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ride-prefs strong { width: 100%; font-size: 14px; }
+.ride-prefs :is(button,span), .offer-sort button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--pale);
+  color: var(--ink);
+  font-size: 13px;
+}
+.ride-prefs button, .offer-sort button { min-height: 44px; }
+.ride-prefs span, .ride-prefs [aria-pressed=true], .offer-sort [aria-pressed=true] {
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 800;
+}
+.ride-prefs [aria-pressed=true], .offer-sort [aria-pressed=true] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.driver-check {
+  background: var(--pale);
+  padding: 12px 14px;
+  font-size: 14px;
+  border-radius: 14px;
+  border-left: 4px solid var(--border);
+}
+.driver-check:is([data-status=none],[data-status=error]) { border-color: var(--accent); }
+.driver-check button { display: block; min-height: 44px; }
+.driver .shift-control .secondary { width: 100%; gap: 8px; }
+.driver .shift-control small { line-height: 1.45; }
+.offer-sort button { flex: 1 1 100px; justify-content: center; }
+.ride-progress {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+}
+.ride-progress li { position: relative; color: var(--muted); overflow-wrap: anywhere; }
+.ride-progress li + li::before {
+  content: "";
+  position: absolute;
+  right: calc(50% + 12px);
+  top: 12px;
+  width: calc(100% - 24px);
+  height: 2px;
+  background: var(--border);
+}
+.ride-progress li[data-reached=true]::before { background: currentColor; }
+.ride-progress span {
+  margin: 0 auto 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+.ride-progress li[data-reached=true] { color: var(--accent); }
+.ride-progress li[data-reached=true] span { background: var(--soft); border-color: currentColor; }
+.ride-progress li[aria-current] { font-weight: 900; color: var(--ink); }
+.ride-progress li[aria-current] span { background: var(--pink); color: var(--on-pink); outline: 2px solid var(--accent); }
+.contrast :is(.ride-prefs button,.ride-prefs span,.offer-sort button,.driver-check) {
+  background: black; color: white; border-color: white;
+}
+.contrast :is(.ride-prefs,.offer-sort) [aria-pressed=true] { background: white; color: black; }

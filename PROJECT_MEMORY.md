@@ -256,3 +256,6 @@ Recovery keys are single-use and stored as digests in EmailChallenge. Never mark
 
 ### Sprint 3.4.7
 Use a personal driver fixture for personal rides. Shared demo drivers must not receive personal offers. Keep QR data owner-only and mask private taxi endpoints on staff DTOs. Account cooldowns are bounded per process. Offline QR copies must respect the original session deadline. API suite 102 passed, frontend 22 passed, Next build, Edge and mobile WebKit/Chromium checks passed locally. GitHub-only release requested.
+
+### Sprint 3.4.8
+Taxi eligibility checks role, suspension, demo scope, nanny approval, shift pause and active rides. It does not track browser presence. Pausing persists across devices and allows the current trip to finish. New preferences are optional and preserve old checkout signatures. Verified 103 pytest, 22 frontend tests, production build, local Edge end-to-end and WebKit/Chromium mobile profiles. Count QR codes using .qr-display svg, since progress icons are SVGs too.

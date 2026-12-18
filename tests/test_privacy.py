@@ -34,6 +34,7 @@ def test_personal_taxi_privacy(client):
     client.post("/api/auth/register", json=dict(credentials, name="Rider")).raise_for_status()
     token = client.post("/api/auth/login", json=credentials).json()["token"]
     rider = {"Authorization": "Bearer " + token}
+    assert client.get("/api/taxi/availability", headers=rider).json() == {"eligible": False}
     trip = order(client, rider)
     driver = login(client, "driver")
     assert not client.get("/api/driver", headers=driver).json()["offers"]

@@ -4,12 +4,12 @@ from test_rest_foundation import login
 from test_search_api import client, search_db
 
 
-def order(client, passenger, *, nanny=False):
+def order(client, passenger, *, nanny=False, **options):
     route = dict(start=dict(name="Дом", pos=[57.217321, 50.2817486]),
                  end=dict(name="Центр", pos=[57.17, 50.29]))
     fare = client.post("/api/taxi/quote", json=route).json()["fares"]["economy"]
     r = client.post("/api/taxi/bookings",headers=passenger,json=dict(**route,
-        nanny=nanny, entrance="7", dropoff_entrance="2Б", tariff="economy",checkout_id=str(uuid4()),expected_total=fare))
+        nanny=nanny, entrance="7", dropoff_entrance="2Б", tariff="economy",checkout_id=str(uuid4()),expected_total=fare, **options))
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -189,3 +189,37 @@ def test_driver_eta_states(client, search_db, monkeypatch):
     assert destination == view()["position"]
     assert transition("completed") is None
     assert view() is None
+
+
+def test_pause_and_preferences(client):
+    p, d = login(client, "passenger"), login(client, "driver")
+    def pause(value):
+        return client.put("/api/driver/shift", headers=d, json={"paused": value})
+    def available(nanny=False):
+        return client.get("/api/taxi/availability", headers=p, params={"nanny": nanny}).json()
+    assert available() == {"eligible": True}
+    assert available(True) == {"eligible": False}
+    assert client.put("/api/driver/shift", headers=p, json={"paused": True}).status_code == 403
+    assert pause(True).json()["paused"]
+    assert pause(True).json()["paused"]
+    assert available() == {"eligible": False}
+    ride = order(client, p, preferences=["quiet", "luggage"])
+    assert set(ride["taxi_preferences"]) == {"quiet", "luggage"}
+    assert not client.get("/api/notifications", headers=d).json()["items"]
+    assert not client.get("/api/driver", headers=d).json()["offers"]
+    path = f"/api/driver/{ride['id']}/"
+    assert client.post(path + "accepted", headers=d).status_code == 409
+    offer = pause(False).json()["offers"][0]
+    assert offer["preferences"] == ride["taxi_preferences"]
+    assert offer["minutes"] > 0 and "pos" not in offer and "origin" not in offer
+    assert client.post(path + "accepted", headers=d).json()["active"]["preferences"] == offer["preferences"]
+    assert available() == {"eligible": False}
+    assert pause(True).json()["active"]["id"] == ride["id"]
+    for state in ("arrived", "riding", "completed"):
+        result = client.post(path + state, headers=d)
+        assert result.is_success
+    assert result.json()["paused"] and not result.json()["active"]
+    assert available() == {"eligible": False}
+    pause(False)
+    assert available() == {"eligible": True}
+    assert client.get("/api/bookings", headers=login(client, "admin")).json()[0]["taxi_preferences"] == []

@@ -524,6 +524,17 @@ class TaxiDispatch(Base):
     completed_at = Column(DateTime)
 
 
+class DriverPause(Base):
+    __tablename__ = "driver_pauses"
+    user_id = Column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+
+
+class TaxiPreferences(Base):
+    __tablename__ = "taxi_preferences"
+    segment_id = Column(Integer, ForeignKey("taxi_dispatch.segment_id", ondelete="CASCADE"), primary_key=True)
+    codes = Column(String(64), nullable=False)
+
+
 class RideReview(Base):
     __tablename__ = "ride_reviews"
     __table_args__ = (CheckConstraint("stars BETWEEN 1 AND 5"),)

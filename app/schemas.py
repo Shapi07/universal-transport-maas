@@ -139,6 +139,7 @@ class BookingView(View):
     taxi_tracking: RideTracking | None = None
     dropoff_entrance: str | None = None
     nanny: bool = False
+    taxi_preferences: list[str] = Field(default_factory=list)
     taxi_status: str | None = None
     taxi_pickup: PickupView | None = None
     id: int

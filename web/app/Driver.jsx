@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from "react";
+import { RideProgress, RidePreferences } from "./TaxiDetails";
 import { DriverReviews } from "./Reviews";
 import LiveRide from "./LiveRide";
 import {
   CarFront,
+  Pause,
+  Play,
   RefreshCw,
   Clock3,
   Route,
@@ -136,6 +139,7 @@ export default function Driver({ t, user }) {
   const [data, set] = useState(null),
     [busy, B] = useState(false),
     [error, E] = useState(false);
+  const [sort, setSort] = useState("pickup");
   const serial = useRef(0),
     reading = useRef(false),
     saving = useRef(false);
@@ -148,9 +152,9 @@ export default function Driver({ t, user }) {
       B(true);
     }
     try {
-      const next = await (row
-        ? api("driver/" + row.id + "/" + state, {})
-        : api("driver"));
+      const next = !row ? await api("driver")
+        : state === "shift" ? await api("driver/shift", row, "PUT")
+        : await api("driver/" + row.id + "/" + state, {});
       if (seq === serial.current) {
         set(next);
         E(false);
@@ -158,7 +162,7 @@ export default function Driver({ t, user }) {
     } catch (err) {
       if (seq === serial.current) {
         E(true);
-        if (row || [401, 403].includes(err.status)) set(null);
+        if ((row && state !== "shift") || [401, 403].includes(err.status)) set(null);
       }
     } finally {
       if (!row) reading.current = false;
@@ -183,6 +187,10 @@ export default function Driver({ t, user }) {
     };
   }, [data?.active?.id]);
   const active = data?.active;
+  const offers = [...(data?.offers || [])].sort((a, b) =>
+    (sort === "fare" ? b.fare - a.fare : 0) || a.pickup.localeCompare(b.pickup) || a.id - b.id);
+  const kilometres = (data?.history || []).reduce((total, ride) => total + ride.km, 0);
+  const pausedLabel = t("Приём на паузе", "Қабылдау тоқтатылды", "Offers paused");
   const pickup = t("Точка подачи", "Алып кету орны", "Pickup pin");
   const dropoff = t("Точка назначения", "Баратын жер", "Destination pin");
   const stops = active && [
@@ -247,20 +255,43 @@ export default function Driver({ t, user }) {
               </div>
               <strong>{money(data.earnings)}</strong>
               <div className="shift-counts">
+                <span>{kilometres.toFixed(1)} {t("км", "км", "km")}</span>
                 <span>{t("Завершено", "Аяқталған", "Completed")} · {data.history.length}</span>
                 <span>{active
                   ? taxiState(t, active.state)
-                  : t("Заказы", "Тапсырыстар", "Offers") + " · " + data.offers.length}</span>
+                  : data.paused ? pausedLabel : t("Заказы", "Тапсырыстар", "Offers") + " · " + data.offers.length}</span>
               </div>
             </div>
-            <h2 role="status">
+            <div className="shift-control">
+              <button className="secondary" disabled={busy} onClick={() => update({ paused: !data.paused }, "shift")}>
+                {data.paused ? <Play size={17} /> : <Pause size={17} />}
+                {data.paused ? t("Принимать заказы", "Тапсырыс қабылдау", "Resume offers")
+                  : t("Приостановить заказы", "Үзіліс алу", "Pause offers")}
+              </button>
+              {user.email.endsWith("@demo.lezdezhet.test") && <small>
+                {t("Общая смена для демо-заказов. Пауза действует на всех устройствах.",
+                  "Демо тапсырыстарға ортақ ауысым. Үзіліс барлық құрылғыға қолданылады.",
+                  "Shared demo shift. Pausing affects every device on this account.")}
+              </small>}
+              {data.paused && <small role="status">{active
+                ? t("Завершите текущую поездку. Новые заказы на паузе.", "Ағымдағы сапарды аяқтаңыз. Жаңа тапсырыстар тоқтатылды.", "Finish this ride. New offers are paused.")
+                : t("Новые заказы и уведомления о них приостановлены.", "Жаңа тапсырыстар мен олардың хабарландырулары тоқтатылды.", "New offers and their alerts are paused.")}</small>}
+            </div>
+            {(!data.paused || active) && <h2 role="status">
               {active
                 ? taxiState(t, active.state)
                 : t("Доступные заказы", "Бос тапсырыстар", "Available rides") +
                   " · " +
                   data.offers.length}
-            </h2>
-            {!active && !data.offers.length && (
+            </h2>}
+            {!active && offers.length > 1 && <div className="offer-sort" role="group"
+              aria-label={t("Сортировка заказов","Тапсырыстарды сұрыптау","Sort offers")}>
+              {[
+                ["pickup", t("Раньше подача", "Ерте келу", "Pickup first")],
+                ["fare", t("Выше цена", "Қымбатырақ", "Highest fare")],
+              ].map(([key, text]) => <button key={key} aria-pressed={key === sort} onClick={() => setSort(key)}>{text}</button>)}
+            </div>}
+            {!active && !data.paused && !data.offers.length && (
               <div className="job">
                 <CarFront />
                 <p>
@@ -272,7 +303,7 @@ export default function Driver({ t, user }) {
                 </p>
               </div>
             )}
-            {(active ? [active] : data.offers).map((r) => (
+            {(active ? [active] : offers).map((r) => (
               <article className="job ride-offer" data-active={!!active} key={r.id}>
                 <div className="row justify-between">
                   <b>
@@ -285,7 +316,10 @@ export default function Driver({ t, user }) {
                 <div className="ride-facts">
                   <span><Clock3 aria-hidden="true" />{t("Подача", "Келу", "Pickup")} · {r.pickup.slice(-5)}</span>
                   <span><Route aria-hidden="true" />{r.km} {t("км", "км", "km")}</span>
+                  <span>≈ {r.minutes} {t("мин", "мин", "min")}</span>
                 </div>
+                <RidePreferences t={t} value={r.preferences} />
+                {active && <RideProgress t={t} state={r.state} />}
                 {active ? (
                   <>
                     <div className="row">

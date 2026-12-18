@@ -3,6 +3,7 @@ import { Fleet, CarKey } from "./Cars";
 import { BenefitQueue } from "./Benefits";
 import { FareSaving } from "./Fares";
 import { DriverScore, ReviewForm } from "./Reviews";
+import { RideProgress, RidePreferences } from "./TaxiDetails";
 import LiveRide from "./LiveRide";
 import { useEffect, useState } from "react";
 import { taxiState } from "./planner.mjs";
@@ -298,6 +299,10 @@ export function Passes({ t, run, busy, user, trips }) {
                 <Timeline t={t} b={b} progress={progress} />
               </>
             )}
+            {b.taxi_status && <>
+              <RideProgress t={t} state={b.taxi_status} />
+              <RidePreferences t={t} value={b.taxi_preferences} />
+            </>}
             {b.dropoff_entrance && (
               <small>
                 {t("Вход у финиша", "Межедегі кіреберіс", "Drop-off entrance")}{" "}

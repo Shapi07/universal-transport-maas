@@ -395,6 +395,9 @@ def booking_view(db, item, *, viewer_id):
     if owner and len(item.legs) == 1 and item.legs[0].route_segment.transport_type == "TAXI":
         dispatch = db.get(taxi.TaxiDispatch, item.segment_ids[0])
         if dispatch:
+            prefs = db.get(taxi.TaxiPreferences, dispatch.segment_id)
+            if prefs:
+                result.taxi_preferences = prefs.codes.split(",")
             result.nanny = db.get(NannyRide, dispatch.segment_id) is not None
             result.taxi_status = driver.status(dispatch, item.legs[0].route_segment)
         pickup = db.get(taxi.TaxiPickup, item.segment_ids[0])
@@ -782,6 +785,12 @@ def car_action(booking_id: int, action: Literal["unlock","lock","finish"], body:
     return booking_view(db, cars.control(db, user.id, booking_id, action, body.key), viewer_id=user.id)
 
 
+@app.get("/api/taxi/availability")
+def taxi_availability(db: DB, identity: Identity, nanny: bool = False):
+    user, _ = require_role(identity, "PASSENGER")
+    return {"eligible": driver.eligible(db, user, nanny)}
+
+
 @app.post("/api/taxi/quote")
 def taxi_quote(body: taxi.Route):
     return taxi.quote(body)
@@ -813,6 +822,16 @@ def connection_options(body: connections.Query, db: DB):
 def connection_checkout(body: connections.Purchase, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
     return booking_view(db, connections.purchase(db, user.id, body), viewer_id=user.id)
+
+
+class ShiftChange(dto.Input):
+    paused: bool = Field(strict=True)
+
+
+@app.put("/api/driver/shift")
+def driver_shift(body: ShiftChange, db: DB, identity: Identity):
+    user, _ = require_role(identity, "DRIVER")
+    return driver.set_pause(db, user.id, body.paused)
 
 
 @app.get("/api/driver")

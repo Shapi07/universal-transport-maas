@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.config import UserRole, MANAGED_ROLES
 from app.services.audit import record
-from app.models import AccountProfile, LastLogin, NannyDriver
+from app.models import AccountProfile, LastLogin, NannyDriver, DriverPause
 from app.models import OperatorSegmentGrant, User, UserCredential, UserSession
 
 PASSWORDS = PasswordHash.recommended()
@@ -160,6 +160,8 @@ def update_account(db: Session, token: str, user_id: int, role: UserRole, suspen
     if (user.role, credential.suspended) == (role.value, suspended):
         return
     db.execute(delete(NannyDriver).where(NannyDriver.user_id == user.id))
+    if role != UserRole.DRIVER:
+        db.execute(delete(DriverPause).where(DriverPause.user_id == user.id))
     if role != UserRole.OPERATOR:
         db.execute(delete(OperatorSegmentGrant).where(OperatorSegmentGrant.user_id == user.id))
     if user.role != role.value:

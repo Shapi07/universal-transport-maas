@@ -107,8 +107,11 @@ def check(page, proxy):
     def click(label):
         page.get_by_role("button", name=label, exact=True).click()
 
-    def pay(expected):
-        click("Найти маршрут")
+    def pay(expected, taxi=False):
+        click("Проверить заказ" if taxi else "Найти маршрут")
+        if taxi:
+            page.locator('dialog .driver-check[data-status="eligible"]').wait_for()
+            page.locator('dialog .ride-prefs').filter(has_text="Без музыки").wait_for()
         line = page.locator("dialog .journey-line")
         line.wait_for()
         rides = page.locator(".result .tag").count()
@@ -116,7 +119,7 @@ def check(page, proxy):
         assert line.locator(".change-step").count() == rides - 1
         assert line.locator(".ride-step time").count() >= 2 * rides
         page.locator("dialog .primary").click()
-        page.locator(".pass svg").nth(expected - 1).wait_for()
+        page.locator(".pass .qr-display svg").nth(expected - 1).wait_for()
         qr = page.locator(".pass .qr-display").first
         svg = qr.locator("svg")
         size = svg.bounding_box()["width"]
@@ -353,6 +356,7 @@ def check(page, proxy):
             page.locator(".saved-actions:visible").get_by_text("Отсюда").click()
             page.get_by_role("checkbox",name="Автоняня").check()
             page.get_by_label("Подъезд").fill("3Б")
+            page.get_by_role("button",name="Без музыки",exact=True).click()
             page.get_by_label("Вход у финиша").fill("4А")
             cards = page.locator(".taxi-fares button")
             cards.first.wait_for()
@@ -383,7 +387,7 @@ def check(page, proxy):
             page.locator('[data-kind="mixed"]').click()
             page.locator('[data-kind="mixed"][aria-pressed=true]').wait_for()
             page.locator(".result .tag").nth(2).wait_for()
-        pay(count)
+        pay(count, taxi=mode == "Такси")
         if mode=="Такси":
             click("Мои билеты")
             page.locator(".pass").filter(has_text="Подъезд 3Б").first.wait_for()
@@ -440,11 +444,11 @@ def check(page, proxy):
     page.locator(".trip-steps").get_by_text("Перенесено",exact=True).first.wait_for()
     page.locator(".journey-state").filter(has_text="0 ₸").first.wait_for()
     page.locator(".trip-steps del").first.wait_for()
-    page.locator(".pass svg").nth(3).wait_for()
+    page.locator(".pass .qr-display svg").nth(3).wait_for()
     page.get_by_text("Отменить билет", exact=True).first.click()
     page.get_by_role("button", name="Подтвердить отмену").first.click()
     page.get_by_text("Отменён", exact=True).wait_for()
-    assert page.locator(".pass svg").count() == 3
+    assert page.locator(".pass .qr-display svg").count() == 3
     click("Закрыть")
     click("Расписание")
     search=page.get_by_role("searchbox")
@@ -560,7 +564,13 @@ if __name__ == "__main__":
                 assert driver.evaluate("document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth")
                 driver.locator(".notice-item[data-kind=offer]").first.click()
                 driver.locator(".job").filter(has_text="Child ride").first.wait_for()
+                driver.locator(".ride-prefs").filter(has_text="No music").wait_for()
+                driver.get_by_role("button",name="Pause offers").click()
+                driver.get_by_role("button",name="Resume offers").wait_for()
+                assert not driver.locator(".ride-offer").count()
+                driver.get_by_role("button",name="Resume offers").click()
                 driver.get_by_role("button",name="Accept ride").click()
+                driver.locator('.ride-progress [aria-current="step"]').filter(has_text="Pickup").wait_for()
                 driver.get_by_text("Entrance 3Б",exact=False).wait_for()
                 driver.locator(".driver .map").wait_for()
                 assert driver.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -616,6 +626,7 @@ if __name__ == "__main__":
                 page.bring_to_front()
                 page.locator(".ride-tracking").wait_for(state="detached",timeout=18000)
                 page.locator(".taxi-state").filter(has_text="Ride completed").first.wait_for(timeout=18000)
+                page.locator('.ride-progress [aria-current="step"]').filter(has_text="Finish").first.wait_for()
                 form = page.locator("form.ride-review").first
                 form.get_by_role("button",name="5 out of 5").click()
                 form.locator("textarea").fill("Thanks for the ride!")

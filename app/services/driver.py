@@ -9,7 +9,8 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select, update, or_, func
 from sqlalchemy.exc import IntegrityError
 from app.models import NannyRide, NannyDriver
-from app.models import RideReview
+from app.models import RideReview, DriverPause, TaxiPreferences
+from fastapi import HTTPException
 
 from app.models import Booking, BookingSegment, RouteSegment, TaxiDispatch, TaxiPickup, TaxiTracking, User
 from app.services.audit import record
@@ -151,20 +152,47 @@ def rating(db, driver_id):
     return dict(average=round(float(average), 2) if count else None, count=count)
 
 
+def eligible(db, passenger, nanny):
+    # Eligibility does not imply an open browser or a guaranteed pickup.
+    busy = select(TaxiDispatch.driver_id).where(
+        TaxiDispatch.driver_id.is_not(None), TaxiDispatch.state.in_(ACTIVE))
+    query = notifications.eligible_drivers(passenger, nanny).where(~User.id.in_(busy))
+    return db.scalar(query.limit(1)) is not None
+
+
+def set_pause(db, driver_id, paused):
+    # Same driver lock as acceptance, including a write lock on SQLite.
+    db.execute(update(User).where(User.id == driver_id).values(id=User.id))
+    row = db.get(DriverPause, driver_id)
+    if paused and row is None:
+        db.add(DriverPause(user_id=driver_id))
+    elif not paused and row is not None:
+        db.delete(row)
+    db.commit()
+    return board(db, driver_id)
+
+
 def board(db, driver_id):
     today = local_time(datetime.utcnow(), "%Y-%m-%d")
-    query = orders().where(or_(TaxiDispatch.driver_id == driver_id, TaxiDispatch.state == "waiting"))
+    paused = db.get(DriverPause, driver_id) is not None
+    mine = TaxiDispatch.driver_id == driver_id
+    query = orders().where(mine if paused else or_(mine, TaxiDispatch.state == "waiting"))
     if shared_driver(db, driver_id):
         query = query.where(Booking.user_id.in_(
             select(User.id).where(User.email.endswith("@demo.lezdezhet.test"))))
     offers, history, active = [], [], None
     query = query.outerjoin(NannyRide, NannyRide.segment_id == TaxiDispatch.segment_id).add_columns(NannyRide.segment_id)
     approved = db.get(NannyDriver, driver_id) is not None
-    for job, booking, route, nanny in db.execute(query.order_by(Booking.id.desc())):
+    query = query.outerjoin(TaxiPreferences, TaxiPreferences.segment_id == TaxiDispatch.segment_id)
+    for job, booking, route, nanny, codes in db.execute(
+            query.add_columns(TaxiPreferences.codes).order_by(Booking.id.desc())):
         if nanny and not approved and job.state == "waiting":
             continue
         row = dict(id=booking.id, nanny=nanny is not None, state=job.state, fare=booking.total_price,
                    tariff=route.route_name, km=job.km, pickup=local_time(route.departure_time))
+        if job.state == "waiting" or job.state in ACTIVE:
+            row["minutes"] = ceil((route.arrival_time - route.departure_time).total_seconds() / 60)
+            row["preferences"] = codes.split(",") if codes else []
         if job.state == "waiting":
             if status(job, route) == "waiting":
                 offers.append(row)
@@ -184,7 +212,7 @@ def board(db, driver_id):
                         .order_by(RideReview.created_at.desc(), RideReview.booking_id.desc()).limit(10))
     reviews = [dict(stars=r.stars, comment=r.comment, date=local_time(r.created_at, "%Y-%m-%d"))
                for r in recent]
-    return dict(rating=rating(db, driver_id), reviews=reviews, active=active, offers=[] if active else offers, history=history,
+    return dict(paused=paused, rating=rating(db, driver_id), reviews=reviews, active=active, offers=[] if active else offers, history=history,
                 earnings=sum(item["fare"] for item in history))
 
 
@@ -203,6 +231,8 @@ def advance(db, driver_id, booking_id, state):
         if shared_driver(db, driver_id) and not booking.user.email.endswith("@demo.lezdezhet.test"):
             raise PermissionError("Shared drivers can only access demo rides.")
         if state == "accepted":
+            if db.get(DriverPause, driver_id):
+                raise HTTPException(409, "Resume offers before accepting a ride.")
             if db.get(NannyRide, job.segment_id) and not db.get(NannyDriver, driver_id):
                 raise PermissionError("Driver approval required.")
             if status(job, route) == "expired":

@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy import delete, func, select, update
 
-from app.models import NannyRide, NannyDriver
+from app.models import NannyRide, NannyDriver, DriverPause
 from app.models import Notification, TaxiDispatch, User, UserCredential
 from app.timeutils import local_time
 
@@ -26,17 +26,23 @@ def schedule(db, booking):
             notify(db, booking, "transfer", local_time(leg.scheduled_pickup_time), at=due)
 
 
+def eligible_drivers(passenger, nanny):
+    drivers = select(User.id).join(UserCredential, UserCredential.user_id == User.id).where(
+        User.role == "DRIVER", UserCredential.suspended.is_(False),
+        ~User.id.in_(select(DriverPause.user_id)))
+    if not passenger.email.endswith("@demo.lezdezhet.test"):
+        drivers = drivers.where(~User.email.endswith("@demo.lezdezhet.test"))
+    if nanny:
+        drivers = drivers.where(User.id.in_(select(NannyDriver.user_id)))
+    return drivers
+
+
 def booked(db, booking, taxi):
     notify(db, booking, "booked")
     if len(booking.legs) > 1:
         schedule(db, booking)
     if taxi and db.get(TaxiDispatch, booking.segment_ids[0]):
-        drivers = select(User.id).join(UserCredential, UserCredential.user_id == User.id).where(
-            User.role == "DRIVER", UserCredential.suspended.is_(False))
-        if not booking.user.email.endswith("@demo.lezdezhet.test"):
-            drivers = drivers.where(~User.email.endswith("@demo.lezdezhet.test"))
-        if db.get(NannyRide, booking.segment_ids[0]):
-            drivers = drivers.where(User.id.in_(select(NannyDriver.user_id)))
+        drivers = eligible_drivers(booking.user, db.get(NannyRide, booking.segment_ids[0]) is not None)
         for driver in db.scalars(drivers):
             notify(db, booking, "offer", driver=driver)
 
