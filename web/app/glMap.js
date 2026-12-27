@@ -147,6 +147,7 @@ export function glMap(node, url) {
     remove: () => map.remove(),
     zoomIn: () => map.zoomIn({ duration: 230 }),
     zoomOut: () => map.zoomOut({ duration: 230 }),
+    follow: (pos) => map.jumpTo({center:pos,zoom:Math.max(map.getZoom(),15)}),
     project: (pos) => map.project(pos),
     onMove(fn) {
       map.on("move", fn);

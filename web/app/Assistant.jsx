@@ -177,6 +177,8 @@ function Guidance({ trip, option, to, t, active, toggle }) {
 }
 
 export default function Assistant({
+  gps,
+  WalkSteps,
   trip,
   option,
   from,
@@ -189,7 +191,10 @@ export default function Assistant({
   const [open, setOpen] = useState(false);
   const [following, follow] = useState(null);
   useEffect(() => follow(null), [option]);
-  const active = !!option && following === option;
+  const fallback =
+    gps.active &&
+    (["denied", "weak"].includes(gps.status) || gps.live?.phase === "unknown");
+  const active = !!option && (following === option || fallback);
   const pick = suggestion(
     rows.filter((r) => ![r.start, r.end].includes(to.name)),
     [from.name, ...nearby.map((s) => s.name)],
@@ -201,6 +206,36 @@ export default function Assistant({
         {t("Помощник поездки", "Сапар көмекшісі", "Trip assistant")}
         <span className="ml-auto">{open ? "−" : "+"}</span>
       </button>
+      {(open || gps.active) && option && (
+        <div className="gps-tools">
+          {open && !gps.active && (
+            <small>
+              {t(
+                "GPS работает в открытой вкладке. При отклонении отправим текущую точку серверу для нового поиска. Билет не изменится.",
+                "GPS ашық бетте істейді. Бағыттан ауытқысаңыз, жаңа бағыт іздеу үшін орныңыз серверге жіберіледі. Билет өзгермейді.",
+                "GPS runs in this tab. If off route, your position is sent to the server to replan. Your ticket stays unchanged.",
+              )}
+            </small>
+          )}
+          <button
+            className="gps-start"
+            type="button"
+            aria-pressed={gps.active}
+            onClick={gps.active ? gps.stop : gps.start}
+          >
+            {gps.active
+              ? t("Остановить GPS", "GPS тоқтату", "Stop GPS")
+              : t("GPS-навигация", "GPS навигациясы", "GPS navigation")}
+          </button>
+          {gps.active && (
+            <div role="status" className="helper-now gps-hint">
+              {gps.message}
+            </div>
+          )}
+          {gps.active && open && <WalkSteps walk={gps.walk} t={t} />}
+        </div>
+      )}
+      {gps.status === "rerouting" && <p role="status">{gps.message}</p>}
       {open && pick && (
         <button type="button" onClick={() => restore(pick)}>
           {t("Из истории", "Тарихтан", "From history")} · {pick.start} →{" "}
@@ -217,7 +252,10 @@ export default function Assistant({
         <div className={open ? "" : "helper-mini"}>
           <Guidance
             {...{ trip, option, to, t, active }}
-            toggle={() => follow(active ? null : option)}
+            toggle={() => {
+              if (fallback) gps.stop();
+              follow(active ? null : option);
+            }}
           />
         </div>
       )}

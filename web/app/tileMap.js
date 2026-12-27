@@ -58,6 +58,7 @@ export function tileMap(node, url) {
     remove: () => map.remove(),
     zoomIn: () => map.zoomIn(),
     zoomOut: () => map.zoomOut(),
+    follow: (pos) => map.setView([pos[1],pos[0]],Math.max(map.getZoom(),15),{animate:false}),
     project: (pos) => map.latLngToContainerPoint([pos[1], pos[0]]),
     onMove(fn) {
       map.on("move", fn);

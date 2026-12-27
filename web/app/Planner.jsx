@@ -1,3 +1,4 @@
+import { useNavigation } from "./useNavigation";
 import Assistant, { NearbyBoard } from "./Assistant.jsx";
 import { DriverCheck, RidePreferences } from "./TaxiDetails";
 import { useSheetDrag } from "./useSheetDrag";
@@ -314,21 +315,6 @@ export default function Planner({
   const sharing = mode === 3;
   const fleet = useCars(sharing, user, near, network, modal);
   const destination = nearby.find((s) => s.key === selected) ?? nearby[0];
-  useEffect(() => {
-    if ((!destination && !needsWalk && !(sharing && near)) || network?.length)
-      return;
-    const controller = new AbortController();
-    fetch("/footpaths.json", { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
-      .then(setNetwork)
-      .catch(() => {
-        if (!controller.signal.aborted) setNetwork([]);
-      });
-    return () => controller.abort();
-  }, [!!destination, needsWalk, network?.length, sharing, !!near]);
   const approach = useMemo(
     () =>
       network && destination ? footRoute(network, near, destination.pos) : null,
@@ -779,6 +765,26 @@ export default function Planner({
         : null,
     option = trip && result.options[slot],
     minute = t("мин", "мин", "min");
+  const gps = useNavigation({
+    option: mode === 0 ? option : null, enabled: mode === 0, loading,
+    trip, geo, to, from, owner, network, t,
+    reroute: F, clearNearby: () => showLocation(null),
+  });
+  useEffect(() => {
+    if ((!gps.active && !destination && !needsWalk && !(sharing && near)) || network?.length)
+      return;
+    const controller = new AbortController();
+    fetch("/footpaths.json", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+      .then(setNetwork)
+      .catch(() => {
+        if (!controller.signal.aborted) setNetwork([]);
+      });
+    return () => controller.abort();
+  }, [gps.active, !!destination, needsWalk, network?.length, sharing, !!near]);
   const format = (m) =>
     m >= 60
       ? Math.floor(m / 60) +
@@ -1696,7 +1702,7 @@ export default function Planner({
               />
             )}
             {mode === 0 && (
-              <Assistant nearby={nearby} key={owner} {...{trip,option,from,to,t}} rows={recent.rows} restore={restoreRoute} />
+              <Assistant gps={gps} WalkSteps={WalkSteps} nearby={nearby} key={owner} {...{trip,option,from,to,t}} rows={recent.rows} restore={restoreRoute} />
             )}
             <div className="results" aria-live="polite">
               {trip && option ? (
@@ -1837,9 +1843,10 @@ export default function Planner({
             if (start) F({ name });
             else T({ name });
           }}
-          nearby={destination}
+          gps={gps.active ? gps : null}
+          nearby={gps.active ? null : destination}
           approach={approach}
-          position={near}
+          position={gps.active ? null : near}
           onDropoff={taxi || mode === 0 ? (pos) => setPin(pos, false) : null}
           onPickup={taxi || mode === 0 ? (pos) => setPin(pos, true) : null}
         />

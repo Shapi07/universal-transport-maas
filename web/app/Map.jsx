@@ -37,6 +37,7 @@ function tag(text, kind, color) {
   return e;
 }
 export default function Map({
+  gps,
   workspace,
   covered,
   cars,
@@ -378,6 +379,7 @@ export default function Map({
         ref={node}
         style={placing ? { cursor: "crosshair" } : undefined}
       />
+      {engine && gps && <NavigationLayer engine={engine} gps={gps} t={t} />}
       {engine && overlay && (
         <Traffic
           covered={covered}
@@ -444,7 +446,7 @@ export default function Map({
       <button
         className="float locate"
         aria-label={t("Показать маршрут", "Бағытты көрсету", "Fit route")}
-        onClick={() => fit.current()}
+        onClick={() => { gps?.center(false); fit.current(); }}
       >
         <LocateFixed />
       </button>
@@ -490,4 +492,36 @@ export default function Map({
       </div>
     </section>
   );
+}
+
+function NavigationLayer({engine,gps,t}){
+ const dot=useRef(), path=useRef();
+ const pos=gps.live?.pos;
+ useEffect(()=>{
+   if(!pos)return;
+   const draw=()=>{
+     if(!dot.current || !path.current)return;
+     const {x,y}=engine.project(pos);
+     dot.current.setAttribute("cx",x);
+     dot.current.setAttribute("cy",y);
+     path.current.setAttribute("points",(gps.walk?.path??[]).map(p=>{
+       const pt=engine.project(p);return pt.x+","+pt.y;
+     }).join(" "));
+   };
+   if(gps.follow)engine.follow(pos);
+   draw();
+   return engine.onMove(draw);
+ },[engine,pos,gps.follow,gps.walk]);
+ return <>
+   {pos&&<svg className="gps-layer" aria-hidden="true">
+     <polyline ref={path} stroke="#2563eb" strokeDasharray="6 5" strokeWidth="5" fill="none"/>
+     <circle ref={dot} r="10" fill="#2563eb" stroke="white" strokeWidth="4"/>
+   </svg>}
+   <div className="gps-card">
+     <button type="button" aria-pressed={gps.follow} onClick={()=>gps.center(!gps.follow)}
+       aria-label={t("Следовать за мной","Мені қадағалау","Follow me")}><LocateFixed size={19}/></button>
+     <span>{gps.message}</span>
+     <button type="button" onClick={gps.stop} aria-label={t("Остановить GPS","GPS тоқтату","Stop GPS")}>×</button>
+   </div>
+ </>
 }
