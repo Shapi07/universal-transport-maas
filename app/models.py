@@ -591,3 +591,19 @@ class DriverVehicle(Base):
     model = Column(String(50), nullable=False)
     color = Column(String(30), nullable=False)
     plate = Column(String(15), nullable=False)
+
+
+class RideMessage(Base):
+    __tablename__ = "ride_messages"
+    __table_args__ = (
+        UniqueConstraint("booking_id", "sender_id", "nonce"),
+        Index("ix_ride_chat", "booking_id", "id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    booking_id = Column(ForeignKey("bookings.id", ondelete="CASCADE"), nullable=False)
+    sender_id = Column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    nonce = Column(String(36), nullable=False)
+    body = Column(String(500), nullable=False)
+    sent_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    read_at = Column(DateTime)

@@ -66,6 +66,8 @@ def handle_segment_delay(db, segment_id, delay_minutes, reason="Technical disrup
             legs = list(booking.legs)
             index = next(i for i, leg in enumerate(legs) if leg.route_segment_id == segment_id)
             changed = legs[index]
+            if cancelled and changed.route_segment.transport_type == "TAXI":
+                notifications.close_chat(db, booking)
             upstream_missing = any(leg.segment_status == "missed_connection" for leg in legs[:index])
             if not cancelled:
                 changed.scheduled_pickup_time += timedelta(minutes=delay_minutes)

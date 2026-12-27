@@ -1,3 +1,4 @@
+import RideChat from "./RideChat";
 import { ChartColumn, Users, ShieldCheck, History, ScanLine, Settings2, TriangleAlert, Clock3 } from "lucide-react";
 import { Fleet, CarKey } from "./Cars";
 import { BenefitQueue } from "./Benefits";
@@ -316,6 +317,9 @@ export function Passes({ t, run, busy, user, trips }) {
             )}
             {user.role === "PASSENGER" && ["waiting","accepted","arrived","riding","completed"].includes(b.taxi_status) &&
               <Safety key={user.id} b={b} user={user} t={t} offline={offline} />}
+            {b.taxi_tracking && user.role === "PASSENGER" && (
+              <RideChat key={user.id + ":" + b.id} id={b.id} t={t} />
+            )}
             {b.taxi_tracking && <RideTracking b={b} t={t} offline={offline} />}
             {paid?.refund_cents != null && (
               <p>

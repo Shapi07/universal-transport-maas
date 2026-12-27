@@ -256,6 +256,7 @@ def advance(db, driver_id, booking_id, state):
             if tracking:
                 tracking.clear_position()
             job.completed_at = datetime.utcnow()
+            notifications.close_chat(db, booking)
             booking.status = "completed"
             booking.legs[0].segment_status = "completed"
         notifications.notify(db, booking, state)

@@ -3,6 +3,7 @@ import { Bell, CheckCheck, CarFront, Clock3, Ticket } from "lucide-react";
 import { api } from "./planner.mjs";
 
 const labels = {
+  chat: ["Новое сообщение в чате поездки", "Сапар чатында жаңа хабарлама", "New ride chat message"],
   offer: ["Новый заказ такси", "Жаңа такси тапсырысы", "New taxi request"],
   booked: ["Бронирование подтверждено", "Бронь расталды", "Booking confirmed"],
   accepted: [

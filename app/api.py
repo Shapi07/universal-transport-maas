@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 import os
 from sqlalchemy import select
 from uuid import UUID
-from app.services import accounts, attempts, notifications, wallet, safety
+from app.services import accounts, attempts, notifications, wallet, safety, chat
 from fastapi.exceptions import RequestValidationError
 from app.services.fares import FareTier, bus_price, fare_cents
 from app.models import BookingDiscount, Benefit, NannyDriver, NannyRide
@@ -783,6 +783,24 @@ def rent_car(body: cars.Purchase, db: DB, identity: Identity):
 def car_action(booking_id: int, action: Literal["unlock","lock","finish"], body: cars.Key, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
     return booking_view(db, cars.control(db, user.id, booking_id, action, body.key), viewer_id=user.id)
+
+
+@app.get("/api/bookings/{booking_id}/chat")
+def read_chat(booking_id: int, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER", "DRIVER")
+    return chat.history(db, user, booking_id)
+
+
+@app.post("/api/bookings/{booking_id}/chat")
+def send_chat(booking_id: int, body: chat.Send, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER", "DRIVER")
+    return chat.send(db, user, booking_id, body)
+
+
+@app.post("/api/bookings/{booking_id}/chat/read")
+def chat_seen(booking_id: int, body: chat.Read, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER", "DRIVER")
+    return chat.mark_read(db, user, booking_id, body.through)
 
 
 @app.put("/api/driver/vehicle")

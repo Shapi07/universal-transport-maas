@@ -14,6 +14,12 @@ def notify(db, booking, kind, detail="", *, driver=None, at=None):
                         detail=detail, available_at=at or datetime.utcnow()))
 
 
+def close_chat(db, booking):
+    from app.models import RideMessage
+    db.execute(delete(RideMessage).where(RideMessage.booking_id == booking.id))
+    db.execute(delete(Notification).where(Notification.booking_id == booking.id, Notification.kind == "chat"))
+
+
 def schedule(db, booking):
     now = datetime.utcnow()
     db.execute(delete(Notification).where(Notification.booking_id == booking.id,

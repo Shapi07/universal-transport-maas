@@ -187,6 +187,7 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
             if dispatch.state in ("riding", "completed") and not admin_token:
                 raise ValueError("This taxi ride has already started.")
             dispatch.state = "cancelled"
+            notifications.close_chat(db, booking)
             tracking = db.get(TaxiTracking, dispatch.segment_id)
             if tracking:
                 tracking.clear_position()

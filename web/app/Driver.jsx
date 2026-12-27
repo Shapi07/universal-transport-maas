@@ -1,3 +1,4 @@
+import RideChat from "./RideChat";
 import { useState, useEffect, useRef } from "react";
 import { RideProgress, RidePreferences } from "./TaxiDetails";
 import { DriverReviews } from "./Reviews";
@@ -376,6 +377,7 @@ export default function Driver({ t, user }) {
             </small>
           </div>
           <div className="stack">
+            {active && <RideChat key={active.id} id={active.id} driver t={t} />}
             {active && (
               <LiveRide
                 id={active.id}
