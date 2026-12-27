@@ -87,9 +87,11 @@ def locate(db, driver_id, booking_id, fix):
         raise
 
 
-def approach(start, target, state):
+def approach(start, target, state, *, accuracy=0):
     """Match taxi quote assumptions (30 km/h, 1.3 detour outside road coverage)."""
     direct = distance(start, target)
+    if direct <= 50 and accuracy > 50:
+        return None  # GPS uncertainty exceeds the entire proximity radius.
     near = direct <= 50
     path = [] if near else drive(start, target)
     points = [start, *path, target]
@@ -110,7 +112,7 @@ def live_position(job, pickup, tracking):
     if tracking.accuracy <= 150 and job.state != "arrived":
         target = ([pickup.longitude, pickup.latitude] if job.state == "accepted"
                   else [job.end_lon, job.end_lat])
-        eta = approach(point, target, job.state)
+        eta = approach(point, target, job.state, accuracy=tracking.accuracy)
     return dict(pos=point, accuracy=tracking.accuracy,
                 updated_at=tracking.updated_at.isoformat()+"Z", eta=eta)
 

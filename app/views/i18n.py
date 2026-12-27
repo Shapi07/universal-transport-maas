@@ -183,6 +183,7 @@ MESSAGES.update({
         "QR-код единого билета {ref}, статус: {status}",
     ),
     "Disruption update": ("Кестедегі өзгеріс", "Обновление расписания"),
+    "2GIS": ("2GIS", "2GIS"),
     "OSRM": ("OSRM", "OSRM"),
 })
 

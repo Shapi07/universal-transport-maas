@@ -4,6 +4,9 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
+      WALK_PROVIDER: ${WALK_PROVIDER:-osrm}
+      DGIS_ROUTING_KEY: ${DGIS_ROUTING_KEY:-}
+      OSRM_OFFLINE: ${OSRM_OFFLINE:-0}
       DATABASE_URL: sqlite:////app/data/lezdezhet_aktobe.db
     volumes:
       - ./data:/app/data

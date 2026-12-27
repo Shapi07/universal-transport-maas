@@ -22,15 +22,15 @@ def network():
 def drive(start, end):
     graph, grid = network()
 
-    def snap(point):
+    def snap(point, *, departing=False):
         x, y = [int(c*400) for c in point]
         nearby = (n for i in range(x-1, x+2) for j in range(y-1, y+2)
-                  for n in grid.get((i, j), ()))
+                  for n in grid.get((i, j), ()) if not departing or graph[n][2])
         node = min(nearby, key=lambda n: distance(graph[n], point), default=None)
         if node is not None and distance(graph[node], point) <= 150:
             return node
 
-    a, b = snap(start), snap(end)
+    a, b = snap(start, departing=True), snap(end)
     if a is None or b is None or a == b:
         return []
     heap, best, prev = [(0, 0, a)], {a: 0}, {}

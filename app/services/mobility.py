@@ -46,6 +46,10 @@ def addresses(query):
 
 
 def house_search(query):
+    query = re.sub(r"пр[-–]т\b", "проспект", query.casefold())
+    query = re.sub(r"^(?:г[.]?\s+)?(?:актобе|ақтөбе)(?:\s+қ[.]?)?(?=,|\s)", "", query)
+    query = re.sub(r"(?<=\d)\s*([abcekmhoptxy])\b",
+                   lambda m: m[1].translate(str.maketrans("abcekmhoptxy", "авсекмнортху")), query)
     words = [w for w in normalized(query) if w not in {"ул", "улица", "дом", "д", "проспект", "актобе"}]
     if not words:
         return []
@@ -85,7 +89,28 @@ def nearby(point, routes):
     return sorted(stops.values(), key=lambda x: x["meters"])[:5]
 
 
+def _gap_times():
+    # An indexed bridge spans stops without coordinates. Preserve total driving
+    # time and split it evenly until the individual platforms are surveyed.
+    times = {}
+    for key, path in PATHS["roads"].items():
+        if ">" not in key:
+            continue
+        number, span = key.split("/")
+        start, end = map(int, span.split(">"))
+        seconds = round(sum(distance(a, b) for a, b in zip(path, path[1:])) / 5)
+        base, extra = divmod(seconds, end - start)
+        for i in range(start, end):
+            times[number, i] = base + (i - start < extra) + 25
+    return times
+
+
+GAP_TIMES = _gap_times()
+
+
 def edge_seconds(number, i):
+    if (number, i) in GAP_TIMES:
+        return GAP_TIMES[number, i]
     path = PATHS["roads"].get(f"{number}/{i}")
     meters = sum(distance(a, b) for a, b in zip(path, path[1:])) if path else 500
     return round(meters / 5) + 25  # 18 km/h plus dwell

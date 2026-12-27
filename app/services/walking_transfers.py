@@ -64,6 +64,32 @@ def _load_points() -> dict[tuple[str, str], Point]:
         return {}
 
 
+def _route_2gis(origin: Point, destination: Point):
+    key = os.getenv("DGIS_ROUTING_KEY", "").strip()
+    if not key or os.getenv("WALK_PROVIDER") != "2gis":
+        return None
+    points = [{"type": "stop", "lat": lat, "lon": lon} for lat, lon in (origin, destination)]
+    try:
+        response = requests.post(
+            "https://routing.api.2gis.com/routing/7.0.0/global",
+            params={"key": key}, json={"points": points, "transport": "walking"},
+            timeout=(1, 1.5), allow_redirects=False,
+        )
+        if response.status_code != 200:
+            return None
+        data = response.json()
+    except (requests.RequestException, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("type") != "result" or not isinstance(data.get("result"), list):
+        return None
+    for route in data["result"]:
+        if isinstance(route, dict):
+            values = route.get("total_duration"), route.get("total_distance")
+            if all(type(v) in (int, float) and 0 < v <= 100000 for v in values):
+                return values
+    return None
+
+
 def _route_osrm(origin: Point, destination: Point) -> tuple[float, float] | None:
     """Query free public OSRM foot routing API. Returns (duration_seconds, distance_meters) or None."""
     lat_a, lon_a = origin
@@ -150,15 +176,18 @@ class WalkingTransfers:
 
         pair = (origin, destination)
         if pair not in self._cache:
-            osrm_result = None
+            result = None
             if self._remaining_requests:
                 self._remaining_requests -= 1
-                osrm_result = _route_osrm(origin, destination)
-            if osrm_result is None:
+                result = _route_2gis(origin, destination)
+                source = "2GIS" if result else "OSRM"
+                if not result:
+                    result = _route_osrm(origin, destination)
+            if result is None:
                 minutes, metres = _estimated_minutes_and_distance(origin, destination)
                 self._cache[pair] = (minutes, "distance estimate", round(metres))
             else:
-                seconds, metres = osrm_result
-                self._cache[pair] = (seconds / 60.0, "OSRM", round(metres))
+                seconds, metres = result
+                self._cache[pair] = (seconds / 60.0, source, round(metres))
         minutes, source, distance_meters = self._cache[pair]
         return WalkEstimate(math.ceil(max(floor, minutes) * self._pace), source, distance_meters)
