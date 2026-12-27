@@ -1,3 +1,4 @@
+import Assistant, { NearbyBoard } from "./Assistant.jsx";
 import { DriverCheck, RidePreferences } from "./TaxiDetails";
 import { useSheetDrag } from "./useSheetDrag";
 import { Recent, useRecent } from "./RecentRoutes.jsx";
@@ -405,6 +406,14 @@ export default function Planner({
   const [entrance, setEntrance] = useState("");
   const owner = user?.id ?? "guest";
   const recent = useRecent(owner, names);
+  function restoreRoute(r) {
+    showLocation(null);
+    F({ name: r.start });
+    T({ name: r.end });
+    Y(r.priority);
+    L(r.limit);
+    setMapFirst(false);
+  }
   function viewRoute() {
     if (mode === 0) recent.add(from, to, priority, limit);
     open("route");
@@ -1029,6 +1038,9 @@ export default function Planner({
                           "Route from my location",
                         )}
                       </button>
+                    )}
+                    {destination && mode === 0 && (
+                      <NearbyBoard key={destination.key} stop={destination} {...{geo,directory,approach,t}} />
                     )}
                     {nearby.map((s, i) => {
                       const card = (
@@ -1680,15 +1692,11 @@ export default function Planner({
               <Recent
                 t={t}
                 history={recent}
-                restore={(r) => {
-                  showLocation(null);
-                  F({ name: r.start });
-                  T({ name: r.end });
-                  Y(r.priority);
-                  L(r.limit);
-                  setMapFirst(false);
-                }}
+                restore={restoreRoute}
               />
+            )}
+            {mode === 0 && (
+              <Assistant nearby={nearby} key={owner} {...{trip,option,from,to,t}} rows={recent.rows} restore={restoreRoute} />
             )}
             <div className="results" aria-live="polite">
               {trip && option ? (

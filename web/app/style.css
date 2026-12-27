@@ -3013,3 +3013,32 @@ dialog { overscroll-behavior: contain; scroll-padding-block: 72px 16px; }
   background: black; color: white; border-color: white;
 }
 .contrast :is(.ride-prefs,.offer-sort) [aria-pressed=true] { background: white; color: black; }
+
+.trip-helper {
+  background: linear-gradient(120deg,var(--pale),var(--glass));
+  color:var(--ink);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:6px 12px;
+  margin:12px 0;
+  font-size:14px;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.trip-helper button {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:44px;
+  font-weight:700;
+  text-align:left;
+}
+.trip-helper small,.trip-helper li,.trip-helper .row {display:block;padding:5px 0}
+.trip-helper .row {display:flex;flex-wrap:wrap}
+.trip-helper li b {margin-right:6px}
+.trip-helper li[aria-current],.helper-now {font-weight:750;background:var(--pale);padding:10px;border-radius:12px}
+.helper-cost {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.helper-cost b {display:block;font-size:18px}
+.helper-cost strong {grid-column:1/-1}
+.helper-mini > :not(.helper-now) {display:none}
