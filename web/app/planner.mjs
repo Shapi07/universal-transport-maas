@@ -42,7 +42,7 @@ export function clearSession() {
   sessionStorage.removeItem("lez.deadline");
   sessionStorage.removeItem("lez.offline.passes");
   for (const key of Object.keys(sessionStorage)) {
-    if (/^lez\.recent\.\d+$/.test(key)) sessionStorage.removeItem(key);
+    if (/^lez\.(recent|trusted)\.\d+$/.test(key)) sessionStorage.removeItem(key);
   }
 }
 

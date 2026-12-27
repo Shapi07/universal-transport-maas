@@ -452,7 +452,7 @@ export default function Map({
       </button>
       {trip?.driverPos && (
         <button className="float focus-car" onClick={() => {
-          const target = trip.legs[0].points[trip.target === "pickup" ? 0 : 1];
+          const target = trip.legs[0]?.points?.[trip.target === "pickup" ? 0 : 1] ?? trip.driverPos;
           engine?.fit([flip(trip.driverPos), flip(target)], {
             left: 48, right: 64, top: 60, bottom: 80,
           });

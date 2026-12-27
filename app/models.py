@@ -576,3 +576,18 @@ class CityRide(Base):
     trip_id = Column(ForeignKey("city_trips.id"), nullable=False)
     start_index = Column(Integer, nullable=False)
     end_index = Column(Integer, nullable=False)
+
+
+class RideShare(Base):
+    __tablename__ = "ride_shares"
+    booking_id = Column(ForeignKey("bookings.id", ondelete="CASCADE"), primary_key=True)
+    digest = Column(String(64), nullable=False, unique=True)
+    expires_at = Column(DateTime, nullable=False)
+
+
+class DriverVehicle(Base):
+    __tablename__ = "driver_vehicles"
+    driver_id = Column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    model = Column(String(50), nullable=False)
+    color = Column(String(30), nullable=False)
+    plate = Column(String(15), nullable=False)

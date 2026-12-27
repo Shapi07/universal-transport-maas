@@ -3055,3 +3055,24 @@ dialog { overscroll-behavior: contain; scroll-padding-block: 72px 16px; }
 .gps-card span {flex:1; overflow-wrap:anywhere}
 .gps-card button {width:44px;height:44px;border-radius:15px;font-size:22px}
 .gps-card button[aria-pressed=true] {background:var(--pale); color:var(--accent)}
+
+.ride-safety, .ride-view {
+  color:var(--ink);
+  background:var(--pale);
+  border:1px solid var(--border);
+  padding:14px;
+  border-radius:20px;
+  overflow-wrap:anywhere;
+}
+.ride-safety summary, .ride-safety button, .ride-safety a, .ride-view select {
+  display:inline-flex; align-items:center; gap:8px; min-height:44px;
+  min-width:44px; color:var(--accent); font-weight:750;
+}
+.ride-safety summary {display:flex}
+.ride-safety input {display:block; width:100%; min-height:44px; border:1px solid var(--border); padding:10px; background:var(--surface); color:var(--ink); border-radius:12px}
+.ride-safety label, .ride-safety small, .ride-safety h4 {display:block; margin:8px 0}
+.ride-safety .ride-sos {display:flex; justify-content:center; color:white; background:#ae163a; border-radius:14px}
+.ride-safety .secondary {margin:4px 4px 4px 0}
+.ride-view {max-width:700px; margin:4vh auto; padding:20px}
+.ride-view h1 {font-size:clamp(22px,5vw,34px); margin:16px 0}
+.ride-view .mapbox {height:55dvh;min-height:320px;margin-top:18px}

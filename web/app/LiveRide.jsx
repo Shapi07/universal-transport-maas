@@ -16,6 +16,7 @@ export default function LiveRide({
   position,
   offline,
   driver,
+  vehicle,
   rating,
   state,
 }) {
@@ -52,6 +53,7 @@ export default function LiveRide({
           <div>
             <small>{t("Водитель", "Жүргізуші", "Driver")}</small>
             <strong>{driver}</strong>
+            <small>{vehicle ? [vehicle.model,vehicle.color,vehicle.plate].join(" · ") : t("Данные авто не указаны","Көлік деректері жоқ","Vehicle not provided")}</small>
             <DriverScore rating={rating} t={t} />
           </div>
         </div>

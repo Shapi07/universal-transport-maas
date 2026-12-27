@@ -4,6 +4,7 @@ import { BenefitQueue } from "./Benefits";
 import { FareSaving } from "./Fares";
 import { DriverScore, ReviewForm } from "./Reviews";
 import { RideProgress, RidePreferences } from "./TaxiDetails";
+import { Safety } from "./Safety";
 import LiveRide from "./LiveRide";
 import { useEffect, useState } from "react";
 import { taxiState } from "./planner.mjs";
@@ -313,6 +314,8 @@ export function Passes({ t, run, busy, user, trips }) {
             {b.taxi_status === "completed" && user.role === "PASSENGER" && (
               <ReviewForm b={b} t={t} busy={busy} run={run} refresh={refresh} />
             )}
+            {user.role === "PASSENGER" && ["waiting","accepted","arrived","riding","completed"].includes(b.taxi_status) &&
+              <Safety key={user.id} b={b} user={user} t={t} offline={offline} />}
             {b.taxi_tracking && <RideTracking b={b} t={t} offline={offline} />}
             {paid?.refund_cents != null && (
               <p>

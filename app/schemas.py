@@ -99,6 +99,7 @@ class DriverPosition(BaseModel):
 
 
 class RideTracking(BaseModel):
+    vehicle: dict[str,str] | None = None
     driver: str
     end: tuple[float, float]
     path: list[tuple[float, float]]

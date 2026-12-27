@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 import os
 from sqlalchemy import select
 from uuid import UUID
-from app.services import accounts, attempts, notifications, wallet
+from app.services import accounts, attempts, notifications, wallet, safety
 from fastapi.exceptions import RequestValidationError
 from app.services.fares import FareTier, bus_price, fare_cents
 from app.models import BookingDiscount, Benefit, NannyDriver, NannyRide
@@ -783,6 +783,29 @@ def rent_car(body: cars.Purchase, db: DB, identity: Identity):
 def car_action(booking_id: int, action: Literal["unlock","lock","finish"], body: cars.Key, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
     return booking_view(db, cars.control(db, user.id, booking_id, action, body.key), viewer_id=user.id)
+
+
+@app.put("/api/driver/vehicle")
+def set_vehicle(body: safety.Vehicle, db: DB, identity: Identity):
+    user, _ = require_role(identity, "DRIVER")
+    return safety.save_vehicle(db, user.id, body)
+
+
+@app.post("/api/bookings/{booking_id}/share")
+def share_ride(booking_id: int, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return safety.issue(db, user.id, booking_id)
+
+
+@app.delete("/api/bookings/{booking_id}/share")
+def unshare_ride(booking_id: int, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return safety.revoke(db, user.id, booking_id)
+
+
+@app.post("/api/ride-status")
+def ride_status(body: safety.Capability, db: DB):
+    return safety.lookup(db, body.token)
 
 
 @app.get("/api/taxi/availability")

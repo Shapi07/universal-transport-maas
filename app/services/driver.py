@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from sqlalchemy import select, update, or_, func
 from sqlalchemy.exc import IntegrityError
-from app.models import NannyRide, NannyDriver
+from app.models import NannyRide, NannyDriver, DriverVehicle
 from app.models import RideReview, DriverPause, TaxiPreferences
 from fastapi import HTTPException
 
@@ -117,12 +117,17 @@ def live_position(job, pickup, tracking):
                 updated_at=tracking.updated_at.isoformat()+"Z", eta=eta)
 
 
+def vehicle(db, uid):
+    row = db.get(DriverVehicle, uid)
+    return dict(model=row.model, color=row.color, plate=row.plate) if row else None
+
+
 def passenger_view(db, job, pickup, tracking):
     if job.state not in ACTIVE or not pickup or not job.driver_id:
         return None
     pos = live_position(job, pickup, tracking)
     end = [job.end_lon, job.end_lat]
-    return dict(driver=db.get(User, job.driver_id).name, end=end, position=pos,
+    return dict(vehicle=vehicle(db, job.driver_id), driver=db.get(User, job.driver_id).name, end=end, position=pos,
                 path=drive([pickup.longitude, pickup.latitude], end))
 
 
@@ -214,7 +219,7 @@ def board(db, driver_id):
                         .order_by(RideReview.created_at.desc(), RideReview.booking_id.desc()).limit(10))
     reviews = [dict(stars=r.stars, comment=r.comment, date=local_time(r.created_at, "%Y-%m-%d"))
                for r in recent]
-    return dict(paused=paused, rating=rating(db, driver_id), reviews=reviews, active=active, offers=[] if active else offers, history=history,
+    return dict(vehicle=vehicle(db,driver_id), paused=paused, rating=rating(db, driver_id), reviews=reviews, active=active, offers=[] if active else offers, history=history,
                 earnings=sum(item["fare"] for item in history))
 
 

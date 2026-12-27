@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { RideProgress, RidePreferences } from "./TaxiDetails";
 import { DriverReviews } from "./Reviews";
+import { VehicleForm } from "./Safety";
 import LiveRide from "./LiveRide";
 import {
   CarFront,
@@ -117,6 +118,7 @@ function ShareLocation({ id, t }) {
           ? t("Остановить передачу", "Бөлісуді тоқтату", "Stop sharing")
           : t("Передавать геопозицию", "Орныммен бөлісу", "Share location")}
       </button>
+      <small>{t("В пути пассажир может поделиться примерным положением машины по ссылке.", "Жолаушы жолда көліктің шамамен орнын сілтемемен бөлісе алады.", "While riding the passenger can share the approximate car position via a link.")}</small>
       <small role="status">
         {status === "retry"
           ? t("Восстанавливаем GPS…", "GPS қайта қосылуда…", "Retrying GPS…")
@@ -262,6 +264,7 @@ export default function Driver({ t, user }) {
                   : data.paused ? pausedLabel : t("Заказы", "Тапсырыстар", "Offers") + " · " + data.offers.length}</span>
               </div>
             </div>
+            <VehicleForm t={t} vehicle={data.vehicle} active={active} refresh={() => update()} />
             <div className="shift-control">
               <button className="secondary" disabled={busy} onClick={() => update({ paused: !data.paused }, "shift")}>
                 {data.paused ? <Play size={17} /> : <Pause size={17} />}
