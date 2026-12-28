@@ -508,6 +508,8 @@
 /* Tickets and wallet */
 .shell:not(.contrast)
   dialog:is(
+    [data-panel="staff"],
+    [data-panel="analytics"],
     [data-panel="wallet"],
     [data-panel="passes"],
     [data-panel="profile"]
@@ -640,6 +642,8 @@
 @media (max-width: 860px) {
   .shell:not(.contrast)
     dialog:is(
+      [data-panel="staff"],
+      [data-panel="analytics"],
       [data-panel="wallet"],
       [data-panel="passes"],
       [data-panel="profile"]
@@ -926,4 +930,195 @@
 .driver .share-location .secondary {
   width: 100%;
   padding: 10px 14px;
+}
+
+/* Staff dashboards */
+.desk .desk-cover {
+  gap: 14px;
+  overflow-wrap: anywhere;
+  border-radius: 26px;
+}
+.shell:not(.contrast) .desk .desk-cover {
+  background: var(--folio);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px var(--rim),
+    0 8px 24px #60244310;
+}
+.desk .desk-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.desk .desk-tools button {
+  min-height: 44px;
+  gap: 7px;
+  font-size: 14px;
+}
+.desk .desk-tools .theme-toggle {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.desk-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid #90335438;
+}
+.dark .desk-metrics {
+  border-color: #ffffff45;
+}
+.desk-metrics span {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.desk-metrics span + span {
+  border-left: 1px solid #973a6b36;
+}
+.dark .desk-metrics span + span {
+  border-color: #ffffff40;
+}
+.desk-metrics b {
+  font-size: 25px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.shell:not(.contrast)
+  :is(
+    .desk-tabs,
+    .desk-card,
+    .directory,
+    .departure-info,
+    .desk-selector,
+    .analytics .report-panel,
+    .analytics .report-stats > div
+  ) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px var(--rim),
+    0 6px 20px #50122a0b;
+}
+.shell:not(.contrast)
+  :is(.desk-tabs, .departure-info, .analytics .report-stats > div:first-child) {
+  background: var(--cab-glass);
+}
+.desk .desk-tabs button {
+  min-height: 48px;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.shell:not(.contrast)
+  :is(
+    .desk-tabs button,
+    .registration-stats button,
+    .analytics .report-switch button
+  )[aria-pressed="true"],
+.shell:not(.contrast) .desk form > :is(.primary, .secondary) {
+  background: var(--cab-rose);
+  color: #361326;
+  box-shadow:
+    inset 0 1px #ffffff96,
+    0 3px 12px #9c174a15;
+  outline: 0;
+}
+.desk :is(.directory, .desk-selector) {
+  padding: 14px;
+}
+.desk .desk-selector {
+  display: grid;
+  gap: 8px;
+  font-weight: 650;
+}
+.desk .desk-selector select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.desk :is(input:not([type="checkbox"]), select, form button) {
+  border-radius: 16px;
+  min-height: 46px;
+}
+.desk .registration-stats button {
+  border-radius: 17px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.desk .directory li button {
+  align-items: center;
+  gap: 8px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.desk .directory li button b {
+  font-size: 12px;
+}
+.desk .departure-info > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.desk .departure-info b {
+  text-align: center;
+  padding: 8px 3px;
+  font-size: 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.shell:not(.contrast) .desk .departure-info b {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.desk .audit-list li {
+  padding: 12px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.shell:not(.contrast) .desk .audit-list li:nth-child(odd) {
+  background: var(--pale);
+}
+.desk .desk-feedback {
+  border-radius: 16px;
+  padding: 12px;
+  font-weight: 700;
+}
+@media (max-width: 500px) {
+  .desk .desk-cover {
+    padding: 15px;
+    gap: 10px;
+  }
+  .desk .desk-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .desk .desk-tabs button {
+    font-size: 12px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .desk .desk-tabs button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .desk .directory {
+    padding: 10px;
+  }
+  .desk .directory li button {
+    flex-wrap: wrap;
+  }
+  .desk .desk-metrics span {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+  .desk .departure-info b {
+    font-size: 12px;
+  }
 }

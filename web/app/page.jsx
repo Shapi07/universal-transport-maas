@@ -677,7 +677,7 @@ export default function Home() {
             ["ADMIN", "OPERATOR"].includes(user?.role) && (
               <Analytics {...props} />
             )}
-          {modal === "staff" && user && <Staff {...props} />}
+          {modal === "staff" && user && <Staff {...props} themeButton={themeButton} />}
           <div id="details" />
         </div>
       </dialog>

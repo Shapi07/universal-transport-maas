@@ -409,7 +409,7 @@ function auditLabel(t, action) {
   return auditActions[action] ? t(...auditActions[action]) : action;
 }
 
-export function Staff({ user, t, busy, run, open }) {
+export function Staff({ user, t, busy, run, open, themeButton }) {
   const admin = user.role === "ADMIN";
   const [rows, refresh, status] = useData(
     admin ? "admin/accounts" : "operator/segments",
@@ -430,6 +430,15 @@ export function Staff({ user, t, busy, run, open }) {
     [Settings2, t("Тариф", "Тариф", "Fare")],
     [TriangleAlert, t("Сбои", "Іркілістер", "Disruptions")],
   ];
+  const metrics = rows && (admin ? [
+    [t("Всего", "Барлығы", "Total"), rows.length],
+    [t("Пассажиры", "Жолаушылар", "Passengers"), rows.filter(r => r.user.role === "PASSENGER").length],
+    [t("Блокировки", "Бұғатталған", "Suspended"), rows.filter(r => r.suspended).length],
+  ] : [
+    [t("Рейсы", "Рейстер", "Departures"), rows.length],
+    [t("Задержки", "Кідірістер", "Delayed"), rows.filter(r => r.status === "DELAYED").length],
+    [t("Отмены", "Бас тартулар", "Cancelled"), rows.filter(r => r.status === "CANCELLED").length],
+  ]);
   const item = admin ? rows?.find(row => row.user.id === id) : rows?.[id];
   const submit =
     (path, method = "POST") =>
@@ -472,10 +481,20 @@ export function Staff({ user, t, busy, run, open }) {
           <small>{admin ? t("Администратор", "Әкімші", "Administrator") : t("Оператор", "Оператор", "Operator")} · {user.name}</small>
           <h2>{admin ? t("Управление доступом", "Қолжетімділікті басқару", "Access management") : t("Мои рейсы", "Менің рейстерім", "My departures")}</h2>
         </div>
-        <button onClick={() => open("analytics")}>
-          <ChartColumn aria-hidden="true" />
-          {t("Аналитика", "Талдау", "Analytics")}
-        </button>
+        <div className="desk-tools">
+          <button onClick={() => open("analytics")}>
+            <ChartColumn aria-hidden="true" />
+            {t("Аналитика", "Талдау", "Analytics")}
+          </button>
+          {themeButton}
+        </div>
+        {metrics && (
+          <div className="desk-metrics">
+            {metrics.map(([label, count]) => (
+              <span key={label}><b>{count}</b>{label}</span>
+            ))}
+          </div>
+        )}
       </div>
       <div className="desk-tabs" role="group" aria-label={t("Разделы", "Бөлімдер", "Sections")}>
         {tabs.map(([Icon, label], i) => (
