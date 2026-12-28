@@ -46,7 +46,7 @@ export default function LiveRide({
   );
 
   return (
-    <section className="ride-tracking">
+    <section className="ride-tracking" tabIndex={-1}>
       {driver && (
         <div className="ride-driver">
           <span aria-hidden="true">{driver.trim().slice(0, 1).toUpperCase()}</span>

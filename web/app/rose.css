@@ -716,3 +716,214 @@
 .shell .profile-edit :is(input, .primary) {
   border-radius: 18px;
 }
+
+/* Driver workspace */
+.driver-main .driver {
+  --shift-line: 1px solid var(--border);
+  --shift-lift: inset 0 1px var(--rim), 0 8px 22px #5e11340c;
+}
+.driver .shift-title .secondary {
+  border-radius: 50%;
+  width: 46px;
+  flex-shrink: 0;
+}
+.driver .shift-head {
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 650;
+}
+.driver .shift-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #ffffff38;
+  font-size: 12px;
+}
+.shift-status:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #047952;
+  box-shadow: 0 0 0 3px #52dcac33;
+}
+.shift-status[data-paused="true"]:before {
+  background: #b55708;
+  box-shadow: 0 0 0 3px #ffad5533;
+}
+.shell:not(.contrast) .driver .income.shift-summary {
+  background:
+    radial-gradient(
+      ellipse 58% 135% at 95% 119%,
+      transparent 50%,
+      #fff5 51%,
+      transparent 52%,
+      transparent 68%,
+      #fff6 69%,
+      transparent 70%
+    ),
+    linear-gradient(123deg, #ffedf5, #ffabc9);
+  color: #311021;
+  border: var(--shift-line);
+  border-radius: 28px;
+  box-shadow: var(--shift-lift);
+}
+.shell.dark:not(.contrast) .driver .income.shift-summary {
+  background:
+    radial-gradient(
+      ellipse 58% 135% at 95% 119%,
+      transparent 50%,
+      #ffffff29 51%,
+      transparent 52%,
+      transparent 68%,
+      #ffffff30 69%,
+      transparent 70%
+    ),
+    linear-gradient(125deg, #211b22, #71334f);
+  color: #fff6fa;
+}
+.driver .income .shift-head {
+  color: inherit;
+}
+.driver .income strong {
+  font-size: clamp(34px, 9vw, 46px);
+  font-variant-numeric: tabular-nums;
+}
+.driver .shift-counts {
+  border-top: 1px solid #87285230;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.dark .driver .shift-counts {
+  border-color: #ffffff30;
+}
+.driver .shift-links {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: var(--shift-line);
+  border-radius: 24px;
+}
+.driver .shift-links button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border-radius: 19px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.shell:not(.contrast)
+  .driver
+  :is(
+    .shift-links,
+    .ride-offer,
+    .shift-history,
+    .ride-tracking,
+    .ride-safety,
+    .driver-reviews,
+    .shift-control
+  ) {
+  background: var(--cab-glass);
+  border: var(--shift-line);
+  box-shadow: var(--shift-lift);
+  border-radius: 24px;
+}
+.driver .shift-control {
+  padding: 10px;
+}
+.driver .shift-control small {
+  padding-inline: 5px;
+  font-size: 12px;
+}
+.driver .shift-control button.secondary,
+.driver .ride-offer button {
+  border-radius: 22px;
+  min-height: 46px;
+}
+.shell:not(.contrast)
+  .driver
+  :is(
+    .shift-links button:first-child,
+    .shift-links button:hover,
+    .ride-offer button.primary,
+    .offer-sort button[aria-pressed="true"]
+  ) {
+  background: var(--cab-rose);
+  color: #321526;
+  box-shadow:
+    inset 0 1px #ffffff80,
+    0 3px 10px #af43731a;
+}
+.driver
+  :is(
+    .ride-offer,
+    .shift-control,
+    .ride-tracking,
+    .shift-history,
+    .chat-toggle
+  ) {
+  scroll-margin-top: 90px;
+}
+.shell:not(.contrast) .driver .ride-offer[data-active="true"] {
+  border-color: var(--accent);
+}
+.driver .ride-offer > .row:first-child strong {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+.driver .ride-offer .ride-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.driver .ride-facts span {
+  border-radius: 20px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.driver .ride-offer :is(.ride-start, .ride-end) {
+  font-weight: 750;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.driver .ride-offer :is(.ride-start, .ride-end) svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.driver .shift-history b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .driver .shift-links button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 3px;
+    min-height: 54px;
+  }
+  .driver .dispatch {
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .driver .dispatch .shift-summary {
+    padding: 16px;
+    gap: 8px;
+  }
+  .driver .shift-counts {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+}
+
+.driver .share-location .secondary {
+  width: 100%;
+  padding: 10px 14px;
+}

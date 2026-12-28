@@ -1501,7 +1501,7 @@ main.driver-main {
   }
 }
 
-.driver .secondary {
+.driver .shift-title .secondary {
   width: 48px;
   min-height: 48px;
   flex: none;

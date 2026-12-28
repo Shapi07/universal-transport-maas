@@ -27,14 +27,32 @@ with sync_playwright() as pw:
         route=dict(start=dict(name="A",pos=[57.217321,50.2817486]),end=dict(name="B",pos=[57.17,50.29]))
         fare=post("taxi/quote",route)["fares"]["economy"]
         ride=post("taxi/bookings",dict(**route,tariff="economy",checkout_id=str(uuid4()),expected_total=fare),p)["id"]
-        def move(state,body={}):
-            post(f"driver/{ride}/{state}",body,d)
-        move("accepted")
+        driver=page_for(d)
+        shift=driver.locator(".shift-control button")
+        expect(shift).to_have_text("Приостановить заказы",timeout=15000)
+        shift.tap()
+        expect(shift).to_have_text("Принимать заказы")
+        shift.tap()
+        expect(shift).to_have_text("Приостановить заказы")
+        for dark in (False, True):
+            if bool(driver.locator(".shell.dark").count()) != dark:
+                driver.locator(".theme-toggle").tap()
+            expect(driver.locator(".shift-status")).to_have_text("На линии")
+            assert driver.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        job=driver.locator(".ride-offer").filter(has_text=f"№ {ride} ·")
+        def action(name):
+            job.get_by_role("button", name=name, exact=True).tap()
+        action("Принять заказ")
+        expect(job).to_have_attribute("data-active","true")
+        gps = job.locator(".share-location button")
+        assert gps.evaluate("el => el.offsetWidth >= el.parentElement.clientWidth * .9")
+        driver.locator(".shift-links").get_by_text("Карта").tap()
+        expect(driver.locator(".ride-tracking")).to_be_in_viewport()
+        driver.locator(".theme-toggle").tap()
         page=page_for(p)
         page.locator('.login:not([aria-label=Войти])').wait_for()
         page.get_by_role("button",name="Мои билеты").first.tap()
 
-        driver=page_for(d)
         passenger=page
         def check(loc, text):
             expect(loc).to_contain_text(text,timeout=15000)
@@ -54,15 +72,16 @@ with sync_playwright() as pw:
         check(passenger.locator(".chat-log"),"Келдім")
         passenger.locator(".chat-log").scroll_into_view_if_needed()
         check(driver.locator(".chat-log"),"Прочитано")
-        move("arrived")
-        move("riding")
+        action("Я на месте")
+        action("Начать поездку")
         passenger.locator(".ride-chat input").fill("Спасибо!")
         send(passenger)
         check(driver.locator(".chat-log"),"Спасибо!")
         assert not errors,errors
         for view in (passenger,driver):
             assert view.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        move("completed")
+        action("Завершить поездку")
+        expect(driver.locator(".shift-history")).to_contain_text(f"№ {ride} ·")
         for view in (passenger,driver):
             expect(view.locator(".chat-log")).to_have_count(0,timeout=18000)
         print(device,"quick replies, unread badge, bilingual exchange, receipts and closure OK")

@@ -15,6 +15,7 @@ import {
   Flag,
   MapPin,
   Wallet,
+  MessageCircle, History, Map as MapIcon,
 } from "lucide-react";
 import { api, taxiState } from "./planner.mjs";
 function ShareLocation({ id, t }) {
@@ -143,6 +144,7 @@ export default function Driver({ t, user }) {
     [busy, B] = useState(false),
     [error, E] = useState(false);
   const [sort, setSort] = useState("pickup");
+  const root = useRef(null);
   const serial = useRef(0),
     reading = useRef(false),
     saving = useRef(false);
@@ -220,7 +222,7 @@ export default function Driver({ t, user }) {
   };
   const money = (n) => n.toLocaleString("ru-RU") + " ₸";
   return (
-    <section className="driver">
+    <section className="driver" ref={root}>
       <div className="row justify-between shift-title">
         <div>
           <small>
@@ -251,10 +253,15 @@ export default function Driver({ t, user }) {
         <div className="dispatch">
           <div className="stack">
             <div className="income shift-summary">
-              <div className="row">
+              <div className="row shift-head">
                 <Wallet size={20} />
                 {t("За сегодня", "Бүгін", "Today")} ·{" "}
                 {t("Актобе", "Ақтөбе", "Aktobe")}
+                <span className="shift-status" data-paused={data.paused || error} role="status">
+                  {error ? t("Нет данных", "Дерек жоқ", "Unavailable")
+                    : data.paused ? t("Пауза", "Үзіліс", "Paused")
+                    : t("На линии", "Желіде", "Online")}
+                </span>
               </div>
               <strong>{money(data.earnings)}</strong>
               <div className="shift-counts">
@@ -265,8 +272,27 @@ export default function Driver({ t, user }) {
                   : data.paused ? pausedLabel : t("Заказы", "Тапсырыстар", "Offers") + " · " + data.offers.length}</span>
               </div>
             </div>
+            <div className="shift-links" role="group" aria-label={t("Разделы смены","Ауысым бөлімдері","Shift shortcuts")}>
+              {[
+                [CarFront, active ? t("Заказ","Тапсырыс","Ride") : t("Заказы","Тапсырыстар","Offers"), offers.length || active ? ".ride-offer" : ".shift-control"],
+                ...(active ? [
+                  [MapIcon, t("Карта","Карта","Map"), ".ride-tracking"],
+                  [MessageCircle, t("Чат","Чат","Chat"), ".chat-toggle"],
+                ] : []),
+                [History, t("История","Тарих","History"), ".shift-history"],
+              ].map(([Icon, label, target]) => (
+                <button key={target} onClick={() => {
+                  const section = root.current?.querySelector(target);
+                  if (!section) return;
+                  section.focus({ preventScroll: true });
+                  section.scrollIntoView({ block: "start" });
+                }}>
+                  <Icon size={19} aria-hidden="true" />{label}
+                </button>
+              ))}
+            </div>
             <VehicleForm t={t} vehicle={data.vehicle} active={active} refresh={() => update()} />
-            <div className="shift-control">
+            <div className="shift-control" tabIndex={-1}>
               <button className="secondary" disabled={busy} onClick={() => update({ paused: !data.paused }, "shift")}>
                 {data.paused ? <Play size={17} /> : <Pause size={17} />}
                 {data.paused ? t("Принимать заказы", "Тапсырыс қабылдау", "Resume offers")
@@ -308,7 +334,7 @@ export default function Driver({ t, user }) {
               </div>
             )}
             {(active ? [active] : offers).map((r) => (
-              <article className="job ride-offer" data-active={!!active} key={r.id}>
+              <article className="job ride-offer" tabIndex={-1} data-active={!!active} key={r.id}>
                 <div className="row justify-between">
                   <b>
                     {r.nanny &&
@@ -326,7 +352,7 @@ export default function Driver({ t, user }) {
                 {active && <RideProgress t={t} state={r.state} />}
                 {active ? (
                   <>
-                    <div className="row">
+                    <div className="row ride-start">
                       <MapPin size={18} />
                       {stops[0]}{" "}
                       {r.entrance &&
@@ -338,7 +364,7 @@ export default function Driver({ t, user }) {
                     <small>
                       {r.pos[1].toFixed(5)}, {r.pos[0].toFixed(5)}
                     </small>
-                    <div className="row">
+                    <div className="row ride-end">
                       <Flag size={18} />
                       {stops[1]}{" "}
                       {r.dropoff_entrance &&
@@ -392,7 +418,7 @@ export default function Driver({ t, user }) {
               />
             )}
             <DriverReviews data={data} t={t} />
-            <div className="job shift-history">
+            <div className="job shift-history" tabIndex={-1}>
               <h2>
                 {t("Поездки за сегодня", "Бүгінгі сапарлар", "Today's rides")}
               </h2>
