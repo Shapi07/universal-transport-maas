@@ -12,6 +12,8 @@ with sync_playwright() as pw:
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(os.environ["WEB_URL"], wait_until="domcontentloaded")
         page.locator(".rose-summary").wait_for(timeout=20000)
+        for label in ("Выбрать старт", "Выбрать финиш"):
+            page.get_by_role("button", name=label, exact=True).wait_for()
         for dark in (False, True):
             if page.locator(".shell.dark").count() != dark:
                 page.locator(".theme-toggle").tap()

@@ -3,7 +3,7 @@ import os
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel="msedge")
+    browser = pw.chromium.launch(channel=os.getenv("PLAYWRIGHT_CHANNEL"))
     page = browser.new_page(reduced_motion="reduce")
     page.goto(os.getenv("WEB_URL", "http://127.0.0.1:3000"))
     toggle = page.locator(".theme-toggle")
@@ -20,14 +20,14 @@ with sync_playwright() as pw:
             if width == 375:
                 nav = page.locator(".bar nav")
                 assert "blur" in nav.evaluate("el => getComputedStyle(el).backdropFilter")
-                contrast = page.locator(".theme-toggle + button")
+                contrast = page.locator(".rose-tools button[aria-label=Контраст]")
                 contrast.click()
                 expect(nav).to_have_css("backdrop-filter", "none")
                 expect(login).to_have_css("background-image", "none")
                 contrast.click()
             toggle.click()
         assert len(colors) == 2
-        page.locator(".mapbox .expand").click()
+        page.locator(".map-tab" if width == 375 else ".mapbox .expand").click()
         handle = page.locator(".map-drawer button[aria-controls=journey-search]")
         expect(handle).to_have_attribute("aria-expanded", "false")
         expect(page.locator(".planner")).to_be_hidden()

@@ -399,6 +399,7 @@ export default function Map({
           aria-pressed={placing === "start"}
           onClick={() => setPlacing(placing === "start" ? false : "start")}
         >
+          <span className="pin-letter" aria-hidden="true">A</span>
           {placing === "start"
             ? t("Нажмите на карту", "Картаны басыңыз", "Tap the map")
             : mode === 0
@@ -416,6 +417,7 @@ export default function Map({
           aria-pressed={placing === "end"}
           onClick={() => setPlacing(placing === "end" ? false : "end")}
         >
+          <span className="pin-letter" aria-hidden="true">B</span>
           {placing === "end"
             ? t("Нажмите на карту", "Картаны басыңыз", "Tap the map")
             : t("Выбрать финиш", "Баратын жер", "Set destination")}
@@ -447,7 +449,7 @@ export default function Map({
       </div>
       <button
         className="float locate"
-        aria-label={t("Показать маршрут", "Бағытты көрсету", "Fit route")}
+        aria-label={t("Показать весь маршрут на карте", "Картада бүкіл бағытты көрсету", "Fit route on map")}
         onClick={() => { gps?.center(false); fit.current(); }}
       >
         <LocateFixed />

@@ -95,7 +95,7 @@ with sync_playwright() as pw:
         page.locator(".stop-picker").select_option("1")
         page.locator(".stop-card").wait_for()
         page.locator(".stop-card").get_by_role("button",name="Закрыть").tap()
-        page.get_by_role("button",name="Показать маршрут",exact=True).first.tap()
+        page.get_by_role("button",name="Показать маршрут",exact=True).tap()
         page.locator("dialog .primary").wait_for()
         assert not errors, errors
         page.wait_for_function("!!navigator.serviceWorker.controller")

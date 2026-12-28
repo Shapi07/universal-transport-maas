@@ -1,4 +1,4 @@
-"""Optional smoke test on a disposable local demo DB. Requires Playwright and Edge."""
+"""Optional smoke test on a disposable local demo DB. Requires Playwright Chromium."""
 import os
 from uuid import uuid4
 
@@ -108,7 +108,7 @@ def check(page, proxy):
         page.get_by_role("button", name=label, exact=True).click()
 
     def pay(expected, taxi=False):
-        click("Проверить заказ" if taxi else "Найти маршрут")
+        page.locator(".planner > .primary").click()
         if taxi:
             page.locator('dialog .driver-check[data-status="eligible"]').wait_for()
             page.locator('dialog .ride-prefs').filter(has_text="Без музыки").wait_for()
@@ -135,7 +135,9 @@ def check(page, proxy):
     assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('/aktobe.svg'))")
     def check_motion(kind):
         marker=page.locator(f'[data-vehicle="{kind}"]').first
-        marker.scroll_into_view_if_needed()
+        # Moving markers never reach Playwright’s stable bounding box.
+        page.locator(".mapbox").scroll_into_view_if_needed()
+        marker.wait_for()
         page.wait_for_function("""([kind,old])=>document.querySelector('[data-vehicle="'+kind+'"]').style.transform !== old""",
                                arg=[kind,marker.evaluate("el=>el.style.transform")])
         click("Приостановить движение")
@@ -146,7 +148,7 @@ def check(page, proxy):
         click("Запустить движение")
 
     page.set_viewport_size({"width": 375, "height": 812})
-    page.get_by_role("button",name="Карта",exact=True).click(timeout=3000)
+    page.locator(".map-tab").click(timeout=3000)
     page.locator("main > .mapbox.fullscreen").wait_for()
     page.locator(".drawer-handle").click()
     page.locator(".map-drawer .points").wait_for()
@@ -214,7 +216,7 @@ def check(page, proxy):
         click("+")
         page.wait_for_function("z=>Number(document.querySelector('.map').dataset.zoom)>z+0.8", arg=before)
         click("Слои")
-        click("Показать маршрут")
+        click("Показать весь маршрут на карте")
         page.wait_for_function("z=>Math.abs(Number(document.querySelector('.map').dataset.zoom)-z)<0.1", arg=before)
     click("Тёмная тема")
     page.locator(".shell.dark").wait_for()
@@ -485,7 +487,7 @@ def check(page, proxy):
     click("Маршрут от меня")
     assert page.get_by_label("Откуда",exact=True).input_value()=="Моё местоположение"
     page.locator(".result").wait_for()
-    click("Найти маршрут")
+    click("Показать маршрут")
     page.locator("dialog .foot-summary").first.wait_for()
     click("Закрыть")
     click("Остановки рядом")
@@ -533,7 +535,7 @@ if __name__ == "__main__":
                 route.fulfill(status=response.status_code, body=response.content,
                               content_type="application/json")
 
-            browser = pw.chromium.launch(channel="msedge", headless=True)
+            browser = pw.chromium.launch(channel=os.getenv("PLAYWRIGHT_CHANNEL"), headless=True)
             page = browser.new_context().new_page()
             page.set_default_timeout(8000)
             page.route("**/api/**", proxy)

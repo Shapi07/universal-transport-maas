@@ -53,11 +53,11 @@
   gap: 4px;
   margin-left: auto;
 }
-.rose .bar .tools .login,
+.rose:not(.contrast) .bar .tools .login,
 .shell.rose:not(.contrast) .bar nav button.active,
 .rose:not(.contrast) .planner .modes button[aria-pressed="true"],
 .rose:not(.contrast) .planner.compact > .primary {
-  background: var(--petal);
+  background: var(--petal) var(--pink);
   color: #28141e;
   border: 1px solid #ffffff66;
   box-shadow:
@@ -256,12 +256,12 @@
 .rose .mapbox:not(.fullscreen) .pin-picker.drop-pin[aria-pressed="false"] {
   bottom: 103px;
 }
-.rose .pin-picker[aria-pressed="false"]:before {
-  content: "A";
-  font-size: 16px;
+.pin-letter {
+  display: none;
 }
-.rose .pin-picker.drop-pin[aria-pressed="false"]:before {
-  content: "B";
+.rose .mapbox:not(.fullscreen) .pin-picker[aria-pressed="false"] .pin-letter {
+  display: inline;
+  font-size: 16px;
 }
 .rose .mapbox:not(.fullscreen) .pin-picker[aria-pressed="true"] {
   bottom: 55px;

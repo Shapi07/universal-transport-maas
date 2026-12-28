@@ -20,13 +20,17 @@ import { useSheetDrag } from "./useSheetDrag";
 import { Avatar, Profile, GoogleButton, Reset, Password } from "./Account";
 import { useInbox, InboxBell, Inbox } from "./Notifications";
 import { useTrips } from "./TripUpdates";
-import Analytics from "./Analytics";
+import dynamic from "next/dynamic";
 import Wallet from "./Wallet";
-import Driver from "./Driver";
 import { useBenefit, BenefitPanel } from "./Benefits";
 import Planner from "./Planner.jsx";
 import { api, clearSession } from "./planner.mjs";
-import { Board, Passes, Staff } from "./Panels";
+// Keep role-specific screens and ticket tools out of the initial map bundle.
+const Analytics = dynamic(() => import("./Analytics"));
+const Driver = dynamic(() => import("./Driver"));
+const Board = dynamic(() => import("./Panels").then(m => m.Board));
+const Passes = dynamic(() => import("./Panels").then(m => m.Passes));
+const Staff = dynamic(() => import("./Panels").then(m => m.Staff));
 
 export default function Home() {
   const [lang, L] = useState(0),
