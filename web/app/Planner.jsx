@@ -866,7 +866,7 @@ export default function Planner({
   };
   const walkMeters = (trip?.approach_m || 0) + (trip?.exit_m || 0)
     + (trip?.walks || []).reduce((total, walk) => total + (walk?.meters || 0), 0);
-  const compact = extras && !full && mode === 0;
+  const compact = extras && !full && (mode === 0 || taxi);
   const segmentsView = trip?.legs.map((l, i) => {
     const Icon = icons[iconFor(l)];
     return (
@@ -905,7 +905,7 @@ export default function Planner({
             <ChevronDown aria-hidden="true" />
           </button>
         )}
-      <aside id="journey-search" className={compact ? "planner compact" : "planner"} hidden={full && !expanded}>
+      <aside id="journey-search" className={compact ? "planner compact" + (taxi ? " taxi-sheet" : "") : "planner"} hidden={full && !expanded}>
         {compact && <button className="rose-grip" aria-label={t("Прокрутить панель","Панельді айналдыру","Scroll panel")}
           onClick={e => window.scrollTo({top: window.scrollY > 80 ? 0 : e.currentTarget.parentElement.offsetTop})} />}
         <div className="journey-title">
@@ -1688,7 +1688,7 @@ export default function Planner({
                 onChange={setTier}
               />
             )}
-            {compact && trip && option && (
+            {compact && !taxi && trip && option && (
               <div className="rose-summary">
                 <strong>{format(duration)}</strong>
                 <span>{segmentsView}</span>
@@ -1713,6 +1713,7 @@ export default function Planner({
                     ? t("Проверить заказ", "Тапсырысты тексеру", "Review ride")
                     : compact && trip && option ? t("Показать маршрут","Бағытты көрсету","Show route")
                     : t("Найти маршрут", "Бағытты табу", "Find route")}
+              {taxi && trip && !loading && <strong>{trip.estimate_kzt} ₸</strong>}
               <ArrowRight />
             </button>
             {mode === 0 && (

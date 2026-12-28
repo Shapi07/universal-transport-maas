@@ -195,7 +195,7 @@ export default function Map({
     } else if (trip && geo) {
       trip.legs.forEach((leg, i) => {
         const c = mode
-          ? { TAXI: "#df8212", TRAIN: "#1272d4", BUS: colors[0] }[
+          ? { TAXI: "#df4985", TRAIN: "#1272d4", BUS: colors[0] }[
               leg.number.toUpperCase()
             ]
           : colors[i];
@@ -241,7 +241,7 @@ export default function Map({
         } else if (leg.path?.length) {
           if (leg.number === "TAXI") {
             const track = makeTrack([leg.path], false);
-            if (track) tracks.push({ track, bus: false, color: "#ffbb33" });
+            if (track) tracks.push({ track, bus: false, color: "#ffb2ce" });
           }
           const path = leg.path.map(flip);
           line([stops[0], path[0]], c, "3 6");
@@ -251,7 +251,7 @@ export default function Map({
           line(stops.filter(Boolean), c, "10 9");
           if (leg.number === "TAXI" && leg.points) {
             const track = makeTrack([leg.points], false);
-            if (track) tracks.push({ track, bus: false, color: "#ffbb33" });
+            if (track) tracks.push({ track, bus: false, color: "#ffb2ce" });
           }
         }
 
