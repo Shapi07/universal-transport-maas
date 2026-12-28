@@ -647,3 +647,72 @@
     border-radius: 28px 28px 0 0;
   }
 }
+
+/* Identity and display preferences */
+.shell .profile-identity {
+  border-radius: 25px;
+  padding: 18px;
+  gap: 14px;
+}
+.shell .profile-identity div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shell .profile-identity > span {
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px #ffffff69;
+}
+.shell:not(.contrast) .profile-identity small {
+  color: inherit;
+}
+.shell .profile-settings {
+  margin: 14px 0;
+  padding: 14px 18px;
+}
+.profile-settings h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.profile-settings > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.profile-settings > div + div {
+  border-top: 1px solid var(--border);
+}
+.shell .profile-settings :is(button, .lang) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 68px;
+  min-height: 44px;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+}
+.shell:not(.contrast) .profile-settings button[aria-pressed="true"],
+.shell:not(.contrast) .profile-edit .avatar-row button[aria-pressed="true"] {
+  background: var(--cab-rose);
+  color: #371828;
+  box-shadow: inset 0 0 0 1px #e77eac;
+}
+.profile-settings button[aria-pressed="true"]:after {
+  content: "✓";
+}
+.shell .profile-edit {
+  padding: 16px;
+}
+.shell .profile-edit .avatar-row button {
+  border-radius: 50%;
+  min-width: 44px;
+  min-height: 44px;
+}
+.shell .profile-edit :is(input, .primary) {
+  border-radius: 18px;
+}

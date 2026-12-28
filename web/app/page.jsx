@@ -251,6 +251,44 @@ export default function Home() {
         <span>{t("Установить", "Орнату", "Install")}</span>
       </button>
     );
+  const themeButton = (
+            <button
+              className="theme-toggle"
+              title={
+                dark
+                  ? t("Светлая тема", "Жарық режим", "Light theme")
+                  : t("Тёмная тема", "Қараңғы режим", "Dark theme")
+              }
+              aria-label={t("Тёмная тема", "Қараңғы режим", "Dark theme")}
+              aria-pressed={dark}
+              onClick={() => {
+                setDark(!dark);
+                localStorage.theme = dark ? "light" : "dark";
+              }}
+            >
+              {dark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+  );
+  const languageControl = (
+            <label className="lang">
+              {["RU", "KZ", "EN"][lang]}
+              <ChevronDown size={14} />
+              <select
+                aria-label="Язык / Тіл / Language"
+                value={lang}
+                onChange={(e) => {
+                  L(+e.target.value);
+                  localStorage.langIndex = e.target.value;
+                }}
+              >
+                {["Русский", "Қазақша", "English"].map((x, i) => (
+                  <option value={i} key={x}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+  );
   const contrastButton = (<button
     aria-label={t("Контраст", "Контраст", "Contrast")}
     aria-pressed={contrast}
@@ -350,40 +388,8 @@ export default function Home() {
               <MapPin />
               {t("Актобе", "Ақтөбе", "Aktobe")}
             </span>
-            <label className="lang">
-              {["RU", "KZ", "EN"][lang]}
-              <ChevronDown size={14} />
-              <select
-                aria-label="Язык / Тіл / Language"
-                value={lang}
-                onChange={(e) => {
-                  L(+e.target.value);
-                  localStorage.langIndex = e.target.value;
-                }}
-              >
-                {["Русский", "Қазақша", "English"].map((x, i) => (
-                  <option value={i} key={x}>
-                    {x}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="theme-toggle"
-              title={
-                dark
-                  ? t("Светлая тема", "Жарық режим", "Light theme")
-                  : t("Тёмная тема", "Қараңғы режим", "Dark theme")
-              }
-              aria-label={t("Тёмная тема", "Қараңғы режим", "Dark theme")}
-              aria-pressed={dark}
-              onClick={() => {
-                setDark(!dark);
-                localStorage.theme = dark ? "light" : "dark";
-              }}
-            >
-              {dark ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
+            {languageControl}
+            {themeButton}
             {!rose && contrastButton}
             <button
               aria-label={user?.name || t("Войти", "Кіру", "Sign in")}
@@ -471,6 +477,23 @@ export default function Home() {
                 })[user.role] || user.role}</small>
                 <strong>{user.name}</strong>
                 <small>{user.email}</small>
+              </div>
+            </section>
+          )}
+          {modal === "profile" && user && (
+            <section className="profile-settings">
+              <h3>{t("Настройки", "Баптаулар", "Settings")}</h3>
+              <div>
+                {t("Язык", "Тіл", "Language")}
+                {languageControl}
+              </div>
+              <div>
+                {t("Тёмная тема", "Қараңғы режим", "Dark theme")}
+                {themeButton}
+              </div>
+              <div>
+                {t("Контраст", "Контраст", "Contrast")}
+                {contrastButton}
               </div>
             </section>
           )}
