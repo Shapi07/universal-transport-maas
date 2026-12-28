@@ -231,6 +231,7 @@ function WalkLeg({ walk, meters, title, t }) {
   );
 }
 export default function Planner({
+  extras,
   mapButton,
   mapFirst,
   setMapFirst,
@@ -856,6 +857,16 @@ export default function Planner({
       : mode
         ? types[iconFor(l)]
         : "№ " + l.number;
+  const chooseMode = (i) => {
+    setRegional(false);
+    if (i !== 3) showLocation(null);
+    M(i);
+    P(0);
+    K(false);
+  };
+  const walkMeters = (trip?.approach_m || 0) + (trip?.exit_m || 0)
+    + (trip?.walks || []).reduce((total, walk) => total + (walk?.meters || 0), 0);
+  const compact = extras && !full && mode === 0;
   const segmentsView = trip?.legs.map((l, i) => {
     const Icon = icons[iconFor(l)];
     return (
@@ -894,7 +905,9 @@ export default function Planner({
             <ChevronDown aria-hidden="true" />
           </button>
         )}
-      <aside id="journey-search" className="planner" hidden={full && !expanded}>
+      <aside id="journey-search" className={compact ? "planner compact" : "planner"} hidden={full && !expanded}>
+        {compact && <button className="rose-grip" aria-label={t("Прокрутить панель","Панельді айналдыру","Scroll panel")}
+          onClick={e => window.scrollTo({top: window.scrollY > 80 ? 0 : e.currentTarget.parentElement.offsetTop})} />}
         <div className="journey-title">
           <div>
             <div className="journey-city">
@@ -935,23 +948,21 @@ export default function Planner({
           role="group"
           aria-label={t("Транспорт", "Көлік", "Transport")}
         >
-          {types.map((name, i) => (
+          {types.map((name, i) => {
+            const Icon = icons[i];
+            return (
             <button
               key={i}
               aria-pressed={mode === i}
-              onClick={() => {
-                setRegional(false);
-                if (i !== 3) showLocation(null);
-                M(i);
-                P(0);
-                K(false);
-              }}
+              onClick={() => chooseMode(i)}
             >
-              <Vehicle mode={i} />
+              {extras && Icon ? <Icon /> : <Vehicle mode={i} />}
               {name}
             </button>
-          ))}
+          );})}
         </div>
+        {compact && <button className="rose-share" onClick={() => chooseMode(3)}><CarFront />{types[3]}</button>}
+        {!full && extras}
         {sharing ? (
           <CarPlanner
             {...{
@@ -1677,6 +1688,15 @@ export default function Planner({
                 onChange={setTier}
               />
             )}
+            {compact && trip && option && (
+              <div className="rose-summary">
+                <strong>{format(duration)}</strong>
+                <span>{segmentsView}</span>
+                {walkMeters > 0 &&
+                  <span><Footprints size={17}/>{Math.ceil(walkMeters / 75)} {minute}</span>}
+                <strong>{trip.estimate_kzt} ₸</strong>
+              </div>
+            )}
             <button
               className="primary"
               disabled={loading || result?.fare?.left === 0}
@@ -1691,6 +1711,7 @@ export default function Planner({
                   ? t("Ищем…", "Іздеу…", "Searching…")
                   : taxi && trip
                     ? t("Проверить заказ", "Тапсырысты тексеру", "Review ride")
+                    : compact && trip && option ? t("Показать маршрут","Бағытты көрсету","Show route")
                     : t("Найти маршрут", "Бағытты табу", "Find route")}
               <ArrowRight />
             </button>

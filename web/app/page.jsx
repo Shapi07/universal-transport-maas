@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import {
-  Download,
+  Download, Bell, WalletCards, UserRound,
   Map as MapIcon,
   MapPin,
   Clock3,
@@ -37,6 +37,15 @@ export default function Home() {
     [error, E] = useState(""),
     [busy, B] = useState(false),
     [reg, R] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const media = matchMedia("(max-width: 860px)");
+    const sync = () => setMobile(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  const rose = mobile && (!user || user.role === "PASSENGER");
   const [offline, setOffline] = useState(false);
   const [mapFirst, setMapFirst] = useState(false);
   const [options, setOptions] = useState({});
@@ -204,6 +213,7 @@ export default function Home() {
     );
   }
   const titles = {
+    wallet: t("Кошелёк", "Әмиян", "Wallet"),
     analytics: t("Аналитика", "Талдау", "Analytics"),
     notifications: t("Уведомления", "Хабарламалар", "Notifications"),
     reset: t(
@@ -231,7 +241,32 @@ export default function Home() {
     if (dy > 96) open("");
   }, true);
   const mapButton = useRef(null);
+  const installButton = !installed && (
+      <button
+        className="install-app"
+        aria-label={titles.install}
+        onClick={() => open("install")}
+      >
+        <Download />
+        <span>{t("Установить", "Орнату", "Install")}</span>
+      </button>
+    );
+  const contrastButton = (<button
+    aria-label={t("Контраст", "Контраст", "Contrast")}
+    aria-pressed={contrast}
+    onClick={() => {
+      C(!contrast);
+      localStorage.contrast = contrast ? "0" : "1";
+    }}
+  >
+    <Contrast />
+  </button>);
   const props = {
+    extras: rose && <div className="rose-tools">
+      <button onClick={() => open("board")}><Clock3 />{titles.board}</button>
+      {installButton}
+      {contrastButton}
+    </div>,
     mapButton,
     mapFirst,
     setMapFirst,
@@ -246,7 +281,7 @@ export default function Home() {
   };
   return (
     <div
-      className={["shell", dark ? "dark" : "", contrast ? "contrast" : ""]
+      className={["shell", rose ? "rose" : "", dark ? "dark" : "", contrast ? "contrast" : ""]
         .filter(Boolean)
         .join(" ")}
     >
@@ -266,17 +301,23 @@ export default function Home() {
           </a>
           {!driver && (
             <nav aria-label={t("Навигация", "Навигация", "Navigation")}>
-              {[
+              {(rose ? [
+                [MapIcon, t("Карта","Карта","Map"), "map"],
+                [Ticket, t("Билеты","Билеттер","Tickets"), "passes"],
+                [WalletCards, titles.wallet, "wallet"],
+                [UserRound, titles.profile, "profile"],
+              ] : [
                 [Route, t("Маршруты", "Бағыттар", "Routes"), ""],
                 [MapIcon, t("На карте", "Картада", "Map view"), "map"],
                 [Clock3, titles.board, "board"],
                 user && user.role !== "PASSENGER"
                   ? [Settings2, titles.staff, "staff"]
                   : [Ticket, titles.passes, "passes"],
-              ].map(([Icon, label, id]) => (
+              ]).map(([Icon, label, id]) => (
                 <button
                   key={id}
-                  className={id === "map" ? "map-tab" : modal === id ? "active" : ""}
+                  aria-label={id === "passes" ? titles.passes : undefined}
+                  className={id === "map" ? (rose && !modal ? "map-tab active" : "map-tab") : modal === id ? "active" : ""}
                   aria-current={modal === id ? "page" : undefined}
                   onClick={() => {
                     if (id === "map") return mapButton.current?.click();
@@ -284,7 +325,7 @@ export default function Home() {
                       setMapFirst(false);
                       window.scrollTo({ top: 0, behavior: "instant" });
                     }
-                    if (id === "passes" && !user) open("auth", "passes");
+                    if (["passes","profile","wallet"].includes(id) && !user) open("auth", id);
                     else open(id);
                   }}
                 >
@@ -292,19 +333,11 @@ export default function Home() {
                   {label}
                 </button>
               ))}
-              {!installed && (
-                <button
-                  className="install-app"
-                  aria-label={titles.install}
-                  onClick={() => open("install")}
-                >
-                  <Download />
-                  <span>{t("Установить", "Орнату", "Install")}</span>
-                </button>
-              )}
+              {!rose && installButton}
             </nav>
           )}
           <div className="tools">
+            {rose && !inbox.enabled && <button aria-label={titles.notifications} onClick={() => open("auth", "notifications")}><Bell /></button>}
             {inbox.enabled && (
               <InboxBell
                 inbox={inbox}
@@ -351,16 +384,7 @@ export default function Home() {
             >
               {dark ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-            <button
-              aria-label={t("Контраст", "Контраст", "Contrast")}
-              aria-pressed={contrast}
-              onClick={() => {
-                C(!contrast);
-                localStorage.contrast = contrast ? "0" : "1";
-              }}
-            >
-              <Contrast />
-            </button>
+            {!rose && contrastButton}
             <button
               aria-label={user?.name || t("Войти", "Кіру", "Sign in")}
               className="login"
@@ -449,7 +473,7 @@ export default function Home() {
               </div>
             </section>
           )}
-          {(modal === "profile" || modal === "passes") && (
+          {(modal === "profile" || modal === "passes" || modal === "wallet") && (
             <Wallet
               key={
                 modal +

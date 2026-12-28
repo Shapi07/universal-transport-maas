@@ -2,6 +2,7 @@ import "@fontsource-variable/noto-sans";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
+import "./rose.css";
 export const viewport = {
   width: "device-width",
   initialScale: 1,

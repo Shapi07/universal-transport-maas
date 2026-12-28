@@ -1,0 +1,330 @@
+/* Rose Glass 2.0 — passenger phone layout */
+.rose {
+  --petal: linear-gradient(165deg, #ffdfec, #ffa8ca);
+  --frost: #fff9fbee;
+  --edge: #ffffffd9;
+  --tint: #ffffffad;
+}
+.rose.dark {
+  --frost: #19171df2;
+  --edge: #ffffff24;
+  --tint: #ffffff0d;
+}
+.shell.rose > header {
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 auto;
+  background: none;
+  box-shadow: none;
+  border: none;
+  z-index: 30;
+  pointer-events: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rose header .bar {
+  height: 70px;
+  padding: 10px;
+  gap: 4px;
+  background: none;
+}
+.rose header :is(.brand, button, .lang, nav) {
+  pointer-events: auto;
+}
+.rose header .brand,
+.rose header .tools > :is(button, label) {
+  background: var(--frost);
+  border: 1px solid var(--edge);
+  box-shadow: 0 3px 13px #33192e22;
+  border-radius: 32px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.rose header .brand {
+  padding: 0 10px 0 6px;
+  font-size: 16px;
+  gap: 4px;
+}
+.rose .bar .brand svg {
+  width: 30px;
+}
+.rose .bar .tools {
+  gap: 4px;
+  margin-left: auto;
+}
+.rose .bar .tools .login,
+.shell.rose:not(.contrast) .bar nav button.active,
+.rose:not(.contrast) .planner .modes button[aria-pressed="true"],
+.rose:not(.contrast) .planner.compact > .primary {
+  background: var(--petal);
+  color: #28141e;
+  border: 1px solid #ffffff66;
+  box-shadow:
+    inset 0 1px 1px #fff8,
+    0 4px 14px #cb558422;
+}
+.rose .bar nav {
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 32px;
+}
+.rose .bar nav button {
+  flex: 1;
+  border-radius: 26px;
+}
+.rose .journey-home {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 calc(105px + env(safe-area-inset-bottom));
+  gap: 0;
+}
+.rose.shell .journey-home > .mapbox:not(.fullscreen) {
+  order: -12;
+  width: 100%;
+  height: max(250px, calc(100dvh - 386px - env(safe-area-inset-bottom)));
+  margin: 0 0 -28px;
+  border-radius: 0;
+  border: none;
+}
+.rose .mapbox:not(.fullscreen) :is(.zoom, .layers, .expand, .path-key) {
+  display: none;
+}
+.rose .mapbox:not(.fullscreen) .locate {
+  bottom: 52px;
+  right: 14px;
+  border-radius: 50%;
+}
+.rose .mapbox:not(.fullscreen) .attrib {
+  bottom: 30px;
+}
+.rose.shell .journey-home > .contents > .planner {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 10px;
+  z-index: 2;
+  padding: 0 14px 24px;
+  border-radius: 30px 30px 0 0;
+  background: var(--frost);
+  border: 1px solid var(--edge);
+  box-shadow: 0 -5px 26px #36122b16;
+}
+.rose .journey-home:not(:has(> .mapbox)) {
+  padding-top: 76px;
+}
+.rose .planner:not(.compact) .journey-title {
+  margin-top: 18px;
+}
+.rose-grip {
+  order: -10;
+  min-height: 44px;
+  margin: -10px auto -18px;
+  width: 80px;
+  display: grid;
+  place-items: center;
+}
+.rose-grip:before {
+  content: "";
+  width: 42px;
+  height: 5px;
+  border-radius: 8px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.rose .planner.compact .modes {
+  order: -9;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  background: var(--tint);
+  border-radius: 28px;
+  border: 1px solid var(--edge);
+}
+.rose .planner.compact .modes button {
+  flex-direction: row;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 24px;
+  font-size: 14px;
+}
+.rose .planner.compact .modes button:last-child {
+  display: none;
+}
+.rose .planner.compact .points {
+  order: -8;
+  background: var(--tint);
+  border-radius: 20px;
+}
+.rose .planner.compact .point {
+  padding-block: 0;
+}
+.rose .planner.compact .swap {
+  border-radius: 50%;
+}
+.rose-summary,
+.rose-tools,
+.rose-share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--tint);
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+}
+.rose-summary {
+  order: -7;
+  min-height: 48px;
+  white-space: nowrap;
+  flex-wrap: wrap;
+}
+.rose-summary > span,
+.rose-tools button,
+.rose-share {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.rose-summary > span {
+  flex-wrap: wrap;
+}
+.rose-summary .tag {
+  background: var(--petal);
+  color: #321323;
+  border-radius: 14px;
+}
+.rose-share {
+  justify-content: center;
+  min-height: 44px;
+}
+.rose .planner.compact > .primary {
+  order: -6;
+  min-height: 52px;
+  border-radius: 24px;
+  margin: 0 0 74px;
+  font-size: 17px;
+}
+.rose .compact .journey-title {
+  margin-top: 6px;
+}
+@media (max-width: 365px) {
+  .rose header .brand span {
+    display: none;
+  }
+  .rose header .brand {
+    padding: 0;
+  }
+  .rose .planner.compact .modes button {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rose.shell {
+    --frost: var(--surface);
+    --tint: var(--surface);
+  }
+}
+
+.rose .compact .point label {
+  padding: 4px 0;
+}
+.rose .compact .point:first-child:before {
+  top: 17px;
+}
+.rose .compact .point:first-child:after {
+  top: 34px;
+  height: 30px;
+}
+.rose .compact .point:nth-child(2):before {
+  top: 68px;
+  background: #ea548d;
+}
+.rose .mapbox:not(.fullscreen) .pin-picker[aria-pressed="false"] {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+  left: 10px;
+  transform: none;
+  bottom: 54px;
+}
+.rose .mapbox:not(.fullscreen) .pin-picker.drop-pin[aria-pressed="false"] {
+  bottom: 103px;
+}
+.rose .pin-picker[aria-pressed="false"]:before {
+  content: "A";
+  font-size: 16px;
+}
+.rose .pin-picker.drop-pin[aria-pressed="false"]:before {
+  content: "B";
+}
+.rose .mapbox:not(.fullscreen) .pin-picker[aria-pressed="true"] {
+  bottom: 55px;
+}
+.rose .rose-summary .tag {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.rose .rose-summary strong {
+  font-size: 15px;
+}
+.rose .rose-summary > span:nth-child(2) {
+  flex: 1;
+  justify-content: center;
+}
+.rose .rose-tools button {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+.rose .compact > :is(.nearby, .near-results) {
+  order: -4;
+}
+.rose .journey-home {
+  scroll-padding-bottom: 100px;
+}
+.rose :is(input, button) {
+  scroll-margin-bottom: 100px;
+}
+.rose.contrast {
+  --frost: var(--surface);
+  --tint: var(--surface);
+}
+.rose.shell .journey-home > .mapbox:not(.fullscreen) {
+  min-height: 0;
+}
+.rose .mapbox:not(.fullscreen) .traffic-controls {
+  left: auto;
+  right: 10px;
+  top: 70px;
+  transform: none;
+  flex-direction: column;
+}
+.rose .mapbox:not(.fullscreen) .traffic-controls > * {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  font-size: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+.rose .mapbox:not(.fullscreen) .stop-picker {
+  font-size: 0;
+  appearance: none;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23bc467a' stroke-width='2'%3E%3Cpath d='M2 5h3m3 0h10M2 10h3m3 0h10M2 15h3m3 0h10'/%3E%3C/svg%3E")
+    center no-repeat;
+}
+.rose .stop-picker option {
+  font-size: 16px;
+}
+.rose .mapbox:not(.fullscreen) .locate {
+  top: auto;
+  right: 10px;
+}

@@ -316,7 +316,9 @@ export default function Map({
       engine.fit(coords, {
         left: side,
         right: side,
-        top: Math.min(h * 0.25, 100),
+        top: node.current.closest(".rose .journey-home > .mapbox:not(.fullscreen)")
+          ? Math.min(h * 0.4, 110)
+          : Math.min(h * 0.25, 100),
         bottom: Math.min(h * 0.18, 88),
       });
     };
