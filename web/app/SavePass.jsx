@@ -52,6 +52,8 @@ export default function SavePass({ b, t, offline }) {
           ref={code}
           value={b.qr_code_payload}
           size={182}
+          bgColor="#ffffff"
+          fgColor="#000000"
           marginSize={4}
           title={"Demo QR " + b.booking_reference}
         />

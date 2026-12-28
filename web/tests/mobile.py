@@ -131,6 +131,13 @@ with sync_playwright() as pw:
         page.locator("dialog .primary").tap()
         card = page.locator(".pass").first
         qr = card.locator(".qr-display")
+        if name == "webkit":
+            # Check the dark pass alongside Chromium's light pass.
+            page.locator("dialog").get_by_role("button", name="Закрыть").first.tap()
+            page.locator(".theme-toggle").tap()
+            page.locator(".shell.dark").wait_for()
+            page.get_by_role("button", name="Мои билеты", exact=True).first.tap()
+        assert qr.locator("svg").evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(255, 255, 255)"
         qr.tap()
         assert qr.get_attribute("aria-expanded") == "true"
         assert card.evaluate("el => el.scrollWidth <= el.clientWidth + 1")

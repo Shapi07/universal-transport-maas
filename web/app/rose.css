@@ -504,3 +504,146 @@
     bottom: 47px;
   }
 }
+
+/* Tickets and wallet */
+.shell:not(.contrast)
+  dialog:is(
+    [data-panel="wallet"],
+    [data-panel="passes"],
+    [data-panel="profile"]
+  ) {
+  --collection:
+    radial-gradient(ellipse 74% 130% at 110% -45%, #ff9dc572, transparent),
+    linear-gradient(125deg, var(--surface), var(--soft));
+  --folio:
+    radial-gradient(
+      ellipse 65% 130% at 99% 100%,
+      transparent 53%,
+      #fff6 54%,
+      transparent 55%,
+      transparent 70%,
+      #fff5 71%,
+      transparent 72%
+    ),
+    linear-gradient(125deg, #ffebf2, #ffafcd);
+  background: var(--collection);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+}
+.shell.dark:not(.contrast) dialog[data-panel] {
+  --folio:
+    radial-gradient(
+      ellipse 65% 130% at 99% 100%,
+      transparent 53%,
+      #ffd8e739 54%,
+      transparent 55%,
+      transparent 70%,
+      #ffd8e72b 71%,
+      transparent 72%
+    ),
+    linear-gradient(125deg, #211a22, #69354d);
+}
+.shell:not(.contrast)
+  dialog[data-panel]
+  :is(.wallet-card, .pass.stack, .profile-edit, .profile-settings) {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px var(--rim),
+    0 8px 22px #4912290d;
+}
+.shell:not(.contrast)
+  dialog[data-panel]
+  :is(.wallet-card .wallet-head, .pass-strip, .profile-identity) {
+  background: var(--folio);
+  color: var(--ink);
+}
+.shell:not(.contrast) dialog .pass-strip small {
+  color: inherit;
+  letter-spacing: 0.04em;
+}
+.shell dialog[data-panel="wallet"] .wallet-head {
+  padding: 22px;
+  gap: 12px;
+}
+.shell dialog[data-panel="wallet"] .wallet-head strong {
+  font-size: clamp(30px, 9vw, 44px);
+  line-height: 1.15;
+}
+.shell dialog[data-panel="wallet"] .wallet-head svg:last-child {
+  width: 24px;
+}
+.shell .wallet-card .wallet-head[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.shell .wallet-card .wallet-add button {
+  min-height: 46px;
+  border-radius: 18px;
+}
+.shell .wallet-card ol {
+  padding: 0;
+  margin: 0;
+}
+.shell .wallet-card li {
+  padding-block: 14px;
+  gap: 9px;
+  font-size: 14px;
+}
+.shell .wallet-card li:last-child {
+  border: 0;
+}
+.shell .wallet-card .operation-icon {
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.shell:not(.contrast) .wallet-card .operation-icon {
+  background: var(--soft);
+  color: var(--accent);
+}
+.shell .pass-strip b {
+  border-radius: 24px;
+  padding: 6px 10px;
+  background: #ffffff36;
+  font-variant-numeric: tabular-nums;
+}
+.shell .pass .qr-display {
+  position: relative;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 2px dashed var(--border);
+}
+.shell .pass .qr-display svg {
+  background-color: white;
+  color: black;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 5px white,
+    0 7px 24px #52142e20;
+}
+.shell .pass .qr-display span {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  border-radius: 25px;
+  border: 1px solid var(--border);
+}
+.shell:not(.contrast) .pass .save-pass {
+  border-radius: 22px;
+  background: var(--cab-rose);
+  color: #321526;
+}
+@media (max-width: 860px) {
+  .shell:not(.contrast)
+    dialog:is(
+      [data-panel="wallet"],
+      [data-panel="passes"],
+      [data-panel="profile"]
+    ) {
+    border-radius: 28px 28px 0 0;
+  }
+}

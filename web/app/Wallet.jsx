@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { WalletCards, ChevronDown } from "lucide-react";
 import { api } from "./planner.mjs";
 
-export default function Wallet({ t, user, price }) {
+export default function Wallet({ t, user, price, initiallyOpen = false }) {
   const [data, set] = useState(null),
     [error, fail] = useState(false),
     [busy, wait] = useState(false);
-  const [expanded, expand] = useState(false);
+  const [expanded, expand] = useState(initiallyOpen);
   const pending = useRef(null);
   const passenger = user?.role === "PASSENGER";
   const locale = t("ru-KZ", "kk-KZ", "en-GB");
@@ -116,6 +116,7 @@ export default function Wallet({ t, user, price }) {
           <h3>
             {t("История операций", "Операциялар тарихы", "Transaction history")}
           </h3>
+          {!data.items.length && <small>{t("Операций пока нет", "Әзірге операция жоқ", "No transactions yet")}</small>}
           <ol>
             {data.items.map((row) => (
               <li key={row.id} data-operation={row.kind}>

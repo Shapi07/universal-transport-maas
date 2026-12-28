@@ -435,6 +435,7 @@ export default function Home() {
         )}
       </main>
       <dialog
+        data-panel={modal}
         ref={dialog}
         aria-labelledby="title"
         onCancel={() => open("")}
@@ -475,6 +476,7 @@ export default function Home() {
           )}
           {(modal === "profile" || modal === "passes" || modal === "wallet") && (
             <Wallet
+              initiallyOpen={modal === "wallet"}
               key={
                 modal +
                 "-" +
