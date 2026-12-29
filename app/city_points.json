@@ -7380,35 +7380,35 @@
   "45/42": {
     "name": "Томенги такта",
     "pos": [
-      57.103043,
-      50.2871457
+      57.0937202,
+      50.2854236
     ],
     "label": "Томенги такта",
-    "source": "https://busti.me/aktobe/bus-45/",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/6703827744/",
     "platform": true,
-    "estimate": false
+    "estimate": true
   },
   "45/43": {
     "name": "Юго-Запад-2",
     "pos": [
-      57.1073305,
-      50.2879125
+      57.1073426,
+      50.2877968
     ],
     "label": "Юго-Запад-2",
-    "source": "https://busti.me/aktobe/bus-45/",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1719359340/",
     "platform": true,
-    "estimate": false
+    "estimate": true
   },
   "45/44": {
     "name": "Детская больница",
     "pos": [
-      57.1136585,
-      50.2889556
+      57.113612,
+      50.288833
     ],
     "label": "Детская больница",
-    "source": "https://busti.me/aktobe/bus-45/",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/2033344376/",
     "platform": true,
-    "estimate": false
+    "estimate": true
   },
   "45/45": {
     "name": "Юго-Запад-1 (Жадыра)",
@@ -8238,23 +8238,23 @@
   "51/0": {
     "label": "Областная больница",
     "pos": [
-      57.058536,
-      50.2819506
+      57.0587893,
+      50.2821636
     ],
-    "source": "https://busti.me/aktobe/bus-21/",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/6198490419/",
     "platform": true,
     "name": "Областная больница",
     "estimate": true
   },
   "51/1": {
-    "label": "Областная больница",
-    "pos": [
-      57.058536,
-      50.2819506
-    ],
-    "source": "https://busti.me/aktobe/bus-21/",
-    "platform": true,
     "name": "Областная больница",
+    "pos": [
+      57.0616283,
+      50.2797635
+    ],
+    "label": "Областная больница",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3115977077/",
+    "platform": true,
     "estimate": true
   },
   "51/3": {
@@ -8280,35 +8280,35 @@
     "estimate": true
   },
   "51/5": {
-    "label": "Томенги такта",
-    "pos": [
-      57.0927953,
-      50.285319
-    ],
-    "source": "https://busti.me/aktobe/bus-21/",
-    "platform": true,
     "name": "Томенги такта",
+    "pos": [
+      57.0937202,
+      50.2854236
+    ],
+    "label": "Томенги такта",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/6703827744/",
+    "platform": true,
     "estimate": true
   },
   "51/7": {
     "name": "Юго-Запад-2",
     "pos": [
-      57.1073305,
-      50.2879125
+      57.1073426,
+      50.2877968
     ],
     "label": "Юго-Запад-2",
-    "source": "https://busti.me/aktobe/bus-45/",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1719359340/",
     "platform": true,
     "estimate": true
   },
   "51/8": {
     "name": "Детская больница",
     "pos": [
-      57.1136585,
-      50.2889556
+      57.113612,
+      50.288833
     ],
     "label": "Детская больница",
-    "source": "https://busti.me/aktobe/bus-45/",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/2033344376/",
     "platform": true,
     "estimate": true
   },
@@ -8378,14 +8378,14 @@
     "estimate": true
   },
   "51/46": {
-    "label": "3-ші шағын аудан",
-    "pos": [
-      57.3539306,
-      50.3252156
-    ],
-    "source": "https://www.openstreetmap.org/node/13137638394",
-    "platform": true,
     "name": "3-й микрорайон",
+    "pos": [
+      57.3553574,
+      50.3249715
+    ],
+    "label": "3-й микрорайон",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/4038967410/",
+    "platform": true,
     "estimate": true
   },
   "51/48": {
@@ -8400,14 +8400,14 @@
     "estimate": true
   },
   "51/49": {
-    "label": "4-ші шағын аудан",
-    "pos": [
-      57.3714493,
-      50.3209342
-    ],
-    "source": "https://www.openstreetmap.org/node/13369304783",
-    "platform": true,
     "name": "4-микрорайон",
+    "pos": [
+      57.370233,
+      50.3212854
+    ],
+    "label": "4-й микрорайон",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/4507860991/",
+    "platform": true,
     "estimate": true
   },
   "51/50": {
@@ -8565,14 +8565,14 @@
     "estimate": true
   },
   "51/21": {
-    "label": "Карасай Батыра",
-    "pos": [
-      57.2062633,
-      50.2875125
-    ],
-    "source": "https://busti.me/aktobe/bus-52/",
-    "platform": true,
     "name": "Карасай Батыра",
+    "pos": [
+      57.2052716,
+      50.2881464
+    ],
+    "label": "Улица Карасай Батыра",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1543156019/",
+    "platform": true,
     "estimate": true
   },
   "51/22": {
@@ -8653,14 +8653,14 @@
     "estimate": true
   },
   "51/32": {
-    "label": "Школа 46",
-    "pos": [
-      57.2804917,
-      50.290178
-    ],
-    "source": "https://busti.me/aktobe/bus-52/",
-    "platform": true,
     "name": "Школа №46",
+    "pos": [
+      57.2790351,
+      50.2900579
+    ],
+    "label": "Школа № 46",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3099492601/",
+    "platform": true,
     "estimate": true
   },
   "51/33": {
@@ -8686,25 +8686,25 @@
     "estimate": true
   },
   "51/35": {
-    "label": "Ипподром",
-    "pos": [
-      57.3000079,
-      50.2985048
-    ],
-    "source": "https://busti.me/aktobe/bus-52/",
-    "platform": true,
     "name": "Ипподром",
+    "pos": [
+      57.3011137,
+      50.2991103
+    ],
+    "label": "Ипподром",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1725247460/",
+    "platform": true,
     "estimate": true
   },
   "51А/0": {
-    "label": "4-ші шағын аудан",
-    "pos": [
-      57.3701658,
-      50.3212881
-    ],
-    "source": "https://www.openstreetmap.org/node/13369304784",
-    "platform": true,
     "name": "4-микрорайон",
+    "pos": [
+      57.3714426,
+      50.3208853
+    ],
+    "label": "4-й микрорайон",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/4507860811/",
+    "platform": true,
     "estimate": true
   },
   "51А/1": {
@@ -8719,25 +8719,25 @@
     "estimate": true
   },
   "51А/3": {
-    "label": "3-ші шағын аудан",
-    "pos": [
-      57.3552868,
-      50.3249793
-    ],
-    "source": "https://www.openstreetmap.org/node/13137638395",
-    "platform": true,
     "name": "3-й микрорайон",
+    "pos": [
+      57.3539481,
+      50.3252122
+    ],
+    "label": "3-й микрорайон",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/4038967510/",
+    "platform": true,
     "estimate": true
   },
   "51А/80": {
-    "label": "3-ші шағын аудан",
-    "pos": [
-      57.3539306,
-      50.3252156
-    ],
-    "source": "https://www.openstreetmap.org/node/13137638394",
-    "platform": true,
     "name": "3-й микрорайон",
+    "pos": [
+      57.3553574,
+      50.3249715
+    ],
+    "label": "3-й микрорайон",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/4038967410/",
+    "platform": true,
     "estimate": true
   },
   "51А/82": {
@@ -8908,31 +8908,34 @@
   "51А/40": {
     "name": "Ж/д управление",
     "pos": [
-      57.1554281,
-      50.2883398
+      57.1538717,
+      50.2865293
     ],
-    "source": "https://www.openstreetmap.org/node/2926897630",
-    "label": "ЖД управление",
+    "label": "Железнодорожное управление",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1543156117/",
+    "platform": true,
     "estimate": true
   },
   "51А/46": {
     "name": "Набережная",
     "pos": [
-      57.194029,
-      50.2843268
+      57.1940596,
+      50.2843166
     ],
-    "source": "https://www.openstreetmap.org/node/4520113368",
     "label": "Набережная",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1543156034/",
+    "platform": true,
     "estimate": true
   },
   "51А/47": {
     "name": "Керуен сити",
     "pos": [
-      57.1927567,
-      50.2908981
+      57.1957097,
+      50.2897286
     ],
-    "source": "https://www.openstreetmap.org/node/5387311860",
-    "label": "KeruenCity",
+    "label": "ТЦ Керуен",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1543156031/",
+    "platform": true,
     "estimate": true
   },
   "51А/63": {
@@ -9367,12 +9370,12 @@
   "51/36": {
     "name": "Школа-интернат",
     "pos": [
-      57.3024416,
-      50.3004613
+      57.3059285,
+      50.3029991
     ],
-    "label": "Есет Батыра интернат",
-    "source": "https://busti.me/aktobe/bus-2/",
-    "platform": false,
+    "label": "Школа-интернат имени Есет Батыра",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1825662121/",
+    "platform": true,
     "estimate": true
   },
   "51А/53": {
@@ -9384,6 +9387,83 @@
     "source": "https://busti.me/aktobe/bus-42/",
     "platform": true,
     "name": "Сады",
+    "estimate": true
+  },
+  "51/6": {
+    "name": "Шестихатка",
+    "pos": [
+      57.103106,
+      50.2870099
+    ],
+    "label": "Шестихатка",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/1960907088/",
+    "platform": true,
+    "estimate": true
+  },
+  "51/38": {
+    "name": "Автокалашык 1",
+    "pos": [
+      57.3134501,
+      50.3090291
+    ],
+    "label": "Автогородок 1",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3093558581/",
+    "platform": true,
+    "estimate": true
+  },
+  "51/39": {
+    "name": "Автокалашык 2",
+    "pos": [
+      57.3165208,
+      50.3115645
+    ],
+    "label": "Автогородок 2",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3093563691/",
+    "platform": true,
+    "estimate": true
+  },
+  "51/41": {
+    "name": "1-й микрорайон",
+    "pos": [
+      57.3291277,
+      50.3132644
+    ],
+    "label": "1-й микрорайон",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3483143945/",
+    "platform": true,
+    "estimate": true
+  },
+  "51/44": {
+    "name": "25-й",
+    "pos": [
+      57.3443812,
+      50.3196439
+    ],
+    "label": "Дом № 25",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3093579571/",
+    "platform": true,
+    "estimate": true
+  },
+  "51А/5": {
+    "name": "25-й",
+    "pos": [
+      57.3438206,
+      50.3195219
+    ],
+    "label": "Дом № 25",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3093579771/",
+    "platform": true,
+    "estimate": true
+  },
+  "51А/78": {
+    "name": "25-й",
+    "pos": [
+      57.3443812,
+      50.3196439
+    ],
+    "label": "Дом № 25",
+    "source": "https://yandex.kz/maps/ru/20273/aktobe/stops/3093579571/",
+    "platform": true,
     "estimate": true
   }
 }

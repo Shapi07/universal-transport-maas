@@ -8,9 +8,9 @@ from app.services.mobility import addresses, edge_seconds, distance
 
 
 def test_gap_time_uses_road():
-    path = PATHS["roads"]["51/36>40"]
+    path = PATHS["roads"]["51/36>38"]
     metres = sum(distance(a,b) for a,b in zip(path,path[1:]))
-    assert sum(edge_seconds("51", i) for i in range(36,40)) == round(metres/5)+100
+    assert sum(edge_seconds("51", i) for i in range(36,38)) == round(metres/5)+50
 
 
 def test_local_address_variants():
@@ -74,7 +74,17 @@ def test_map_review():
     from scripts.audit_map import audit
     from app.services.city import PATTERNS
     issues = audit()
-    assert not any(item["issue"] == "invalid" for item in issues)
+    assert not any(item["issue"] in {"invalid", "gap", "off_route"} for item in issues)
     assert len(PATTERNS) >= 16
-    assert sum(item["issue"] == "missing" for item in issues) <= 36
-    assert sum(item["issue"] == "road" for item in issues) <= 5
+    assert sum(item["issue"] == "missing" for item in issues) <= 29
+    assert {item["key"] for item in issues if item["issue"] == "road"} <= {"46/43"}
+
+def test_aktobe_directional_platforms():
+    from app.services.city import PLATFORMS, PATHS
+    for key in ("51/6", "51/38", "51/39", "51/41", "51/44", "51А/5", "51А/78"):
+        assert PLATFORMS[key]["platform"]
+    for a, b in (("51А/35", "51А/47"), ("51А/3", "51А/80"), ("51А/5", "51А/78")):
+        assert PLATFORMS[a]["pos"] != PLATFORMS[b]["pos"]
+    assert PLATFORMS["51/46"]["pos"] == PLATFORMS["51А/80"]["pos"]
+    assert PLATFORMS["51/36"]["pos"][0] > 57.305
+    assert "51/7" in PATHS["roads"]

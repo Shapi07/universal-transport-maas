@@ -103,12 +103,30 @@ for walking, output in [(False, roads), (True, walks)]:
     def alternative(start, end):
         # A nearby service road can be disconnected or require a very long U-turn.
         def close(pos):
-            return [n for n in candidates_for(pos)[:5] if distance(nodes[n], pos) <= 120]
+            return [n for n in candidates_for(pos)[:12] if distance(nodes[n], pos) <= 120]
         pairs = [(distance(nodes[a], start)+distance(nodes[b], end), a, b)
                  for a in close(start) for b in close(end) if a != b]
         for _, a, b in sorted(pairs):
             path = route(edges, a, b)
             if path and sum(distance(x,y) for x,y in zip(path,path[1:])) <= max(1100,3*distance(start,end)):
+                return [[round(x,6), round(y,6)] for x,y in path]
+        return []
+
+    def continuous(start, end, previous, target=None):
+        # Prefer the same road node on arrival and departure at a platform.
+        if not previous:
+            return []
+        a = next((n for n in candidates_for(start)
+                  if distance(nodes[n], previous[-1]) < 0.1), None)
+        if a is None:
+            return []
+        for b in candidates_for(end)[:12]:
+            if distance(nodes[b], end) > 120:
+                break
+            if target and distance(nodes[b], target) >= 0.1:
+                continue
+            path = route(edges, a, b)
+            if len(path) > 1 and sum(distance(x,y) for x,y in zip(path,path[1:])) <= max(1100,3*distance(start,end)):
                 return [[round(x,6), round(y,6)] for x,y in path]
         return []
 
@@ -129,6 +147,7 @@ for walking, output in [(False, roads), (True, walks)]:
         return [[round(x,6), round(y,6)] for x,y in path]
 
     for number, pattern in patterns.items():
+        previous = prior_key = prior_start = None
         ids = pattern['stops']
         for i, name in enumerate(ids):
             key = number + '/' + str(i)
@@ -144,8 +163,17 @@ for walking, output in [(False, roads), (True, walks)]:
                 if start == end:
                     continue
                 path = connect(start, end) or alternative(start,end)
+                if previous and (not path or path[0] != previous[-1]):
+                    path = continuous(start, end, previous) or path
+                if previous and path and path[0] != previous[-1]:
+                    revised = continuous(prior_start, start, [previous[0]], path[0])
+                    if revised:
+                        roads[prior_key] = revised
+                previous = path
+                prior_key = key if j == i+1 else f"{key}>{j}"
+                prior_start = start
                 if path:
-                    roads[key if j == i+1 else f"{key}>{j}"] = path
+                    roads[prior_key] = path
             elif i:
                 for other, p in patterns.items():
                     for j, target in enumerate(p['stops'][:-1]):

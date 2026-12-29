@@ -265,3 +265,6 @@ Admin → Trips uses GET /api/admin/incidents (10 rows per page, exact MAAS refe
 
 ### Sprint 3.6.2
 Retry missed transfers inside the seat-release transaction after cancellation or capacity growth. Keep candidate locks ordered. Apply a complete plan only, without changing QR or settlement. Notification kind recovered and audit action connection_recovered. Focused tests cover two waiting bookings for one seat, duplicate actions, and a blocked onward taxi. Local WebKit and Chromium phone profiles verified live pass and inbox updates.
+
+### Sprint 3.6.3
+Audit with python -m scripts.audit_map. Match platforms by direction and occurrence, never by name alone. Rebuild with python scripts/build_city_paths.py .. using local osm-*.json extracts. 867 positions mapped, 29 missing, 144 estimated. See docs/stops-to-verify.md for differences and the remaining road on 46.
