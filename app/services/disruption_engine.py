@@ -1,7 +1,7 @@
 """Booking-specific connection recovery; published route times remain immutable."""
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, tuple_
 
 from app.models import TaxiRide, Booking, BookingSegment, DisruptionLog, RouteSegment
 from app.services.audit import record
@@ -9,7 +9,15 @@ from app.services import notifications
 from app.services.booking import ACTIVE, _lock_segments, _seat_counts, _capacity
 from app.services.operations import require_segment_actor
 from app.services.walking_transfers import WalkingTransfers
-from app.timeutils import departure_at, local_time
+from app.timeutils import AKTOBE_TZ, departure_at, local_time
+
+
+def _compatible(route, candidate):
+    if route.operator_name != "Aktobe Intercity Demo":
+        return True
+    # Do not change coach class or move an intercity ticket to another day.
+    return (candidate.operator_name == route.operator_name and candidate.route_name == route.route_name
+            and local_time(candidate.departure_time)[:10] == local_time(route.departure_time)[:10])
 
 
 def _replacement(db, booking, leg, ready, previous, walking):
@@ -23,11 +31,8 @@ def _replacement(db, booking, leg, ready, previous, walking):
     )))
     candidates.sort(key=lambda candidate: (departure_at(candidate), candidate.id))
     for candidate in candidates:
-        if route.operator_name == "Aktobe Intercity Demo":
-            # Never silently change the coach class or move a passenger to another day.
-            if (candidate.operator_name != route.operator_name or candidate.route_name != route.route_name
-                    or local_time(candidate.departure_time)[:10] != local_time(route.departure_time)[:10]):
-                continue
+        if not _compatible(route, candidate):
+            continue
         required = ready
         if previous:
             required = max(required, previous.arrival_time + timedelta(minutes=walking.minimum(previous.route_segment, candidate).minutes))
@@ -36,6 +41,109 @@ def _replacement(db, booking, leg, ready, previous, walking):
         if _seat_counts(db, {candidate.id})[candidate.id] < _capacity(db, candidate):
             return candidate
     return None
+
+
+def _key(route):
+    return route.origin, route.destination, route.transport_type.upper()
+
+
+def lock_for_release(db, released_ids):
+    """Lock in checkout order, including possible replacements only when someone is waiting."""
+    today = datetime.now(AKTOBE_TZ).replace(hour=0, minute=0, second=0, microsecond=0)
+    midnight = today.replace(tzinfo=None) - today.utcoffset()
+    key = tuple_(RouteSegment.origin, RouteSegment.destination, func.upper(RouteSegment.transport_type))
+    released = select(RouteSegment.origin, RouteSegment.destination, func.upper(RouteSegment.transport_type)).where(
+        RouteSegment.id.in_(released_ids), func.upper(RouteSegment.transport_type).in_(("BUS", "TRAIN", "TAXI")),
+        ~RouteSegment.id.in_(select(TaxiRide.segment_id)),
+    )
+    waiting = select(BookingSegment.booking_id).join(Booking).join(RouteSegment, BookingSegment.route_segment_id == RouteSegment.id).where(
+        func.lower(Booking.status).in_(ACTIVE), BookingSegment.segment_status == "missed_connection",
+        BookingSegment.scheduled_pickup_time >= midnight, key.in_(released),
+    )
+    ids = list(db.scalars(waiting.distinct()))
+    if not ids:
+        return _lock_segments(db, released_ids), [], []
+    affected = select(RouteSegment.origin, RouteSegment.destination, func.upper(RouteSegment.transport_type)).join(
+        BookingSegment, BookingSegment.route_segment_id == RouteSegment.id
+    ).where(BookingSegment.booking_id.in_(ids), BookingSegment.segment_status == "missed_connection")
+    candidates = set(db.scalars(select(RouteSegment.id).where(
+        key.in_(affected), ~RouteSegment.id.in_(select(TaxiRide.segment_id)),
+        RouteSegment.arrival_time > RouteSegment.departure_time,
+        RouteSegment.arrival_time > midnight,
+    )))
+    locked = _lock_segments(db, sorted(candidates.union(released_ids)))
+    return ([r for r in locked if r.id in released_ids], ids,
+            [r for r in locked if r.id in candidates and r.status.lower() != "cancelled"])
+
+
+def _plan_connections(db, ticket, candidates, walking, now):
+    """Try later services too if the earliest option breaks a subsequent transfer."""
+    legs = ticket.legs
+    reserved = set(ticket.segment_ids)
+
+    def plan(index, previous, arrival):
+        if index == len(legs):
+            return []
+        leg = legs[index]
+        route = leg.route_segment
+        if leg.segment_status != "missed_connection":
+            return plan(index + 1, route, leg.arrival_time)
+        for candidate in candidates:
+            if _key(candidate) != _key(route) or not _compatible(route, candidate):
+                continue
+            if candidate.id in reserved and candidate.id != route.id:
+                continue
+            ready = max(now, leg.scheduled_pickup_time)
+            if previous:
+                buffer = walking.minimum(previous, candidate).minutes
+                ready = max(ready, arrival + timedelta(minutes=buffer))
+            pickup = departure_at(candidate)
+            if candidate.id == route.id and route.transport_type.upper() == "TAXI":
+                pickup = max(ready, pickup)
+            if pickup < ready or local_time(pickup)[:10] != local_time(leg.scheduled_pickup_time)[:10]:
+                continue
+            if _seat_counts(db, {candidate.id})[candidate.id] >= _capacity(db, candidate):
+                continue
+            if candidate.id != route.id:
+                reserved.add(candidate.id)
+            end = pickup + (candidate.arrival_time - candidate.departure_time)
+            tail = plan(index + 1, candidate, end)
+            if tail is not None:
+                return [(leg, candidate, pickup), *tail]
+            if candidate.id != route.id:
+                reserved.remove(candidate.id)
+        return None
+
+    return plan(0, None, None)
+
+
+def retry_waiting(db, actor_id, ids, candidates):
+    """Plan a complete suffix before claiming any seat. The caller owns the transaction."""
+    if not ids or not candidates:
+        return
+    db.flush()
+    now = datetime.utcnow()
+    walking = WalkingTransfers()
+    candidates.sort(key=lambda r: (departure_at(r), r.id))
+    rows = db.scalars(select(Booking).where(
+        Booking.id.in_(ids), func.lower(Booking.status).in_(ACTIVE),
+        Booking.legs.any(BookingSegment.segment_status == "missed_connection"),
+    ).order_by(Booking.created_at, Booking.id).execution_options(populate_existing=True))
+    for ticket in rows:
+        plan = _plan_connections(db, ticket, candidates, walking, now)
+        if not plan:
+            continue
+        for leg, candidate, pickup in plan:
+            leg.route_segment = candidate
+            leg.route_segment_id = candidate.id
+            leg.scheduled_pickup_time = pickup
+            leg.segment_status = "rescheduled"
+        ticket.status = "rescheduled"
+        db.flush()
+        notifications.schedule(db, ticket)
+        notifications.notify(db, ticket, "recovered", local_time(plan[0][2]))
+        record(db, actor_id, "connection_recovered", "booking", ticket.id,
+               f"segments={len(plan)}; penalty_kzt=0")
 
 
 def handle_segment_delay(db, segment_id, delay_minutes, reason="Technical disruption reported", *, token=None, cancelled=False):

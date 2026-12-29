@@ -303,7 +303,7 @@ def check(page, proxy):
     admin.locator(".directory li button").filter(has_text="driver@example.test").click()
     admin.get_by_role("button",name="Выдать допуск").click()
     admin.get_by_role("button",name="Отозвать допуск").wait_for()
-    admin.locator(".desk-tabs button").last.click()
+    admin.locator(".desk-tabs").get_by_text("Журнал", exact=True).click()
     admin.locator(".audit-list li").filter(has_text="Допуск к автоняне выдан").first.wait_for()
     admin.set_viewport_size({"width": 320, "height": 740})
     assert admin.locator("dialog").evaluate("el=>el.scrollWidth<=el.clientWidth+1")

@@ -1122,3 +1122,58 @@
     font-size: 12px;
   }
 }
+
+.desk-tabs:has(button:nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 500px) {
+  .desk-tabs:has(button:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.incidents {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.incidents .incident-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.incidents .incident-search button {
+  width: auto;
+  margin: 0;
+  padding-inline: 16px;
+}
+.incidents :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.incidents .incident-case > .row {
+  flex-wrap: wrap;
+}
+.incidents .incident-case li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.incidents .incident-case li[data-state="missed_connection"] {
+  color: var(--accent);
+}
+.incidents summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 11px;
+  font-weight: 700;
+}
+.incident-confirm {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--soft);
+}
+.incidents .desk-card:where(details):not([open]) {
+  display: block;
+}

@@ -259,3 +259,9 @@ Use a personal driver fixture for personal rides. Shared demo drivers must not r
 
 ### Sprint 3.4.8
 Taxi eligibility checks role, suspension, demo scope, nanny approval, shift pause and active rides. It does not track browser presence. Pausing persists across devices and allows the current trip to finish. New preferences are optional and preserve old checkout signatures. Verified 103 pytest, 22 frontend tests, production build, local Edge end-to-end and WebKit/Chromium mobile profiles. Count QR codes using .qr-display svg, since progress icons are SVGs too.
+
+### Sprint 3.6.1
+Admin → Trips uses GET /api/admin/incidents (10 rows per page, exact MAAS reference or ID). Only public bus/train legs are offered for disruption simulation. Confirmation affects the entire departure. Refunds use the existing idempotent booking cancellation service. Run web/tests/incidents.py only against an isolated seeded local server with testadmin injected as in web/tests/browser.py. The scenario modifies a shared train and checks taxi recovery, cancellation and audit. Local verification: 119 pytest, 31 frontend tests, Next build and WebKit/Chromium phone profiles.
+
+### Sprint 3.6.2
+Retry missed transfers inside the seat-release transaction after cancellation or capacity growth. Keep candidate locks ordered. Apply a complete plan only, without changing QR or settlement. Notification kind recovered and audit action connection_recovered. Focused tests cover two waiting bookings for one seat, duplicate actions, and a blocked onward taxi. Local WebKit and Chromium phone profiles verified live pass and inbox updates.

@@ -1,12 +1,12 @@
 """Single REST backend for the Streamlit client and MaaS services."""
 from contextlib import asynccontextmanager
 import os
-from sqlalchemy import select
+from sqlalchemy import select, func
 from uuid import UUID
 from app.services import accounts, attempts, notifications, wallet, safety, chat
 from fastapi.exceptions import RequestValidationError
 from app.services.fares import FareTier, bus_price, fare_cents
-from app.models import BookingDiscount, Benefit, NannyDriver, NannyRide
+from app.models import BookingSegment, BookingDiscount, Benefit, NannyDriver, NannyRide
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 from datetime import date, datetime, time, timedelta, timezone
@@ -16,11 +16,11 @@ from fastapi import BackgroundTasks, Depends, FastAPI, Query, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db, init_db
 from app.services.routing_engine import get_all_locations, find_multimodal_routes
-from app.timeutils import AKTOBE_TZ, utc_from_local
+from app.timeutils import local_time, AKTOBE_TZ, utc_from_local
 
 
 @asynccontextmanager
@@ -660,6 +660,66 @@ def account_edit(user_id: int, body: dto.AccountEdit, db: DB, identity: Identity
 def grant(user_id: int, body: dto.Grants, db: DB, identity: Identity):
     booking.set_operator_segments(db, identity[1], user_id, body.segment_ids)
     return {"ok": True}
+
+@app.get("/api/admin/incidents")
+def incident_bookings(
+    db: DB, identity: Identity, q: str = Query("", max_length=40),
+    state: Literal["all", "active", "affected", "missed", "cancelled"] = "all",
+    before: int | None = Query(None, gt=0, le=2147483647),
+):
+    """Bounded staff projection. Never serialize passenger QR, identity or taxi endpoints."""
+    require_role(identity, "ADMIN")
+    query = select(Booking).options(
+        selectinload(Booking.legs).joinedload(BookingSegment.route_segment)
+    )
+    reference = q.strip().upper().removeprefix("#")
+    if reference:
+        number = reference.split("-")[-1]
+        if not number.isdecimal() or not 0 < int(number) <= 2147483647:
+            return {"items": [], "more": False}
+        query = query.where(Booking.id == int(number))
+    if before:
+        query = query.where(Booking.id < before)
+    if state in ("active", "missed"):
+        query = query.where(func.lower(Booking.status).in_(booking.ACTIVE))
+    if state == "missed":
+        query = query.where(Booking.legs.any(BookingSegment.segment_status == "missed_connection"))
+    if state in ("affected", "cancelled"):
+        query = query.where(func.lower(Booking.status) == ("rescheduled" if state == "affected" else state))
+    rows = list(db.scalars(query.order_by(Booking.id.desc()).limit(11)))
+    if rows and reference and not reference.isdecimal() and reference != rows[0].booking_reference:
+        rows = []
+    if not rows:
+        return {"items": [], "more": False}
+    receipts = {r.booking_id: r for r in db.scalars(select(BookingSettlement).where(
+        BookingSettlement.booking_id.in_([row.id for row in rows])
+    ))}
+    segment = BookingSegment.route_segment_id
+    counts = dict(db.execute(
+        select(segment, func.count(Booking.id.distinct())).join(Booking, Booking.id == BookingSegment.booking_id)
+        .where(segment.in_({leg.route_segment_id for row in rows for leg in row.legs}),
+               func.lower(Booking.status).in_(booking.ACTIVE)).group_by(segment)
+    ).all())
+    items = []
+    for row in rows[:10]:
+        receipt = receipts.get(row.id)
+        legs = []
+        for leg in row.legs:
+            route = leg.route_segment
+            legs.append({
+                "id": route.id, "mode": route.transport_type.upper(),
+                "name": route.route_name if route.transport_type.upper() in ("BUS", "TRAIN") else "",
+                "pickup": local_time(leg.scheduled_pickup_time),
+                "status": leg.segment_status.lower(), "cancelled": route.status.lower() == "cancelled",
+                "active_count": counts.get(route.id, 0),
+            })
+        items.append({
+            "id": row.id, "reference": row.booking_reference, "status": row.status.lower(),
+            "paid_cents": receipt.paid_cents if receipt else None,
+            "refund_cents": receipt.refund_cents if receipt else None, "legs": legs,
+        })
+    return {"items": items, "more": len(rows) > 10}
+
 
 @app.get("/api/admin/disruptions")
 def disruptions(db: DB, identity: Identity):

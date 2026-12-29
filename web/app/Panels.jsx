@@ -7,7 +7,7 @@ import { DriverScore, ReviewForm } from "./Reviews";
 import { RideProgress, RidePreferences } from "./TaxiDetails";
 import { Safety } from "./Safety";
 import LiveRide from "./LiveRide";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { taxiState } from "./planner.mjs";
 import { Timeline, TripStatus } from "./TripUpdates";
 import { filterRoutes, tripProgress } from "./planner.mjs";
@@ -15,28 +15,11 @@ import { expiry } from "./offline.mjs";
 import Directory from "./Directory.jsx";
 import SavePass from "./SavePass";
 import { api, local, utc, departure } from "./planner.mjs";
-function useData(path) {
-  const [rows, set] = useState(null),
-    [err, E] = useState(""),
-    [rev, reload] = useState(0);
-  useEffect(() => {
-    if (!path) return;
-    const c = new AbortController();
-    set(null);
-    E("");
-    api(path, null, "GET", c.signal)
-      .then(set)
-      .catch((e) => {
-        if (!c.signal.aborted) E(e.message);
-      });
-    return () => c.abort();
-  }, [path, rev]);
-  return [
-    rows,
-    () => reload((v) => v + 1),
-    err ? <p role="alert">{err}</p> : !rows ? <p>…</p> : null,
-  ];
-}
+import useData from "./useData";
+import dynamic from "next/dynamic";
+
+const Incidents = dynamic(() => import("./Incidents"));
+
 export function Board({ t }) {
   const [routes, reload, status] = useData("city/routes");
   const [query, setQuery] = useState("");
@@ -392,6 +375,7 @@ const auditActions = {
   role_changed: ["Роль изменена", "Рөл өзгерді", "Role changed"],
   suspension_changed: ["Статус блокировки изменён", "Бұғаттау күйі өзгерді", "Suspension changed"],
   departure_assignments_changed: ["Назначения рейсов изменены", "Рейстер өзгерді", "Assignments updated"],
+  connection_recovered: ["Пересадка восстановлена", "Ауысу қалпына келтірілді", "Connection restored"],
   forced_refund: ["Возврат администратором", "Әкімші қайтарды", "Admin refund"],
   passenger_refund: ["Возврат пассажиром", "Жолаушы қайтарды", "Passenger refund"],
   qr_validation: ["Проверка QR", "QR тексеру", "QR validation"],
@@ -425,6 +409,7 @@ export function Staff({ user, t, busy, run, open, themeButton }) {
     [Users, t("Аккаунты", "Тіркелгілер", "Accounts")],
     [ShieldCheck, t("Льготы", "Жеңілдіктер", "Benefits")],
     [History, t("Журнал", "Журнал", "Audit")],
+    [TriangleAlert, t("Поездки", "Сапарлар", "Trips")],
   ] : [
     [ScanLine, t("Билеты", "Билеттер", "Tickets")],
     [Settings2, t("Тариф", "Тариф", "Fare")],
@@ -506,6 +491,7 @@ export function Staff({ user, t, busy, run, open, themeButton }) {
       </div>
       {status}
       {msg && <p className="desk-feedback" role="status">{msg}</p>}
+      {admin && section === 3 && <Incidents {...{ t, busy, run, reloadLog }} />}
       {admin && section === 2 && (
         <section className="desk-card">
           <h3>{t("История действий", "Әрекеттер тарихы", "Activity history")}</h3>

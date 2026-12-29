@@ -28,6 +28,7 @@ const labels = {
   ],
   delay: ["Задержка рейса", "Рейс кешігеді", "Departure delayed"],
   disrupted: ["Рейс отменён", "Рейс тоқтатылды", "Departure cancelled"],
+  recovered: ["Пересадка восстановлена", "Ауысу қалпына келтірілді", "Connection restored"],
   shift: ["Новое время подачи", "Жаңа келу уақыты", "New pickup time"],
   help: [
     "Проверьте пересадку в билете",
@@ -42,11 +43,11 @@ function message(t, item) {
       ? " ₸"
       : item.kind === "delay"
         ? t(" мин", " мин", " min")
-        : item.kind === "shift"
+        : ["shift", "recovered"].includes(item.kind)
           ? " · 0 ₸"
           : "";
   return (
-    t(...labels[item.kind]) + (item.detail ? " · " + item.detail + unit : "")
+    t(...(labels[item.kind] || ["Поездка", "Сапар", "Trip"])) + (item.detail ? " · " + item.detail + unit : "")
   );
 }
 
@@ -210,7 +211,7 @@ export function Inbox({ inbox, t, run, busy, open, user }) {
         </button>
       )}
       {rows.map((item) => {
-        const Icon = ["delay", "transfer", "shift"].includes(item.kind)
+        const Icon = ["delay", "transfer", "shift", "recovered"].includes(item.kind)
           ? Clock3
           : ["booked", "refund"].includes(item.kind)
             ? Ticket

@@ -227,3 +227,63 @@ def test_checkout_revalidates_mobility_buffer(foundation):
     with pytest.raises(ValueError, match="valid connection"):
         create_passenger_booking(db, users["passenger"].id, [r.id for r in routes[:3]], reduced_mobility=True)
     assert db.query(Booking).count() == 0
+
+
+@pytest.mark.parametrize("release", ["refund", "capacity"])
+def test_automatic_recovery_when_one_seat_opens(foundation, release):
+    from app.models import Notification
+
+    db, users, tokens, routes = foundation
+    train = routes[1]
+    later = RouteSegment(transport_type="TRAIN", route_name="Relief", operator_name="Demo",
+        origin=train.origin, destination=train.destination,
+        departure_time=train.departure_time + timedelta(minutes=40),
+        arrival_time=train.arrival_time + timedelta(minutes=40), price=999, status="ON_TIME")
+    db.add(later)
+    db.flush()
+    db.add(SegmentCapacity(segment_id=later.id, seats=1))
+    db.commit()
+    owner = users["passenger"].id
+    occupied = create_passenger_booking(db, owner, [later.id])
+    first, second = [create_passenger_booking(db, owner, [r.id for r in routes[:3]]) for _ in range(2)]
+    qr, pickup = first.qr_code_payload, first.legs[-1].scheduled_pickup_time
+    handle_segment_delay(db, routes[0].id, 25, token=tokens["operator"])
+    assert all(b.legs[1].segment_status == "missed_connection" for b in (first, second))
+    if release == "refund":
+        cancel_booking(db, owner, occupied.id)
+        cancel_booking(db, owner, occupied.id)
+    else:
+        update_departure(db, tokens["admin"], later.id, fare=999, capacity=2)
+        update_departure(db, tokens["admin"], later.id, fare=999, capacity=2)
+    assert first.legs[1].route_segment_id == later.id
+    assert first.legs[2].scheduled_pickup_time > pickup
+    assert first.legs[2].segment_status == "rescheduled"
+    assert first.qr_code_payload == qr and first.total_price == 850
+    assert second.legs[1].segment_status == "missed_connection"
+    assert db.query(Notification).filter_by(booking_id=first.id, kind="recovered").count() == 1
+    assert db.query(AuditLog).filter_by(action="connection_recovered", target_id=first.id).count() == 1
+
+
+def test_recovery_waits_for_the_whole_trip(foundation):
+    db, users, tokens, routes = foundation
+    owner = users["passenger"].id
+    train, taxi = routes[1:3]
+    ticket = create_passenger_booking(db, owner, [r.id for r in routes[:3]])
+    handle_segment_delay(db, routes[0].id, 25, token=tokens["operator"])
+    update_departure(db, tokens["admin"], taxi.id, fare=400, capacity=1)
+    occupied = create_passenger_booking(db, owner, [taxi.id])
+    later = RouteSegment(transport_type="TRAIN", route_name="Later", operator_name="Demo",
+        origin=train.origin, destination=train.destination,
+        departure_time=train.departure_time + timedelta(minutes=40),
+        arrival_time=train.arrival_time + timedelta(minutes=40), price=999, status="ON_TIME")
+    db.add(later)
+    db.flush()
+    db.add(SegmentCapacity(segment_id=later.id, seats=1))
+    db.commit()
+    update_departure(db, tokens["admin"], later.id, fare=999, capacity=2)
+    assert ticket.legs[1].route_segment_id == train.id
+    assert all(l.segment_status == "missed_connection" for l in ticket.legs[1:])
+    cancel_booking(db, owner, occupied.id)
+    assert ticket.legs[1].route_segment_id == later.id
+    assert all(l.segment_status == "rescheduled" for l in ticket.legs[1:])
+    assert verify_pass(db, tokens["operator"], taxi.id, ticket.qr_code_payload)

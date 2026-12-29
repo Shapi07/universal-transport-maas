@@ -165,7 +165,8 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
         booking = db.get(Booking, booking_id)
         if actor is None or booking is None or (not admin_token and booking.user_id != user_id):
             raise ValueError("Booking not found.")
-        _lock_segments(db, booking.segment_ids)
+        from app.services.disruption_engine import lock_for_release, retry_waiting
+        _, waiting, candidates = lock_for_release(db, booking.segment_ids)
         db.refresh(booking)
         receipt = db.get(BookingSettlement, booking_id)
         if booking.status.lower() == "cancelled":
@@ -206,6 +207,7 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
         notifications.notify(db, booking, "refund", f"{refund / 100:g}")
         if dispatch and dispatch.driver_id:
             notifications.notify(db, booking, "cancelled", driver=dispatch.driver_id)
+        retry_waiting(db, actor.id, waiting, candidates)
         db.commit()
         return refund
     except Exception:

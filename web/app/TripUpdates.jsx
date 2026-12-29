@@ -103,6 +103,11 @@ export function TripStatus({ t, b, progress }) {
       {phase === "help" && (
         <p>
           {t(
+            "Если освободится место, проверим пересадку снова.",
+            "Орын босаса, ауысуды қайта тексереміз.",
+            "We’ll check your connection again if a seat opens up.",
+          )}{" "}
+          {t(
             "Обратитесь к оператору до посадки. QR действует только на подтверждённых участках.",
             "Отыру алдында операторға хабарласыңыз. QR тек расталған бөліктерге жарамды.",
             "Contact the operator before boarding. QR is valid only on confirmed legs.",
