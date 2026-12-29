@@ -24,6 +24,13 @@ with sync_playwright() as pw:
             assert page.locator(".bar nav button").count() == 4
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.locator(".map[data-ready=true]").wait_for()
+            if not dark:
+                panel = page.locator(".planner.compact")
+                assert panel.locator(".mode-sketch:visible").count() == 3
+                assert panel.locator(".points").bounding_box()["y"] < panel.locator(".modes").bounding_box()["y"]
+                controls = page.locator(".traffic-controls").bounding_box()
+                gps = page.locator(".mapbox .locate").bounding_box()
+                assert controls["y"] + controls["height"] <= gps["y"]
             cta = page.locator(".compact > .primary")
             box = cta.bounding_box()
             assert box["y"] + box["height"] <= page.locator(".bar nav").bounding_box()["y"], box

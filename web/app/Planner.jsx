@@ -33,6 +33,31 @@ import {
   Store,
 } from "lucide-react";
 import Vehicle from "./Vehicle";
+
+function ModeSketch({ mode }) {
+  return (
+    <svg className="mode-sketch" viewBox="0 0 100 40" aria-hidden="true"
+      stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M4 35h92" opacity=".24" />
+      {mode === 0 ? <>
+        <path fill="var(--surface)" d="M10 30V9Q10 5 15 5H80Q86 5 87 11L90 25V30Z" />
+        <path fill="var(--pink)" stroke="none" d="M11 21H88V27H11Z" />
+        <path fill="currentColor" d="M16 10h11v7H16z M32 10h11v7H32z M48 10h11v7H48z M77 10h9l2 8H77Z" />
+        <path fill="var(--surface)" d="M64 10h8v20h-8z" />
+      </> : mode === 1 ? <>
+        <path fill="var(--pink)" d="M12 29V19L24 16L36 7H60L74 17Q90 18 90 25V30H12Z" />
+        <path fill="currentColor" d="M31 17L39 10H47V17Z M52 10H59L68 17H52Z" />
+        <path d="M44 4h10M15 22h5M81 22h6M50 20v9" />
+      </> : <>
+        <path fill="var(--surface)" d="M9 6H59Q69 6 77 13L91 25Q95 30 85 30H9Z" />
+        <path fill="var(--pink)" stroke="none" d="M10 22H84L89 27H10Z" />
+        <path fill="currentColor" d="M14 11h9v6h-9z M28 11h9v6h-9z M42 11h9v6h-9z M63 11H73L82 19H69Z" />
+        <path d="M9 34h82" />
+      </>}
+      {mode !== 2 && [25,79].map(x => <circle key={x} cx={x} cy="30" r="5" fill="var(--surface)" strokeWidth="4" />)}
+    </svg>
+  );
+}
 import {
   api,
   nearestPlatforms,
@@ -957,6 +982,7 @@ export default function Planner({
               onClick={() => chooseMode(i)}
             >
               {extras && Icon ? <Icon /> : <Vehicle mode={i} />}
+              {compact && i < 3 && <ModeSketch mode={i} />}
               {name}
             </button>
           );})}

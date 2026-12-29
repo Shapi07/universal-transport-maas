@@ -1177,3 +1177,162 @@
 .incidents .desk-card:where(details):not([open]) {
   display: block;
 }
+
+/* Light passenger layout. Keep the shared palette and contrast mode intact. */
+.shell:not(.dark, .contrast) {
+  & :is(h1, h2, .journey-title) {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  & .planner .point input {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  & .planner .point label span {
+    font-weight: 550;
+  }
+  & .planner .modes button {
+    font-weight: 650;
+  }
+  & .planner .modes button[aria-pressed="false"]:not(:hover, :focus-visible) {
+    box-shadow: none;
+    border-width: 0;
+  }
+  & .planner > .primary {
+    font-weight: 720;
+    letter-spacing: -0.01em;
+  }
+  & dialog {
+    border-radius: 24px;
+  }
+  &.rose {
+    & .bar .brand {
+      letter-spacing: -0.035em;
+      gap: 6px;
+    }
+    & .bar nav {
+      border-radius: 24px;
+      padding-inline: 6px;
+    }
+    & .bar nav button {
+      border-radius: 18px;
+      font-weight: 650;
+      gap: 3px;
+    }
+    @media (max-height: 730px) {
+      & .mapbox:not(.fullscreen) .traffic-controls {
+        flex-direction: row;
+      }
+    }
+    & .journey-home:has(.compact:not(.taxi-sheet)) > .mapbox:not(.fullscreen) {
+      height: max(226px, calc(100dvh - 430px - env(safe-area-inset-bottom)));
+    }
+    & .journey-home > .contents > .planner.compact {
+      gap: 8px;
+      padding-inline: clamp(14px, 4.6vw, 24px);
+      border-radius: 32px 32px 0 0;
+      & .rose-grip {
+        margin-bottom: -21px;
+      }
+      & .journey-title {
+        order: -9;
+        margin: 0;
+      }
+      & .journey-city {
+        display: none;
+      }
+      & h1 {
+        font-size: clamp(21px, 6.4vw, 28px);
+        letter-spacing: -.045em;
+        margin: 0;
+        line-height: 1.15;
+      }
+      & .view-swap {
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        padding: 0;
+        font-size: 0;
+        gap: 0;
+      }
+      & .points {
+        order: -9;
+        padding: 0 56px 0 38px;
+        border-radius: 18px;
+      }
+      & .point label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+      }
+      & .point label span {
+        width: 22%;
+        flex: none;
+        overflow-wrap: anywhere;
+      }
+      & .point input {
+        min-width: 0;
+        height: 38px;
+      }
+      & .point:before, & .point:first-child:after {
+        margin-left: -3px;
+      }
+      & .point:nth-child(2):before {
+        top: 63px;
+      }
+      & .swap {
+        right: 7px;
+      }
+      & .modes {
+        order: -8;
+        gap: 9px;
+        padding: 0;
+        border: 0;
+        background: none;
+        margin: 2px 0;
+      }
+      & .modes button {
+        flex-direction: column;
+        border-radius: 17px;
+        gap: 1px;
+        min-height: 72px;
+        font-size: 13px;
+      }
+      & .modes button > svg:first-child {
+        display: none;
+      }
+      & .modes .mode-sketch {
+        display: block;
+        width: 80%;
+        height: 38px;
+      }
+      & .rose-summary {
+        padding: 0 3px;
+        min-height: 36px;
+        background: none;
+        border: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      & .rose-summary strong {
+        font-weight: 730;
+        font-size: clamp(14px, 4.2vw, 17px);
+        letter-spacing: -0.025em;
+      }
+      & .rose-summary .tag {
+        border-radius: 9px;
+        padding: 5px 8px;
+      }
+      & > .primary {
+        border-radius: 17px;
+        justify-content: space-between;
+        padding-inline: 20px;
+      }
+      &:not(.taxi-sheet) > .primary {
+        margin-bottom: calc(96px + env(safe-area-inset-bottom));
+      }
+    }
+  }
+}
+.mode-sketch { display: none; }
