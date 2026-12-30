@@ -31,6 +31,25 @@ with sync_playwright() as pw:
                 controls = page.locator(".traffic-controls").bounding_box()
                 gps = page.locator(".mapbox .locate").bounding_box()
                 assert controls["y"] + controls["height"] <= gps["y"]
+            grip = page.locator(".rose-grip")
+            height = page.locator(".mapbox").bounding_box()["height"]
+            summary = page.locator(".rose-summary").inner_text()
+            addresses = page.locator(".points input").all()
+            values = [field.input_value() for field in addresses]
+            grip.tap()
+            assert grip.get_attribute("aria-expanded") == "false"
+            assert page.locator(".mapbox").bounding_box()["height"] > height + 100
+            assert page.locator(".rose-summary").inner_text() == summary
+            assert all(value in grip.inner_text() for value in values)
+            row = grip.locator(".mini-route").bounding_box()
+            assert row["y"] + row["height"] <= page.locator(".rose-summary").bounding_box()["y"]
+            assert page.locator(".rose-summary").bounding_box()["y"] + page.locator(".rose-summary").bounding_box()["height"] <= page.locator(".bar nav").bounding_box()["y"]
+            if os.getenv("ROSE_PREVIEW"):
+                page.wait_for_timeout(600)
+                page.screenshot(path=f"../fold-{engine.name}-{dark}.png", scale="css")
+            grip.tap()
+            assert grip.get_attribute("aria-expanded") == "true"
+            assert [field.input_value() for field in addresses] == values
             cta = page.locator(".compact > .primary")
             box = cta.bounding_box()
             assert box["y"] + box["height"] <= page.locator(".bar nav").bounding_box()["y"], box

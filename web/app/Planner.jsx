@@ -892,6 +892,10 @@ export default function Planner({
   const walkMeters = (trip?.approach_m || 0) + (trip?.exit_m || 0)
     + (trip?.walks || []).reduce((total, walk) => total + (walk?.meters || 0), 0);
   const compact = extras && !full && (mode === 0 || taxi);
+  const [minimized, setMinimized] = useState(false);
+  const canFold = Boolean(compact && !taxi && trip && option && !loading);
+  const folded = canFold && minimized;
+  useEffect(() => setMinimized(false), [mode, full, from, to]);
   const segmentsView = trip?.legs.map((l, i) => {
     const Icon = icons[iconFor(l)];
     return (
@@ -930,9 +934,18 @@ export default function Planner({
             <ChevronDown aria-hidden="true" />
           </button>
         )}
-      <aside id="journey-search" className={compact ? "planner compact" + (taxi ? " taxi-sheet" : "") : "planner"} hidden={full && !expanded}>
-        {compact && <button className="rose-grip" aria-label={t("Прокрутить панель","Панельді айналдыру","Scroll panel")}
-          onClick={e => window.scrollTo({top: window.scrollY > 80 ? 0 : e.currentTarget.parentElement.offsetTop})} />}
+      <aside data-folded={folded || undefined} id="journey-search" className={compact ? "planner compact" + (taxi ? " taxi-sheet" : "") : "planner"} hidden={full && !expanded}>
+        {compact && <button className="rose-grip"
+          aria-expanded={canFold ? !folded : undefined}
+          aria-label={folded ? t("Развернуть поиск", "Іздеуді ашу", "Expand search")
+            : canFold ? t("Свернуть поиск", "Іздеуді жинау", "Collapse search")
+            : t("Прокрутить панель","Панельді айналдыру","Scroll panel")}
+          onClick={e => {
+            if (canFold) setMinimized(!folded);
+            window.scrollTo({top: canFold || window.scrollY > 80 ? 0 : e.currentTarget.parentElement.offsetTop});
+          }}>
+          {folded && <span className="mini-route"><span>{from.name}</span><ArrowRight size={16}/><span>{to.name}</span></span>}
+        </button>}
         <div className="journey-title">
           <div>
             <div className="journey-city">

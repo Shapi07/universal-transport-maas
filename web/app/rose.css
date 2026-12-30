@@ -1224,14 +1224,14 @@
         flex-direction: row;
       }
     }
-    & .journey-home:has(.compact:not(.taxi-sheet)) > .mapbox:not(.fullscreen) {
+    & .journey-home:has(.compact:where(:not(.taxi-sheet, [data-folded]))) > .mapbox:not(.fullscreen) {
       height: max(226px, calc(100dvh - 430px - env(safe-area-inset-bottom)));
     }
     & .journey-home > .contents > .planner.compact {
       gap: 8px;
       padding-inline: clamp(14px, 4.6vw, 24px);
       border-radius: 32px 32px 0 0;
-      & .rose-grip {
+      &:not([data-folded]) .rose-grip {
         margin-bottom: -21px;
       }
       & .journey-title {
@@ -1336,3 +1336,36 @@
   }
 }
 .mode-sketch { display: none; }
+
+.rose.shell .journey-home:has(> .contents > .planner.compact[data-folded]) > .mapbox:not(.fullscreen) {
+  height: max(230px, calc(100dvh - 186px - env(safe-area-inset-bottom)));
+}
+.shell.rose .journey-home > .contents > .planner.compact[data-folded] {
+  gap: 0;
+  padding-bottom: 100px;
+}
+.rose .planner[data-folded] > :not(.rose-grip, .rose-summary) {
+  display: none;
+}
+.shell.rose .journey-home .planner.compact[data-folded] .rose-grip {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mini-route {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+  font-size: 17px;
+  font-weight: 700;
+}
+.mini-route span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-route svg { flex-shrink: 0; }
