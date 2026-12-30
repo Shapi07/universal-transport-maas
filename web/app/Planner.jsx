@@ -1,3 +1,4 @@
+import { findStops, stopIndex } from "./stopSearch.mjs";
 import { useNavigation } from "./useNavigation";
 import Assistant, { NearbyBoard } from "./Assistant.jsx";
 import { DriverCheck, RidePreferences } from "./TaxiDetails";
@@ -72,20 +73,25 @@ import {
 const MapView = dynamic(() => import("./Map"), { ssr: false });
 const icons = [BusFront, CarFront, TrainFront];
 const stops = [{ name: "ЖК Сункар" }, { name: "Аэропорт" }];
-function Point({ point, update, names, t, start, onLocation, favorites }) {
+function Point({ point, update, index, t, start, onLocation, favorites }) {
   const [query, Q] = useState(null),
     [addresses, A] = useState([]),
+    [status, setStatus] = useState(""),
     [error, E] = useState("");
   const field = useRef();
   useEffect(() => {
     A([]);
-    if (!query?.trim()) return;
+    setStatus("");
+    if (!query?.trim() || !/[a-zа-яәғқңөұүһі]/iu.test(query) || /^№? *\d+[aа]$/iu.test(query)) return;
+    setStatus("loading");
     const c = new AbortController();
     const timer = setTimeout(
       () =>
         api("city/addresses", { q: query }, "POST", c.signal)
-          .then(A)
-          .catch(() => {}),
+          .then(rows => {
+            if (!c.signal.aborted) { A(rows); setStatus(""); }
+          })
+          .catch(() => { if (!c.signal.aborted) setStatus("failed"); }),
       240,
     );
     return () => {
@@ -96,9 +102,16 @@ function Point({ point, update, names, t, start, onLocation, favorites }) {
   const label = start
     ? t("Откуда", "Қайдан", "From")
     : t("Куда", "Қайда", "To");
-  const matches = names.filter((s) =>
-    s.toLowerCase().includes((query || "").trim().toLowerCase()),
+  const matches = useMemo(() => query === null ? [] : findStops(index, query), [index, query]);
+  const stopRow = ({name, lines}) => (
+    <button key={"stop:" + name} onClick={() => select({name})}>
+      <BusFront />
+      <span>{name}<small>{t("Остановка","Аялдама","Stop")} · № {lines.join(", ")}</small></span>
+    </button>
   );
+  useEffect(() => {
+    if (query !== null) field.current?.closest(".point")?.querySelector(".dropdown")?.scrollTo(0,0);
+  }, [query]);
   function select(item) {
     field.current.blur();
     update(item);
@@ -147,6 +160,13 @@ function Point({ point, update, names, t, start, onLocation, favorites }) {
           ref={field}
           maxLength={120}
           autoComplete="off"
+          enterKeyHint="search"
+          onKeyDown={e => {
+            if (e.key === "ArrowDown" && query !== null) {
+              e.preventDefault();
+              e.currentTarget.closest(".point").querySelector(".dropdown button")?.focus();
+            }
+          }}
           placeholder={t(
             "Адрес, организация, остановка",
             "Мекенжай, ұйым, аялдама",
@@ -176,9 +196,10 @@ function Point({ point, update, names, t, start, onLocation, favorites }) {
                   </button>
                 ),
             )}{" "}
+          {matches.slice(0, 3).map(stopRow)}
           {addresses.map((a) => (
             <button
-              key={a.label}
+              key={"place:" + a.label}
               onClick={() => select({ name: a.label, pos: a.pos })}
             >
               {a.kind === "shop" ? (
@@ -188,15 +209,18 @@ function Point({ point, update, names, t, start, onLocation, favorites }) {
               ) : (
                 <MapPin />
               )}
-              {a.label}
+              <span>{a.label}<small>{a.kind
+                ? t("Организация","Ұйым","Business")
+                : t("Адрес","Мекенжай","Address")}</small></span>
             </button>
           ))}
-          {matches.map((s) => (
-            <button key={s} onClick={() => select({ name: s })}>
-              <BusFront />
-              {s}
-            </button>
-          ))}
+          {matches.slice(3).map(stopRow)}
+          <div role="status">
+            {status === "loading" ? t("Ищем…","Іздеу…","Searching…")
+              : status === "failed" ? t("Адреса временно недоступны","Мекенжайлар уақытша қолжетімсіз","Addresses temporarily unavailable")
+              : query.trim() && !matches.length && !addresses.length
+                ? t("Ничего не найдено. Попробуйте название улицы или № автобуса.","Ештеңе табылмады. Көше атауын немесе автобус нөмірін енгізіңіз.","No results. Try a street name or bus number.") : ""}
+          </div>
         </div>
       )}
     </div>
@@ -270,6 +294,7 @@ export default function Planner({
   dialog,
 }) {
   const [directory, setDirectory] = useState([]);
+  const indexedStops = useMemo(() => stopIndex(directory), [directory]);
   const [near, setNear] = useState(null);
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState(false);
@@ -1205,7 +1230,7 @@ export default function Planner({
                       showLocation(null);
                       F(point);
                     }}
-                    names={names}
+                    index={indexedStops}
                     favorites={favorites}
                     t={t}
                     start
@@ -1217,7 +1242,7 @@ export default function Planner({
                       showLocation(null);
                       T(point);
                     }}
-                    names={names}
+                    index={indexedStops}
                     favorites={favorites}
                     t={t}
                   />

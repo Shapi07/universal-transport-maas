@@ -271,3 +271,6 @@ Audit with python -m scripts.audit_map. Match platforms by direction and occurre
 
 ### Sprint 3.6.6
 Smart Map uses useSheetDrag for three bus planner positions. Traffic displays simulated buses for the selected legs only. Keep the exact directional platform coordinates when opening useBoard. web/tests/rose.py checks pointer drags, bus selection and the stop board in both themes.
+
+### Sprint 3.6.7
+Smart search combines the local stop index (route order and Kazakh spelling) with POST /api/city/addresses for houses and organizations. Keep house numbers exact. Run web/tests/search.py with WEB_URL for read-only phone profile checks.

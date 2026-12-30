@@ -279,3 +279,16 @@ test("bus heading follows the active road even during a stop", async () => {
   assert.equal(trackHeading(track, track.steps[0].end + 200), 0);
   assert.equal(trackHeading(track, track.duration), 0);
 });
+
+test("stop search handles typos, Kazakh spelling and distinct 51 directions", async () => {
+  const { stopIndex, findStops } = await import("../app/stopSearch.mjs");
+  const index = stopIndex([
+    {number:"51", stops:["Вокзал", "ЖК Сункар", "Вокзал"]},
+    {number:"51А", stops:["Сады", "ЖК Сункар"]},
+  ]);
+  assert.deepEqual(findStops(index,"Сұңқар")[0].lines, ["51","51А"]);
+  assert.equal(findStops(index,"вокзла")[0].name, "Вокзал");
+  assert.deepEqual(findStops(index,"№51a").map(s=>s.name), ["Сады","ЖК Сункар"]);
+  assert.deepEqual(findStops(index,"автобус 51").map(s=>s.name), ["Вокзал","ЖК Сункар"]);
+  assert.equal(findStops(index,"жк сун")[0].name, "ЖК Сункар");
+});

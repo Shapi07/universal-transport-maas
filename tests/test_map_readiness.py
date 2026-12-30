@@ -88,3 +88,13 @@ def test_aktobe_directional_platforms():
     assert PLATFORMS["51/46"]["pos"] == PLATFORMS["51А/80"]["pos"]
     assert PLATFORMS["51/36"]["pos"][0] > 57.305
     assert "51/7" in PATHS["roads"]
+
+
+def test_smart_address_and_branch_search():
+    house = addresses("Әбілқайыр Хан 101А")[0]
+    assert addresses("Актобе Абилкайр Хана 101а")[0] == house
+    assert addresses("101А Абилкайыр Хана")[0] == house
+    assert addresses("Абилкайыр Хана 999999") == []
+    assert "Есет Батыр" in addresses("анвра есет 107")[0]["label"]
+    assert addresses("анвар 107 есет")[0]["label"].endswith("107 к2")
+    assert not addresses("анвар есет 1079")

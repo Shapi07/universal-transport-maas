@@ -27,25 +27,55 @@ def address_index():
 @lru_cache(maxsize=1)
 def place_index():
     data = json.loads((DATA / "places.json").read_bytes())
-    return [(label, pos, kind, set(normalized(label.split(" · ")[0] + " " + aliases)))
-            for label, (aliases, pos, kind) in data.items()]
+    entries = []
+    for label, (aliases, pos, kind) in data.items():
+        name, _, address = label.partition(" · ")
+        # Some branches have a coordinate pair instead of a postal address.
+        if re.match(r"^50[.]\d+,", address):
+            address = ""
+        title = set(normalized(name + " " + aliases))
+        entries.append((label, pos, kind, title, title.union(normalized(address))))
+    return entries
+
+
+def near_word(a, b):
+    """One edit or adjacent transposition. Never guess a building number."""
+    if len(a) < 4 or not a.isalpha() or not b.isalpha() or abs(len(a)-len(b)) > 1:
+        return False
+    if len(a) < len(b):
+        a, b = b, a
+    i = next((i for i, c in enumerate(b) if a[i] != c), len(b))
+    if len(a) != len(b):
+        return a[i+1:] == b[i:]
+    return a[i+1:] == b[i+1:] or (a[i:i+2][::-1] == b[i:i+2] and a[i+2:] == b[i+2:])
+
+
+def matches(word, tokens, fuzzy):
+    if word.isdigit():
+        return word in tokens
+    return any(t.startswith(word) for t in tokens) or (
+        fuzzy and any(near_word(word, t) for t in tokens))
 
 
 def addresses(query):
-    houses = house_search(query)
-    words = [w for w in normalized(query) if w != "актобе"]
-    if not words or len("".join(words)) < 2:
-        return houses
-    matches = [(len(set(words) - tokens), len(tokens), label, pos, kind)
-               for label, pos, kind, tokens in place_index()
-               if all(any(t == word if word.isdigit() else t.startswith(word)
-                          for t in tokens) for word in words)]
-    places = [dict(label=label, pos=pos, kind=kind)
-              for _, _, label, pos, kind in sorted(matches)[:15]]
-    return (houses[:5] + places + houses[5:])[:30]
+    words = [w for w in normalized(query) if w not in {"актобе", "aktobe", "ул", "улица", "дом"}]
+    if not words or not any(w.isalpha() for w in words):
+        return []
+    for fuzzy in (False, True):
+        houses = house_search(query, fuzzy)
+        places = []
+        if len("".join(words)) >= 2:
+            for label, pos, kind, title, tokens in place_index():
+                if all(matches(w, tokens, fuzzy) for w in words):
+                    score = (len(set(words) - title), len(title), label)
+                    places.append((score, dict(label=label, pos=pos, kind=kind)))
+        if houses or places:
+            ranked = [item for _, item in sorted(places, key=lambda row: row[0])[:15]]
+            return (houses[:5] + ranked + houses[5:])[:30]
+    return []
 
 
-def house_search(query):
+def house_search(query, fuzzy=False):
     query = re.sub(r"пр[-–]т\b", "проспект", query.casefold())
     query = re.sub(r"^(?:г[.]?\s+)?(?:актобе|ақтөбе)(?:\s+қ[.]?)?(?=,|\s)", "", query)
     query = re.sub(r"(?<=\d)\s*([abcekmhoptxy])\b",
@@ -53,14 +83,19 @@ def house_search(query):
     words = [w for w in normalized(query) if w not in {"ул", "улица", "дом", "д", "проспект", "актобе"}]
     if not words:
         return []
+    if words[0].isdigit() and len(words) > 1 and not any(w.isdigit() for w in words[1:]) and words[1] not in {"й", "мкр", "микрорайон", "лет", "марта"}:
+        cut = 2 if len(words[1]) == 1 and words[1].isalpha() else 1
+        words = words[cut:] + words[:cut]
+    if not words or words[0].isdigit() and len(words) == 1:
+        return []
     found = []
     for street, alias, tokens, houses in address_index():
         rest = []
         for i, word in enumerate(words):
-            if not any(word == t if word.isdigit() else t.startswith(word) for t in tokens):
+            if not matches(word, tokens, fuzzy):
                 rest = words[i:]
                 break
-        if rest and not rest[0].isdigit():
+        if rest and (i == 0 or not rest[0].isdigit()):
             continue
         for house, pos in houses.items():
             if rest and normalized(house) != rest:

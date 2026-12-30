@@ -1445,3 +1445,20 @@
   height: 22px;
   border-left: 2px solid var(--ink);
 }
+
+.point .dropdown {
+  overscroll-behavior: contain;
+  max-height: min(310px, 40dvh);
+}
+.point .dropdown small, .point .dropdown [role="status"]:not(:empty) {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  margin-top: 3px;
+}
+.point .dropdown [role="status"]:not(:empty) { padding: 10px; }
+
+/* Make room for results while the mobile keyboard is open. */
+.rose:has(.point .dropdown) .bar nav { visibility: hidden; }
+.rose .point .dropdown { max-height: min(300px, 36dvh); }
