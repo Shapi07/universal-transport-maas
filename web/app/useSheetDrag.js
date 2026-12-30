@@ -18,7 +18,7 @@ export function useSheetDrag(onSnap, dialog = false) {
       dragged.current = false;
       if (!e.isPrimary || e.button !== 0 || (dialog &&
           (!matchMedia("(max-width: 600px)").matches || e.target.closest("button")))) return;
-      const panel = e.currentTarget.closest(dialog ? "dialog" : ".map-drawer");
+      const panel = e.currentTarget.closest(dialog ? "dialog" : ".map-drawer, .planner.compact");
       start.current = { id: e.pointerId, y: e.clientY, panel };
       e.currentTarget.setPointerCapture(e.pointerId);
     },

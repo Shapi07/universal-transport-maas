@@ -1369,3 +1369,79 @@
   text-overflow: ellipsis;
 }
 .mini-route svg { flex-shrink: 0; }
+
+/* Smart Map: gestures belong to the handle, not the map or scrolling list. */
+.planner[data-sheet] .rose-grip {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  z-index: 3;
+}
+.planner[data-sheet][data-dragging] {
+  transform: translateY(var(--pull));
+}
+.rose.shell .journey-home:has(> .contents > .planner.compact[data-sheet="2"]) > .mapbox:not(.fullscreen) {
+  height: max(132px, 20dvh);
+}
+.journey-home:has(.planner[data-sheet="2"]) .mapbox:not(.fullscreen)
+  :is(.traffic-controls, .pin-picker, .locate, .fleet),
+.mapbox:has(.stop-card) :is(.pin-picker, .locate),
+.traffic-controls[hidden] { display: none; }
+.fleet button[data-vehicle] {
+  position: absolute;
+  pointer-events: auto;
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  background: none;
+  box-shadow: none;
+  border: none;
+  will-change: transform;
+}
+.fleet button[data-vehicle]:disabled { pointer-events: none; }
+.fleet button[data-vehicle] span {
+  position: relative;
+  pointer-events: none;
+  will-change: auto;
+}
+.fleet i {
+  width: 10px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+  transform: rotate(var(--heading));
+}
+.bus-card ol { margin: 6px 0 0; padding: 0; list-style: none; }
+.bus-card li button {
+  min-height: 44px;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+.bus-card li b { min-width: 22px; color: var(--accent); }
+.rose .mapbox:not(.fullscreen) .stop-card {
+  position: fixed;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  max-height: 52dvh;
+  overscroll-behavior: contain;
+}
+
+.rose .mapbox:not(.fullscreen):has(.stop-card) {
+  container-type: normal;
+  overflow: visible;
+  z-index: 20;
+}
+.mapbox:has(.map:active) :is(.traffic-controls, .locate, .pin-picker[aria-pressed="false"]) {
+  visibility: hidden;
+}
+.fleet .lift-bus { translate: 0 -36px; }
+.fleet .lift-bus span::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 22px;
+  border-left: 2px solid var(--ink);
+}

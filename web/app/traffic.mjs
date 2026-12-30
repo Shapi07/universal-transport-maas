@@ -18,7 +18,7 @@ export function makeTrack(parts, bus) {
   return steps.length ? { steps, duration: duration + 1000 } : null;
 }
 
-export function trackPosition({ steps }, time) {
+function activeStep({ steps }, time) {
   let left = 0,
     right = steps.length - 1;
   while (left < right) {
@@ -26,7 +26,16 @@ export function trackPosition({ steps }, time) {
     if (steps[mid].end < time) left = mid + 1;
     else right = mid;
   }
-  const { a, b, start, end } = steps[left];
+  return steps[left];
+}
+
+export function trackHeading(track, time) {
+  const { a, b } = activeStep(track, time);
+  return Math.atan2((b[0]-a[0])*71100, (b[1]-a[1])*111200) * 180 / Math.PI;
+}
+
+export function trackPosition(track, time) {
+  const { a, b, start, end } = activeStep(track, time);
   if (time <= start) return a;
   if (time >= end) return b;
   const fraction = (time - start) / (end - start);

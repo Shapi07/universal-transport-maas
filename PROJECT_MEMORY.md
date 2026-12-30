@@ -268,3 +268,6 @@ Retry missed transfers inside the seat-release transaction after cancellation or
 
 ### Sprint 3.6.3
 Audit with python -m scripts.audit_map. Match platforms by direction and occurrence, never by name alone. Rebuild with python scripts/build_city_paths.py .. using local osm-*.json extracts. 867 positions mapped, 29 missing, 144 estimated. See docs/stops-to-verify.md for differences and the remaining road on 46.
+
+### Sprint 3.6.6
+Smart Map uses useSheetDrag for three bus planner positions. Traffic displays simulated buses for the selected legs only. Keep the exact directional platform coordinates when opening useBoard. web/tests/rose.py checks pointer drags, bus selection and the stop board in both themes.

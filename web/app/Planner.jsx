@@ -892,10 +892,15 @@ export default function Planner({
   const walkMeters = (trip?.approach_m || 0) + (trip?.exit_m || 0)
     + (trip?.walks || []).reduce((total, walk) => total + (walk?.meters || 0), 0);
   const compact = extras && !full && (mode === 0 || taxi);
-  const [minimized, setMinimized] = useState(false);
+  const [sheet, setSheet] = useState(1);
   const canFold = Boolean(compact && !taxi && trip && option && !loading);
-  const folded = canFold && minimized;
-  useEffect(() => setMinimized(false), [mode, full, from, to]);
+  const folded = canFold && sheet === 0;
+  function moveSheet(next) {
+    setSheet(Math.max(0, Math.min(2, next)));
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  const sheetDrag = useSheetDrag(dy => moveSheet(sheet - Math.sign(dy)));
+  useEffect(() => setSheet(1), [mode, full, from, to]);
   const segmentsView = trip?.legs.map((l, i) => {
     const Icon = icons[iconFor(l)];
     return (
@@ -934,14 +939,22 @@ export default function Planner({
             <ChevronDown aria-hidden="true" />
           </button>
         )}
-      <aside data-folded={folded || undefined} id="journey-search" className={compact ? "planner compact" + (taxi ? " taxi-sheet" : "") : "planner"} hidden={full && !expanded}>
+      <aside data-sheet={canFold ? sheet : undefined} data-folded={folded || undefined} id="journey-search" className={compact ? "planner compact" + (taxi ? " taxi-sheet" : "") : "planner"} hidden={full && !expanded}>
         {compact && <button className="rose-grip"
+          {...(canFold ? sheetDrag : {})}
+          onKeyDown={e => {
+            if (canFold && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+              e.preventDefault();
+              moveSheet(sheet + (e.key === "ArrowUp" ? 1 : -1));
+            }
+          }}
           aria-expanded={canFold ? !folded : undefined}
           aria-label={folded ? t("Развернуть поиск", "Іздеуді ашу", "Expand search")
             : canFold ? t("Свернуть поиск", "Іздеуді жинау", "Collapse search")
             : t("Прокрутить панель","Панельді айналдыру","Scroll panel")}
           onClick={e => {
-            if (canFold) setMinimized(!folded);
+            if (e.defaultPrevented) return;
+            if (canFold) return moveSheet(folded ? 1 : 0);
             window.scrollTo({top: canFold || window.scrollY > 80 ? 0 : e.currentTarget.parentElement.offsetTop});
           }}>
           {folded && <span className="mini-route"><span>{from.name}</span><ArrowRight size={16}/><span>{to.name}</span></span>}

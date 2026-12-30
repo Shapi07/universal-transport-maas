@@ -271,3 +271,11 @@ test("departure cards include approach once and show overnight arrival dates", a
   assert.equal(sameDay.arrival, "23:59");
   assert.equal(sameDay.minutes, 9);
 });
+
+test("bus heading follows the active road even during a stop", async () => {
+  const { trackHeading } = await import("../app/traffic.mjs");
+  const track = makeTrack([[[57,50],[57.01,50]], [[57.01,50],[57.01,50.01]]], true);
+  assert.equal(trackHeading(track, 0), 90);
+  assert.equal(trackHeading(track, track.steps[0].end + 200), 0);
+  assert.equal(trackHeading(track, track.duration), 0);
+});

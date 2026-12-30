@@ -232,7 +232,8 @@ export default function Map({
             true,
           );
           if (track)
-            tracks.push({ track, bus: true, number: leg.number, color: c });
+            tracks.push({ track, bus: true, number: leg.number, color: c,
+              calls: leg.stops.map((name, j) => ({ name, number: leg.number, pos: positions[j] })) });
           if (detail)
             positions.forEach((pos, j) => {
               if (pos)
@@ -384,6 +385,7 @@ export default function Map({
       {engine && gps && <NavigationLayer engine={engine} gps={gps} t={t} />}
       {engine && overlay && (
         <Traffic
+          placing={!!placing}
           covered={covered}
           engine={engine}
           overlay={overlay}

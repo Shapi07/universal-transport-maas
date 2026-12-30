@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { BusFront, CarFront, Pause, Play, X } from "lucide-react";
 import { useBoard } from "./useBoard";
-import { trackPosition } from "./traffic.mjs";
+import { trackHeading, trackPosition } from "./traffic.mjs";
 
 function StopCard({ stop, geo, directory, t, close, onStop }) {
   const rows = useBoard(stop,geo,directory);
@@ -74,6 +74,7 @@ function StopCard({ stop, geo, directory, t, close, onStop }) {
 }
 
 export default function Traffic({
+  placing,
   covered,
   engine,
   overlay,
@@ -84,6 +85,11 @@ export default function Traffic({
 }) {
   const { tracks, stops } = overlay;
   const [selected, select] = useState(null);
+  const [route, showRoute] = useState(null);
+  useEffect(() => {
+    showRoute(null);
+    select(null);
+  }, [overlay, placing]);
   const [reduced, reduce] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -110,12 +116,12 @@ export default function Traffic({
   useEffect(() => {
     select(null);
     elapsed.current = 0;
-    if (!stops.length) return;
+    if (!stops.length || placing) return;
     function openLabel(event) {
       const label = event.target.closest(".terminal");
       if (!label) return;
       const stop = stops.find((s) => s.name === label.textContent);
-      if (stop) select(stop);
+      if (stop) { showRoute(null); select(stop); }
     }
     const offLabel = engine.onLabel(openLabel);
     const offClick = engine.pick((pos) => {
@@ -130,24 +136,35 @@ export default function Traffic({
           limit = d;
         }
       }
+      showRoute(null);
       select(nearest);
     });
     return () => {
       offClick();
       offLabel();
     };
-  }, [engine, overlay]);
+  }, [engine, overlay, placing]);
   useLayoutEffect(() => {
     if (!tracks.length || covered || !visible) return;
     const elements = Array.from(layer.current.children);
     let frame, dirty = false,
       last = performance.now();
+    const endpoints = tracks.flatMap(({ calls }) => calls
+      ? [calls[0].pos, calls.at(-1).pos].filter(Boolean) : []);
+    let labels;
     function render() {
+      if (dirty || !labels) labels = endpoints.map(pos => engine.project(pos));
       tracks.forEach(({ track }, i) => {
         const time =
           (elapsed.current + track.duration * (0.16 + i * 0.17)) %
           track.duration;
         const { x, y } = engine.project(trackPosition(track, time));
+        if (tracks[i].bus) {
+          const lift = y > 110 && labels.some(p =>
+            Math.abs(p.x - x) < 85 && y > p.y - 52 && y < p.y - 8);
+          elements[i].classList.toggle("lift-bus", lift);
+          elements[i].style.setProperty("--heading", trackHeading(track, time).toFixed(1) + "deg");
+        }
         elements[i].style.transform =
           "translate3d(" +
           x.toFixed(2) +
@@ -182,25 +199,24 @@ export default function Traffic({
   }, [engine, tracks, paused, covered, visible]);
   return (
     <>
-      <div className="fleet" aria-hidden="true" ref={layer}>
-        {tracks.map(({ bus, number, color }, i) => (
-          <span
-            key={i}
-            data-vehicle={bus ? "bus" : "taxi"}
-            style={{ background: color }}
-          >
-            {bus ? (
-              <>
-                <BusFront size={15} />
-                {number}
-              </>
-            ) : (
-              <CarFront size={18} />
-            )}
+      <div className="fleet" ref={layer}>
+        {tracks.map((item, i) => item.bus ? (
+          <button type="button" key={i} data-vehicle="bus" disabled={placing}
+            aria-label={t("Автобус","Автобус","Bus") + " № " + item.number + " → " + item.calls.at(-1).name}
+            aria-expanded={route === item}
+            onClick={() => { select(null); showRoute(item); }}>
+            <span style={{ background: item.color }}>
+              <BusFront size={15} />{item.number}<i aria-hidden="true" />
+            </span>
+          </button>
+        ) : (
+          <span key={i} aria-hidden="true" data-vehicle="taxi" style={{ background: item.color }}>
+            <CarFront size={18} />
           </span>
         ))}
+
       </div>
-      <div className="traffic-controls">
+      <div className="traffic-controls" hidden={!!route || !!selected}>
         {!!tracks.length && (
           <button
             className="motion"
@@ -239,6 +255,23 @@ export default function Traffic({
           </select>
         )}
       </div>
+      {route && (
+        <section className="stop-card bus-card" aria-label={"№ " + route.number}
+          onKeyDown={e => { if (e.key === "Escape") showRoute(null); }}>
+          <div className="row justify-between">
+            <strong>№ {route.number} · {t("Демо","Демо","Demo")}</strong>
+            <button autoFocus aria-label={t("Закрыть","Жабу","Close")} onClick={() => showRoute(null)}><X size={18}/></button>
+          </div>
+          <small>{t("Ваш участок","Сіздің бағыт бөлігіңіз","Your leg")} · {route.calls[0].name} → {route.calls.at(-1).name}</small>
+          <ol>{route.calls.map((call, i) => (
+            <li key={i}>
+              <button disabled={!call.pos || !onStop} onClick={() => { showRoute(null); select(stops.find(s => s.pos === call.pos && s.number === call.number) || call); }}>
+                <b>{i+1}</b>{call.name}
+              </button>
+            </li>
+          ))}</ol>
+        </section>
+      )}
       {selected && onStop && (
         <StopCard
           key={stops.indexOf(selected)}

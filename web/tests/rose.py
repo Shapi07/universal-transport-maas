@@ -50,6 +50,32 @@ with sync_playwright() as pw:
             grip.tap()
             assert grip.get_attribute("aria-expanded") == "true"
             assert [field.input_value() for field in addresses] == values
+            def swipe(distance, expected):
+                box = grip.bounding_box()
+                x, y = box["x"] + box["width"]/2, box["y"] + 15
+                page.mouse.move(x, y)
+                page.mouse.down()
+                page.mouse.move(x, y + distance, steps=5)
+                page.mouse.up()
+                page.locator(f'.planner[data-sheet="{expected}"]').wait_for(timeout=3000)
+            swipe(-72, 2)
+            swipe(72, 1)
+            swipe(72, 0)
+            page.locator(".motion").tap()
+            bus = page.locator('.fleet button[data-vehicle="bus"]').first
+            bus.tap(timeout=4000)
+            card = page.locator(".bus-card")
+            card.wait_for(timeout=3000)
+            assert "№ 46" in card.inner_text()
+            if os.getenv("ROSE_PREVIEW"):
+                page.wait_for_timeout(350)
+                page.screenshot(path=f"../bus-{engine.name}-{dark}.png", scale="css")
+            card.locator("li button").first.tap(timeout=4000)
+            board = page.locator(".stop-card .stop-times")
+            board.get_by_text("№ 46", exact=False).first.wait_for(timeout=10000)
+            page.locator(".stop-card").get_by_role("button",name="Закрыть").tap()
+            page.locator(".motion").tap()
+            swipe(-72, 1)
             cta = page.locator(".compact > .primary")
             box = cta.bounding_box()
             assert box["y"] + box["height"] <= page.locator(".bar nav").bounding_box()["y"], box
