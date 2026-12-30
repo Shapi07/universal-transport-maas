@@ -274,3 +274,6 @@ Smart Map uses useSheetDrag for three bus planner positions. Traffic displays si
 
 ### Sprint 3.6.7
 Smart search combines the local stop index (route order and Kazakh spelling) with POST /api/city/addresses for houses and organizations. Keep house numbers exact. Run web/tests/search.py with WEB_URL for read-only phone profile checks.
+
+### Sprint 3.6.8
+GPS shortcut opens folded mobile bus guidance. Count stop intervals across legs, keep walking separate, preserve follow on resize. WEB_URL selects target for web/tests/navigation.py. Uses synthetic fixes and emulated geolocation, no bookings.

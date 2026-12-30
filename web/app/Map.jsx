@@ -67,6 +67,14 @@ export default function Map({
   const [engine, setEngine] = useState(null);
   const [provider, setProvider] = useState("local");
   const remote = useRef(null);
+  const following = useRef(null);
+  useEffect(() => {
+    following.current = gps?.follow ? gps.live?.pos : null;
+  }, [gps?.follow, gps?.live?.pos]);
+  const navigating = !!gps;
+  useEffect(() => {
+    if (!navigating) fit.current();
+  }, [navigating]);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/basemap", { signal: controller.signal, cache: "no-store" })
@@ -118,7 +126,8 @@ export default function Map({
       setEngine(map);
       observer = new ResizeObserver(() => {
         map.resize();
-        fit.current();
+        if (following.current) map.follow(following.current);
+        else fit.current();
       });
       observer.observe(root);
     }
@@ -383,7 +392,7 @@ export default function Map({
         style={placing ? { cursor: "crosshair" } : undefined}
       />
       {engine && gps && <NavigationLayer engine={engine} gps={gps} t={t} />}
-      {engine && overlay && (
+      {engine && overlay && !gps && (
         <Traffic
           placing={!!placing}
           covered={covered}
@@ -526,7 +535,15 @@ function NavigationLayer({engine,gps,t}){
    <div className="gps-card">
      <button type="button" aria-pressed={gps.follow} onClick={()=>gps.center(!gps.follow)}
        aria-label={t("Следовать за мной","Мені қадағалау","Follow me")}><LocateFixed size={19}/></button>
-     <span>{gps.message}</span>
+     <div className="guide-instructions">
+       <div role="status" aria-atomic="true">{gps.message}
+         {gps.detail && <small>{gps.detail}</small>}
+       </div>
+       {gps.progress?.total > 0 && gps.live?.phase === "ride" && (
+         <progress value={gps.progress.passed} max={gps.progress.total}
+           aria-label={t("Пройдено остановок", "Өткен аялдамалар", "Stops travelled")} />
+       )}
+     </div>
      <button type="button" onClick={gps.stop} aria-label={t("Остановить GPS","GPS тоқтату","Stop GPS")}>×</button>
    </div>
  </>

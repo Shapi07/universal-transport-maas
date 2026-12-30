@@ -69,6 +69,7 @@ export function advance(route, prev, pos, now) {
         break;
       }
     }
+    current.index = index;
     if (index === points.length - 1) {
       if (leg + 1 < route.legs.length)
         return {
@@ -105,4 +106,16 @@ export function advance(route, prev, pos, now) {
     misses,
     reroute: misses >= 3 && now - since >= 12000,
   };
+}
+
+// Count stop intervals across all buses. Walking is reported separately.
+export function rideProgress(route, live) {
+  if (!live || live.phase === "unknown") return null;
+  let total = 0, passed = live.index;
+  route.legs.forEach((leg, i) => {
+    const intervals = leg.stops.length - 1;
+    total += intervals;
+    if (i < live.leg) passed += intervals;
+  });
+  return { passed, total, nextBus: route.legs[live.leg + 1]?.number };
 }

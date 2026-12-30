@@ -63,3 +63,19 @@ test("accept fresh microsecond browser timestamps but reject old ones", () => {
   assert.ok(validFix({ coords, timestamp: (now - 1200) * 1000 }, now));
   assert.ok(!validFix({ coords, timestamp: (now - 30000) * 1000 }, now));
 });
+
+test("navigation tracks stop progress across transfers and final walk", async () => {
+  const { rideProgress } = await import("../app/navigation.mjs");
+  let s = step(null, 0);
+  assert.deepEqual(rideProgress(route, s), {passed:0, total:4, nextBus:"8"});
+  s = step(s, 2);
+  assert.equal(rideProgress(route, s).passed, 2);
+  s = step(s, 3);
+  assert.equal(rideProgress(route, s).passed, 3);
+  s = step(s, 4);
+  assert.equal(rideProgress(route, s).nextBus, undefined);
+  s = step(s, 5);
+  assert.equal(rideProgress(route, s).passed, 4);
+  assert.equal(s.index, 1);
+  assert.equal(rideProgress(route, null), null);
+});

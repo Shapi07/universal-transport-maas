@@ -28,6 +28,7 @@ import {
   Ticket,
   MapPin,
   LocateFixed,
+  Navigation,
   House,
   BriefcaseBusiness,
   Building2,
@@ -1000,6 +1001,13 @@ export default function Planner({
                     : t("Куда поедем?", "Қайда барамыз?", "Where to?")}
             </h1>
           </div>
+          {canFold && !gps.active && (
+            <button className="guide-start" type="button"
+              aria-label={t("Начать GPS-навигацию", "GPS навигациясын бастау", "Start GPS navigation")}
+              onClick={() => { gps.start(); moveSheet(0); }}>
+              <Navigation size={17} aria-hidden="true" /> GPS
+            </button>
+          )}
           <button ref={mapButton} className="view-swap" onClick={() => rail ? setMapFirst(!mapFirst) : resizeMap(true)}>
             {mapFirst ? (
               <>

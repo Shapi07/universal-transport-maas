@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { advance, itinerary, validFix, fixTime } from "./navigation.mjs";
+import { rideProgress, advance, itinerary, validFix, fixTime } from "./navigation.mjs";
 import { distance, footRoute } from "./walk.mjs";
 
 export function useNavigation({
@@ -90,6 +90,8 @@ export function useNavigation({
       function weak() {
         if (token !== generation) return;
         if (previous) previous = { ...previous, since: null, misses: 0 };
+        clearTimeout(stale);
+        stale = undefined;
         report("weak");
       }
       id = gps.watchPosition(
@@ -100,7 +102,7 @@ export function useNavigation({
           if (!validFix(p, Date.now())) return weak();
           const pos = [p.coords.longitude, p.coords.latitude];
           if (
-            previous &&
+            previous && stale &&
             time - last < 4000 &&
             distance(pos, previous.pos) < 12
           )
@@ -153,6 +155,19 @@ export function useNavigation({
   );
   const live = active && fix && !status ? fix : null;
   const line = route?.legs?.[live?.leg];
+  const progress = rideProgress(route, live);
+  function detail() {
+    if (!progress || live.phase === "done") return "";
+    if (live.phase !== "ride") {
+      if (!walk?.meters) return "";
+      return "≈ " + Math.ceil(walk.meters / 75) + t(" мин пешком", " мин жаяу", " min walk");
+    }
+    if (live.left <= 2 && progress.nextBus)
+      return t("Пересадка на №", "Ауысу №", "Change to №") + progress.nextBus;
+    if (live.left <= 2) return t("Последний автобус", "Соңғы автобус", "Final bus leg");
+    return t("Выход", "Түсу", "Get off") + " · " + line.stops.at(-1) +
+      " · " + live.left + t(" ост.", " аялд.", " stops");
+  }
   function message() {
     if (status === "denied")
       return t(
@@ -232,6 +247,8 @@ export function useNavigation({
     live,
     walk: live ? walk : null,
     message: message(),
+    detail: detail(),
+    progress,
     status,
   };
 }
