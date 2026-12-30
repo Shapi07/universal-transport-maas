@@ -8,10 +8,14 @@ export function useCars(active, user, near, graph, modal) {
     [id, select] = useState(null),
     [revision, bump] = useState(0),
     [error, fail] = useState(false);
+  const [availableOnly, filter] = useState(false);
+  const [cheapest, sort] = useState(false);
   const enabled = active && user?.role === "PASSENGER";
   useEffect(() => {
     if (!enabled) {
       set(null);
+      filter(false);
+      sort(false);
       select(null);
       return;
     }
@@ -40,15 +44,17 @@ export function useCars(active, user, near, graph, modal) {
   const list = useMemo(
     () =>
       (cars || [])
+        .filter(c => !availableOnly || c.available)
         .map((c) => ({
           ...c,
           meters: near ? Math.round(distance(near, c.pos)) : null,
         }))
         .sort(
           (a, b) =>
-            Number(b.available) - Number(a.available) || a.meters - b.meters,
+            Number(b.available) - Number(a.available) ||
+            (cheapest ? a.price - b.price : 0) || a.meters - b.meters,
         ),
-    [cars, near],
+    [cars, near, availableOnly, cheapest],
   );
   const selected = list.find((c) => c.id === id) ?? list[0];
   const walk = useMemo(
@@ -64,6 +70,10 @@ export function useCars(active, user, near, graph, modal) {
     select,
     walk,
     error,
+    total: cars?.length ?? 0,
+    availableOnly, cheapest,
+    filterAvailable(value) { select(null); filter(value); },
+    sortByPrice(value) { select(null); sort(value); },
     loaded: !!cars,
     reload: () => bump((x) => x + 1),
   };
@@ -106,7 +116,7 @@ export function CarPlanner({
     );
   function rent() {
     run(async () => {
-      if (retry.current?.car_id !== car.id)
+      if (retry.current?.car_id !== car.id || retry.current.expected_total !== car.price)
         retry.current = {
           car_id: car.id,
           checkout_id: crypto.randomUUID(),
@@ -128,7 +138,7 @@ export function CarPlanner({
           className="secondary"
           disabled={locating}
           onClick={() => {
-            select(null);
+            state.sortByPrice(false);
             locate();
           }}
         >
@@ -137,6 +147,23 @@ export function CarPlanner({
             ? "…"
             : t("Ближайшее авто", "Ең жақын көлік", "Nearest car")}
         </button>
+        {loaded && (
+          <div className="ride-prefs car-filters">
+            <button type="button" aria-pressed={state.availableOnly}
+              onClick={() => state.filterAvailable(!state.availableOnly)}>
+              {t("Только свободные", "Тек бос көліктер", "Available only")}
+            </button>
+            <button type="button" aria-pressed={state.cheapest}
+              onClick={() => state.sortByPrice(!state.cheapest)}>
+              {t("Сначала дешевле", "Алдымен арзанырақ", "Lowest price first")}
+            </button>
+            {!list.length && <small role="status">{t(
+              "Нет свободных машин. Проверяем каждые 15 секунд.",
+              "Бос көлік жоқ. Әр 15 секунд сайын тексереміз.",
+              "No cars available. Checking every 15 seconds.",
+            )}</small>}
+          </div>
+        )}
         {error && (
           <button className="secondary" onClick={reload}>
             {t("Обновить парк", "Тізімді жаңарту", "Retry fleet")}
@@ -209,9 +236,9 @@ export function CarPlanner({
         <div className="results stack car-list">
           <strong>
             {t("Свободно", "Бос", "Available")} ·{" "}
-            {list.filter((c) => c.available).length} / {list.length}
+            {list.filter((c) => c.available).length} / {state.total}
           </strong>
-          {near && (
+          {near && !state.cheapest && (
             <small>
               {t(
                 "По расстоянию по прямой",
@@ -228,7 +255,7 @@ export function CarPlanner({
               onClick={() => select(c.id)}
             >
               <span>
-                {c.model} · {c.id}
+                {c.model} · {c.id} · {c.price} ₸
                 <br />
                 <small>
                   {c.station} {near && " · " + c.meters + " m"}{" "}

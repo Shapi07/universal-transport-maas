@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
-import { CarFront, Check, Luggage, MapPin, VolumeX } from "lucide-react";
+import { Baby, Users, CarFront, Check, Luggage, MapPin, VolumeX } from "lucide-react";
 import { api } from "./planner.mjs";
 
-export function RidePreferences({ t, value = [], onChange }) {
-  const choices = [
+export function RidePreferences({ t, value = [], onChange, childOnly = false }) {
+  const child = [
+    ["seat", Baby, t("Детское кресло", "Балалар креслосы", "Child seat")],
+    ["handoff", Users, t("Передать взрослому", "Ересекке тапсыру", "Hand over to an adult")],
+  ];
+  const choices = childOnly ? child : [
+    ...(!onChange ? child : []),
     ["quiet", VolumeX, t("Без музыки", "Музыкасыз", "No music")],
     ["luggage", Luggage, t("С багажом", "Жүкпен", "With luggage")],
     ["meet", MapPin, t("У подъезда", "Кіреберісте", "Meet at entrance")],
@@ -11,7 +16,12 @@ export function RidePreferences({ t, value = [], onChange }) {
   if (!onChange && !value.length) return null;
   return (
     <div className="ride-prefs" role="group" aria-label={t("Пожелания", "Қалаулар", "Ride preferences")}>
-      {onChange && <strong>{t("Пожелания · бесплатно", "Қалаулар · тегін", "Preferences · free")}</strong>}
+      {childOnly && <small>{t(
+        "Это пожелания. Подтвердите детали с водителем в чате до поездки.",
+        "Бұл тілектер. Сапар алдында жүргізушімен чатта нақтылаңыз.",
+        "These are requests. Confirm details with the driver in chat before pickup.",
+      )}</small>}
+      {onChange && !childOnly && <strong>{t("Пожелания · бесплатно", "Қалаулар · тегін", "Preferences · free")}</strong>}
       {choices.map(([key, Icon, label]) => {
         const selected = value.includes(key);
         const content = <><Icon size={16} aria-hidden="true" />{label}</>;

@@ -277,3 +277,6 @@ Smart search combines the local stop index (route order and Kazakh spelling) wit
 
 ### Sprint 3.6.8
 GPS shortcut opens folded mobile bus guidance. Count stop intervals across legs, keep walking separate, preserve follow on resize. WEB_URL selects target for web/tests/navigation.py. Uses synthetic fixes and emulated geolocation, no bookings.
+
+### Sprint 3.6.9
+Auto-Nanny seat and adult handoff are requests only, stored as taxi preferences and restricted to nanny rides. Car filters feed both pins and selection. web/tests/family.py signs in only on the disposable localhost:3350 build, otherwise checks guest controls.

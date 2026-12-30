@@ -21,14 +21,17 @@ def test_nanny(client, search_db):
     def grant(value, actor=a):
         return client.put(path, headers=actor, json={"approved":value})
     assert grant(True, d).status_code == 403
-    trip = order(client,p,nanny=True)
+    options = ["seat", "handoff", "meet", "quiet", "luggage"]
+    trip = order(client, p, nanny=True, preferences=options)
+    assert trip["taxi_preferences"] == sorted(options)
     assert trip["nanny"]
     accept = f"/api/driver/{trip['id']}/accepted"
     assert not client.get("/api/driver",headers=d).json()["offers"]
     assert not client.get("/api/notifications",headers=d).json()["items"]
     assert client.post(accept,headers=d).status_code == 403
     assert grant(True).status_code == 200
-    assert client.get("/api/driver",headers=d).json()["offers"][0]["nanny"]
+    offer = client.get("/api/driver",headers=d).json()["offers"][0]
+    assert offer["nanny"] and offer["preferences"] == sorted(options)
     assert grant(False).status_code == 200
     assert client.post(accept,headers=d).status_code == 403
     assert grant(True).status_code == 200
@@ -223,3 +226,12 @@ def test_pause_and_preferences(client):
     pause(False)
     assert available() == {"eligible": True}
     assert client.get("/api/bookings", headers=login(client, "admin")).json()[0]["taxi_preferences"] == []
+
+
+def test_child_preferences_require_nanny(client):
+    passenger = login(client, "passenger")
+    for option in ("seat", "handoff"):
+        response = client.post("/api/taxi/bookings", headers=passenger, json=dict(
+            start=dict(name="Home"), end=dict(name="Park"), tariff="economy",
+            checkout_id=str(uuid4()), expected_total=100, preferences=[option]))
+        assert response.status_code == 422

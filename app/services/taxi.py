@@ -5,7 +5,7 @@ from math import ceil
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select, update
 
 from app.models import NannyRide, TaxiPreferences
@@ -33,13 +33,19 @@ class Route(BaseModel):
 
 
 class Purchase(Route):
-    preferences: list[Literal["quiet", "luggage", "meet"]] = Field(default_factory=list, max_length=3)
+    preferences: list[Literal["quiet", "luggage", "meet", "seat", "handoff"]] = Field(default_factory=list, max_length=5)
     nanny: bool = False
     dropoff_entrance: str = Field(default="", max_length=20)
     entrance: str = Field(default="", max_length=20)
     tariff: Literal["economy", "comfort"]
     checkout_id: UUID
     expected_total: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_child_requests(self):
+        if not self.nanny and {"seat", "handoff"}.intersection(self.preferences):
+            raise ValueError("Child ride requests require Auto-Nanny.")
+        return self
 
 
 def quote(body: Route, *, roads=True):

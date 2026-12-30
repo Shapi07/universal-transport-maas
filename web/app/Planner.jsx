@@ -1363,7 +1363,11 @@ export default function Planner({
                       type="checkbox"
                       className="size-5 shrink-0"
                       checked={nanny}
-                      onChange={(e) => setNanny(e.target.checked)}
+                      onChange={(e) => {
+                        setNanny(e.target.checked);
+                        if (!e.target.checked)
+                          setPreferences(prev => prev.filter(key => !["seat", "handoff"].includes(key)));
+                      }}
                     />
                     <span>
                       <strong>
@@ -1378,6 +1382,9 @@ export default function Planner({
                       </small>
                     </span>
                   </label>
+                )}
+                {taxi && nanny && (
+                  <RidePreferences childOnly t={t} value={preferences} onChange={setPreferences} />
                 )}
                 {taxi && (
                   <div className="home-pickup">
