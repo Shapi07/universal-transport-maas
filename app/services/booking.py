@@ -157,7 +157,8 @@ def create_passenger_booking(
         raise
 
 
-def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: str | None = None) -> int:
+def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: str | None = None,
+                   support_refund: bool = False) -> int:
     try:
         actor = session_user(db, admin_token) if admin_token else db.get(User, user_id)
         if admin_token and (actor is None or actor.role != UserRole.ADMIN.value):
@@ -169,6 +170,9 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
         _, waiting, candidates = lock_for_release(db, booking.segment_ids)
         db.refresh(booking)
         receipt = db.get(BookingSettlement, booking_id)
+        if support_refund and (not admin_token or not receipt or receipt.paid_cents <= 0
+                               or receipt.refund_cents is not None or booking.status.lower() not in ACTIVE):
+            raise ValueError("Refund unavailable.")
         if booking.status.lower() == "cancelled":
             db.commit()
             return (receipt.refund_cents or 0) if receipt else 0
@@ -181,11 +185,11 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
             car.state, car.active_car = "cancelled", None
         dispatch = None
         if len(booking.legs) == 1 and booking.legs[0].route_segment.transport_type == "TAXI":
-            dispatch = db.get(TaxiDispatch, booking.segment_ids[0])
+            dispatch = db.get(TaxiDispatch, booking.segment_ids[0], with_for_update=True)
         if booking.status.lower() not in ACTIVE or (departure <= now and not admin_token and not dispatch and not car):
             raise ValueError("Only upcoming bookings can be cancelled.")
         if dispatch:
-            if dispatch.state in ("riding", "completed") and not admin_token:
+            if dispatch.state in ("riding", "completed") and (not admin_token or support_refund):
                 raise ValueError("This taxi ride has already started.")
             dispatch.state = "cancelled"
             notifications.close_chat(db, booking)
@@ -208,7 +212,8 @@ def cancel_booking(db: Session, user_id: int, booking_id: int, *, admin_token: s
         if dispatch and dispatch.driver_id:
             notifications.notify(db, booking, "cancelled", driver=dispatch.driver_id)
         retry_waiting(db, actor.id, waiting, candidates)
-        db.commit()
+        if not support_refund:  # Support commits the decision and refund together.
+            db.commit()
         return refund
     except Exception:
         db.rollback()

@@ -115,5 +115,8 @@ def report(db, uid, booking_id, reason):
     if not db.scalar(select(AuditLog.id).filter_by(
             actor_id=uid, target_type="booking", target_id=booking_id, action=action)):
         record(db, uid, action, "booking", booking_id)
+        if reason != "boarded":
+            from app.services import support
+            support.create(db, uid, reason, booking_id)
     db.commit()
     return {"recorded": True}

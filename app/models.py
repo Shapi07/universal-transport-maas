@@ -615,3 +615,24 @@ class RideMessage(Base):
     body = Column(String(500), nullable=False)
     sent_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     read_at = Column(DateTime)
+
+
+class SupportTicket(Base):
+    __tablename__ = "support_tickets"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(ForeignKey("users.id"), nullable=False, index=True)
+    booking_id = Column(ForeignKey("bookings.id"), index=True)
+    category = Column(String(20), nullable=False)
+    status = Column(String(20), nullable=False, default="open")
+    updated = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
+    refund_cents = Column(Integer)
+    messages = relationship("SupportMessage", order_by="SupportMessage.id", lazy="selectin")
+
+
+class SupportMessage(Base):
+    __tablename__ = "support_messages"
+    id = Column(Integer, primary_key=True)
+    ticket_id = Column(ForeignKey("support_tickets.id"), nullable=False, index=True)
+    admin = Column(Boolean, nullable=False)
+    text = Column(String(1200), nullable=False)
+    sent = Column(DateTime, nullable=False, default=datetime.utcnow)

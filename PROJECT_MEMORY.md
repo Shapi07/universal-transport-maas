@@ -284,3 +284,6 @@ Auto-Nanny seat and adult handoff are requests only, stored as taxi preferences 
 ### Sprint 3.7.0
 Nanny pickup and handoff use separate owner-revealed codes. Serialize confirmation and code rotation on TaxiDispatch. Keep codes out of offline passes, links and audit details. Standard taxi boarding acknowledgement is optional. Reports are categorized audit records only, not emergency dispatch or a monitored ticket queue.
 Run web/tests/safety.py and web/tests/nanny.py on disposable SQLite only. Keep OSRM_OFFLINE unset for pytest so the mocked OSRM test runs; use it for local browser demos.
+
+### Sprint 3.7.1
+Passenger support is under Passes, admin queue is the fifth staff tab. Safety reports now create tickets. Support refund and ticket decision commit together. Keep preview and confirm separate type=button controls: mobile browsers can submit reused buttons after a React render. web/tests/support.py checks pre-confirmation state with a disposable SQLite API seeded with testadmin only for the test. 130 pytest, 34 frontend and both emulated mobile profiles passed.

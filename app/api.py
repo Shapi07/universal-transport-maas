@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 import os
 from sqlalchemy import select, func
 from uuid import UUID
-from app.services import accounts, attempts, notifications, wallet, safety, chat
+from app.services import accounts, attempts, notifications, wallet, safety, chat, support
 from fastapi.exceptions import RequestValidationError
 from app.services.fares import FareTier, bus_price, fare_cents
 from app.models import BookingSegment, BookingDiscount, Benefit, NannyDriver, NannyRide
@@ -963,3 +963,23 @@ def driver_location(booking_id: int, body: driver.Fix, db: DB, identity: Identit
 def driver_action(booking_id: int, state: str, db: DB, identity: Identity, body: driver.Confirmation | None = None):
     user, _ = require_role(identity, "DRIVER")
     return driver.advance(db, user.id, booking_id, state, body.pin if body else None)
+
+
+@app.get("/api/support")
+def list_tickets(db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER", "ADMIN")
+    return support.tickets(db, user)
+
+
+@app.post("/api/support", status_code=201)
+def open_ticket(body: support.Request, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    ticket = support.create(db, user.id, **body.model_dump())
+    db.commit()
+    return support.view(db, ticket)
+
+
+@app.post("/api/support/{ticket_id}")
+def reply_ticket(ticket_id: int, body: support.Decision, db: DB, identity: Identity):
+    user, token = require_role(identity, "PASSENGER", "ADMIN")
+    return support.respond(db, user, token, ticket_id, body)

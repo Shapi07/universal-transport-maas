@@ -1,5 +1,6 @@
+import Support from "./Support";
 import RideChat from "./RideChat";
-import { ChartColumn, Users, ShieldCheck, History, ScanLine, Settings2, TriangleAlert, Clock3 } from "lucide-react";
+import { MessagesSquare, ChartColumn, Users, ShieldCheck, History, ScanLine, Settings2, TriangleAlert, Clock3 } from "lucide-react";
 import { Fleet, CarKey } from "./Cars";
 import { BenefitQueue } from "./Benefits";
 import { FareSaving } from "./Fares";
@@ -184,6 +185,7 @@ function RideTracking({ b, t, offline }) {
 }
 export function Passes({ t, run, busy, user, trips }) {
   const { rows, refresh, updated, offline } = trips;
+  const [help, toggleHelp] = useState(false);
   const now = Date.now();
   const status = (
     <>
@@ -216,6 +218,10 @@ export function Passes({ t, run, busy, user, trips }) {
   return (
     <div className="stack">
       {status}
+      {user.role === "PASSENGER" && !offline && <details className="help-entry" onToggle={e => toggleHelp(e.currentTarget.open)}>
+        <summary><MessagesSquare size={20} />{t("Поддержка и возвраты", "Қолдау және қайтарымдар", "Support and refunds")}</summary>
+        <Support key={user.id} t={t} visible={help} trips={rows || []} />
+      </details>}
       {user.role === "PASSENGER" && (
         <Fleet
           key={rows
@@ -417,6 +423,7 @@ export function Staff({ user, t, busy, run, open, themeButton }) {
     [ShieldCheck, t("Льготы", "Жеңілдіктер", "Benefits")],
     [History, t("Журнал", "Журнал", "Audit")],
     [TriangleAlert, t("Поездки", "Сапарлар", "Trips")],
+    [MessagesSquare, t("Поддержка", "Қолдау", "Support")],
   ] : [
     [ScanLine, t("Билеты", "Билеттер", "Tickets")],
     [Settings2, t("Тариф", "Тариф", "Fare")],
@@ -498,6 +505,7 @@ export function Staff({ user, t, busy, run, open, themeButton }) {
       </div>
       {status}
       {msg && <p className="desk-feedback" role="status">{msg}</p>}
+      {admin && section === 4 && <Support key={user.id} admin t={t} refresh={reloadLog} />}
       {admin && section === 3 && <Incidents {...{ t, busy, run, reloadLog }} />}
       {admin && section === 2 && (
         <section className="desk-card">
@@ -511,6 +519,7 @@ export function Staff({ user, t, busy, run, open, themeButton }) {
                 <time dateTime={r.timestamp}>{local(utc(r.timestamp))}</time>
                 <small>{t("Пользователь", "Пайдаланушы", "User")} #{r.actor_id} → {({
                   user: t("Пользователь", "Пайдаланушы", "User"),
+                  ticket: t("Обращение", "Өтініш", "Request"),
                   booking: t("Билет", "Билет", "Pass"),
                   benefit: t("Льгота", "Жеңілдік", "Benefit"),
                   route_segment: t("Рейс", "Рейс", "Departure"),
