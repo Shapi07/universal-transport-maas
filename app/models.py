@@ -508,6 +508,14 @@ class NannyDriver(Base):
     user_id = Column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
 
 
+class NannyPin(Base):
+    __tablename__ = "nanny_pins"
+    segment_id = Column(Integer, ForeignKey("nanny_rides.segment_id", ondelete="CASCADE"), primary_key=True)
+    code = Column(String(6), nullable=False)
+    failures = Column(Integer, nullable=False, default=0)
+    blocked_until = Column(DateTime)
+
+
 class NannyRide(Base):
     __tablename__ = "nanny_rides"
     segment_id = Column(Integer, ForeignKey("taxi_dispatch.segment_id", ondelete="CASCADE"), primary_key=True)

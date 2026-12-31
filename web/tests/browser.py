@@ -622,6 +622,12 @@ if __name__ == "__main__":
                 driver.bring_to_front()
                 assert page.locator(".ride-tracking .focus-car").count() == 0
                 for text in ["I've arrived","Start ride","Finish ride"]:
+                    if text != "I've arrived":
+                        page.bring_to_front()
+                        page.get_by_role("button", name="Show code").first.click(timeout=18000)
+                        code = page.locator(".nanny-code output").first.inner_text()
+                        driver.bring_to_front()
+                        driver.locator(".nanny-code input").fill(code)
                     driver.get_by_role("button",name=text,exact=True).click()
                 driver.get_by_text("Completed · 1").wait_for()
                 page.set_viewport_size({"width":375,"height":812})

@@ -280,3 +280,7 @@ GPS shortcut opens folded mobile bus guidance. Count stop intervals across legs,
 
 ### Sprint 3.6.9
 Auto-Nanny seat and adult handoff are requests only, stored as taxi preferences and restricted to nanny rides. Car filters feed both pins and selection. web/tests/family.py signs in only on the disposable localhost:3350 build, otherwise checks guest controls.
+
+### Sprint 3.7.0
+Nanny pickup and handoff use separate owner-revealed codes. Serialize confirmation and code rotation on TaxiDispatch. Keep codes out of offline passes, links and audit details. Standard taxi boarding acknowledgement is optional. Reports are categorized audit records only, not emergency dispatch or a monitored ticket queue.
+Run web/tests/safety.py and web/tests/nanny.py on disposable SQLite only. Keep OSRM_OFFLINE unset for pytest so the mocked OSRM test runs; use it for local browser demos.

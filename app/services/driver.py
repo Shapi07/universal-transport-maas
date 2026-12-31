@@ -1,6 +1,7 @@
 """Standalone demo taxi orders. Serialize assignment by driver and dispatch."""
 from datetime import datetime, timedelta
 from math import ceil
+from secrets import randbelow
 
 from app.services.mobility import distance
 
@@ -8,7 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from sqlalchemy import select, update, or_, func
 from sqlalchemy.exc import IntegrityError
-from app.models import NannyRide, NannyDriver, DriverVehicle
+from app.models import NannyPin, NannyRide, NannyDriver, DriverVehicle
 from app.models import RideReview, DriverPause, TaxiPreferences
 from fastapi import HTTPException
 
@@ -223,7 +224,45 @@ def board(db, driver_id):
                 earnings=sum(item["fare"] for item in history))
 
 
-def advance(db, driver_id, booking_id, state):
+class Confirmation(BaseModel):
+    pin: str | None = Field(default=None, pattern=r"^[0-9]{6}$")
+
+
+def new_code(previous=None):
+    code = previous
+    while code == previous:
+        code = f"{randbelow(1000000):06d}"
+    return code
+
+
+def confirm_nanny(db, job, booking_id, pin):
+    # Called under the dispatch lock, after assignment and transition checks.
+    entry = db.get(NannyPin, job.segment_id)
+    now = datetime.utcnow()
+    if entry and entry.blocked_until and entry.blocked_until > now:
+        raise HTTPException(429, "Try again later.")
+    if not entry or not pin:
+        raise HTTPException(409, "Passenger confirmation required.")
+    if entry.code != pin:
+        entry.failures += 1
+        if entry.failures >= 5:
+            entry.failures = 0
+            entry.blocked_until = now + timedelta(minutes=5)
+            record(db, job.driver_id, "nanny_pin_locked", "booking", booking_id)
+        db.commit()  # Persist throttling without advancing the dispatch.
+        raise HTTPException(429 if entry.blocked_until and entry.blocked_until > now else 409,
+                            "Confirmation unavailable.")
+    pickup = job.state == "arrived"
+    record(db, job.driver_id, "nanny_pin_pickup" if pickup else "nanny_pin_handoff", "booking", booking_id)
+    if pickup:
+        entry.code = new_code(entry.code)
+        entry.failures = 0
+        entry.blocked_until = None
+    else:
+        db.delete(entry)
+
+
+def advance(db, driver_id, booking_id, state, pin=None):
     try:
         # Different dispatch rows can be accepted concurrently on PostgreSQL.
         if state == "accepted":
@@ -250,6 +289,8 @@ def advance(db, driver_id, booking_id, state):
             job.driver_id = driver_id
         elif job.driver_id != driver_id:
             raise PermissionError("This order belongs to another driver.")
+        if state in ("riding", "completed") and db.get(NannyRide, job.segment_id):
+            confirm_nanny(db, job, booking_id, pin)
         job.state = state
         if state == "completed":
             tracking = db.get(TaxiTracking, job.segment_id)

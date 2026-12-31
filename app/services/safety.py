@@ -1,6 +1,9 @@
 """Short-lived, revocable ride capabilities. Never persist a raw link or GPS history."""
 from datetime import datetime, timedelta
 from hashlib import sha256
+from typing import Literal
+from app.models import AuditLog, NannyPin, NannyRide, BookingSegment
+from app.services.audit import record
 from secrets import token_urlsafe
 
 from fastapi import HTTPException
@@ -71,3 +74,46 @@ def lookup(db, token):
             and fix.accuracy is not None and fix.accuracy <= 150):
         point = [round(fix.longitude,3), round(fix.latitude,3)]
     return {"state":state,"position":point}
+
+
+class Report(BaseModel):
+    reason: Literal["vehicle", "driver", "support", "boarded"]
+
+
+def owned_dispatch(db, uid, booking_id):
+    # Same serialization point as driver.advance, including on SQLite.
+    db.execute(update(TaxiDispatch).where(TaxiDispatch.segment_id.in_(
+        select(BookingSegment.route_segment_id).join(Booking, Booking.id == BookingSegment.booking_id)
+        .where(Booking.id == booking_id, Booking.user_id == uid)
+    )).values(state=TaxiDispatch.state))
+    job = db.scalar(driver.orders().where(Booking.user_id == uid, Booking.id == booking_id))
+    if not job or not job.driver_id:
+        raise HTTPException(404, "Ride unavailable.")
+    return job
+
+
+def reveal_pin(db, uid, booking_id):
+    job = owned_dispatch(db, uid, booking_id)
+    if job.state not in ("arrived", "riding") or not db.get(NannyRide, job.segment_id):
+        raise HTTPException(404, "Confirmation unavailable.")
+    entry = db.get(NannyPin, job.segment_id)
+    if not entry:
+        entry = NannyPin(segment_id=job.segment_id, code=driver.new_code())
+        db.add(entry)
+    result = {"pin": entry.code, "stage": job.state}
+    db.commit()
+    return result
+
+
+def report(db, uid, booking_id, reason):
+    job = owned_dispatch(db, uid, booking_id)
+    if reason == "boarded" and (job.state not in ("arrived", "riding")
+                                or db.get(NannyRide, job.segment_id)
+                                or not db.get(DriverVehicle, job.driver_id)):
+        raise HTTPException(409, "Boarding confirmation unavailable.")
+    action = "safety_" + reason
+    if not db.scalar(select(AuditLog.id).filter_by(
+            actor_id=uid, target_type="booking", target_id=booking_id, action=action)):
+        record(db, uid, action, "booking", booking_id)
+    db.commit()
+    return {"recorded": True}

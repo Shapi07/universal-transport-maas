@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         expect(page.locator(".ride-driver").first).to_contain_text("TEST123")
         card=page.locator(".ride-safety").filter(has=page.locator(".ride-sos")).first
         assert card.locator(".ride-sos").get_attribute("href")=="tel:112"
-        card.locator("summary").tap()
+        card.get_by_text("Поделиться поездкой", exact=True).tap()
         card.locator("input[type=tel]").fill("+70000000000")
         card.get_by_text("Добавить номер").tap()
         card.get_by_text("Создать ссылку").tap()
@@ -54,6 +54,10 @@ with sync_playwright() as pw:
         viewer.goto(link)
         expect(viewer.locator("h1")).to_contain_text("Водитель")
         move("arrived")
+        page.bring_to_front()
+        card.get_by_role("button", name="Водитель и машина совпадают · я в салоне").tap()
+        card.get_by_text("Посадка подтверждена").wait_for()
+        viewer.bring_to_front()
         move("riding")
         move("location",dict(lon=57.2,lat=50.28,accuracy=9))
         viewer.locator(".driver-position").first.wait_for(timeout=20000)

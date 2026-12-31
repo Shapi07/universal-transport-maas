@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { api } from "./planner.mjs";
 
@@ -86,6 +86,84 @@ function read(key) {
   }
 }
 
+function PassengerPin({ b, t }) {
+  const [code, show] = useState("");
+  const [busy, wait] = useState(false);
+  const [failed, fail] = useState(false);
+  const pickup = b.taxi_status === "arrived";
+  useEffect(() => {
+    if (!code) return;
+    const hide = () => show("");
+    const timer = setTimeout(hide, 30000);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [code]);
+  async function reveal() {
+    if (code) return show("");
+    wait(true);
+    fail(false);
+    try {
+      const data = await api("bookings/" + b.id + "/pin", {});
+      if (data.stage !== b.taxi_status) return fail(true);
+      if (!document.hidden) show(data.pin);
+    } catch { fail(true); }
+    finally { wait(false); }
+  }
+  return <div className="nanny-code">
+    <strong>{pickup ? t("Код посадки", "Отырғызу коды", "Pickup code")
+      : t("Код передачи ребёнка", "Баланы тапсыру коды", "Handoff code")}</strong>
+    <small>{pickup
+      ? t("Сверьте водителя и номер машины. Скажите код только при посадке.",
+          "Жүргізуші мен көлік нөмірін тексеріңіз. Кодты тек отырғанда айтыңыз.",
+          "Check the driver and plate. Give the code only at pickup.")
+      : t("Передайте код встречающему взрослому. Водителю его сообщают только после встречи с ребёнком.",
+          "Кодты қарсы алатын ересекке жіберіңіз. Ол кодты баланы алған соң ғана жүргізушіге айтады.",
+          "Give the code to the receiving adult. They should tell the driver only after meeting the child.")}</small>
+    <button className="secondary" disabled={busy} onClick={reveal}>
+      {code ? t("Скрыть код", "Кодты жасыру", "Hide code") : t("Показать код", "Кодты көрсету", "Show code")}
+    </button>
+    {code && <output>{code}</output>}
+    {failed && <small role="alert">{t("Обновите билет", "Билетті жаңартыңыз", "Refresh the pass")}</small>}
+  </div>;
+}
+
+function Report({ id, t, offline, canBoard }) {
+  const [boarded, confirm] = useState(false);
+  const [status, set] = useState("");
+  async function send(reason) {
+    set("busy");
+    try {
+      await api("bookings/" + id + "/report", { reason });
+      if (reason === "boarded") confirm(true);
+      set(reason === "boarded" ? "" : "sent");
+    } catch { set("failed"); }
+  }
+  return <>
+    {canBoard && (boarded
+      ? <small role="status">{t("Посадка подтверждена", "Отыру расталды", "Boarding confirmed")}</small>
+      : <button className="secondary" disabled={offline || status === "busy"} onClick={() => send("boarded")}>
+        {t("Водитель и машина совпадают · я в салоне", "Жүргізуші мен көлік сәйкес · көлікке отырдым", "Driver and car match · I’m on board")}
+      </button>)}
+    <details>
+    <summary>{t("Сообщить о проблеме", "Мәселе туралы хабарлау", "Report a problem")}</summary>
+    <small>{t("Выберите причину, чтобы отправить обращение администратору. Для экстренной помощи звоните 112.",
+      "Әкімшіге хабарлау үшін себебін таңдаңыз. Шұғыл көмек үшін 112 нөміріне қоңырау шалыңыз.",
+      "Select a reason to notify the administrator. For emergencies call 112.")}</small>
+    {[
+      ["vehicle", t("Машина не совпадает", "Көлік сәйкес емес", "Vehicle mismatch")],
+      ["driver", t("Жалоба на водителя", "Жүргізушіге шағым", "Driver complaint")],
+      ["support", t("Нужна поддержка", "Көмек қажет", "Request support")],
+    ].map(([key, label]) => <button key={key} className="secondary"
+      disabled={offline || status === "busy"} onClick={() => send(key)}>{label}</button>)}
+    </details>
+    <small role="status">{status === "sent" ? t("Записано в журнал администратора", "Әкімші журналына жазылды", "Recorded in the admin log")
+      : status === "failed" ? t("Ошибка отправки", "Жіберу қатесі", "Sending failed") : ""}</small>
+  </>;
+}
+
 export function Safety({ b, user, t, offline }) {
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -152,11 +230,15 @@ export function Safety({ b, user, t, offline }) {
     : t("Моя поездка", "Менің сапарым", "My ride") + " " + link;
   return (
     <section className="ride-safety">
+      {b.nanny && !offline && ["arrived", "riding"].includes(b.taxi_status) &&
+        <PassengerPin key={b.id + b.taxi_status} b={b} t={t} />}
       {!completed && (
         <a className="ride-sos" href="tel:112">
           SOS · {t("Набрать 112", "112 теру", "Dial 112")}
         </a>
       )}
+      {b.taxi_status !== "waiting" && <Report key={b.id} id={b.id} t={t} offline={offline}
+        canBoard={!b.nanny && b.taxi_tracking?.vehicle && ["arrived", "riding"].includes(b.taxi_status)} />}
       <details
         onToggle={(e) => {
           if (e.currentTarget.open) setContacts(read(key));

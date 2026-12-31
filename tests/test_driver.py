@@ -235,3 +235,44 @@ def test_child_preferences_require_nanny(client):
             start=dict(name="Home"), end=dict(name="Park"), tariff="economy",
             checkout_id=str(uuid4()), expected_total=100, preferences=[option]))
         assert response.status_code == 422
+
+
+def test_nanny_pin_and_safety_report(client, search_db):
+    p, d, a = [login(client, role) for role in ("passenger", "driver", "admin")]
+    uid = client.get("/api/auth/me", headers=d).json()["id"]
+    assert client.put(f"/api/admin/accounts/{uid}/nanny", headers=a, json={"approved": True}).is_success
+    ride = order(client, p, nanny=True)["id"]
+    url = f"/api/bookings/{ride}"
+    def move(state, pin=None):
+        return client.post(f"/api/driver/{ride}/{state}", headers=d, json={"pin": pin} if pin else {})
+    def code(actor=p):
+        return client.post(url + "/pin", headers=actor)
+    assert move("accepted").is_success
+    assert code().status_code == 404
+    assert move("arrived").is_success
+    assert move("riding").status_code == 409
+    assert code(d).status_code == 403
+    first = code().json()["pin"]
+    assert len(first) == 6 and first.isdigit()
+    assert code().json()["pin"] == first
+    assert move("riding", first).is_success
+    second = code().json()["pin"]
+    assert second != first
+    for _ in range(4):
+        assert move("completed", first).status_code == 409
+    assert move("completed", first).status_code == 429
+    assert move("completed", second).status_code == 429
+    assert code().json()["pin"] == second
+    from sqlalchemy.orm import Session
+    from app.models import NannyPin
+    with Session(search_db) as db:
+        db.query(NannyPin).one().blocked_until = None
+        db.commit()
+    assert move("completed", second).is_success
+    assert code().status_code == 404
+    for _ in range(2):
+        assert client.post(url + "/report", headers=p, json={"reason": "vehicle"}).is_success
+    assert client.post(url + "/report", headers=d, json={"reason": "vehicle"}).status_code == 403
+    log = client.get("/api/admin/audit", headers=a).json()
+    assert sum(e["action"] == "safety_vehicle" and e["target_id"] == ride for e in log) == 1
+    assert all(not e["details"] for e in log if e["action"].startswith("nanny_pin"))

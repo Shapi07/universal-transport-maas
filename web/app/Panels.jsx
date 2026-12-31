@@ -366,6 +366,13 @@ export function Passes({ t, run, busy, user, trips }) {
   );
 }
 const auditActions = {
+  safety_boarded: ["Пассажир подтвердил посадку", "Жолаушы отыруды растады", "Passenger confirmed boarding"],
+  safety_vehicle: ["Машина не совпадает", "Көлік сәйкес емес", "Vehicle mismatch"],
+  safety_driver: ["Жалоба на водителя", "Жүргізушіге шағым", "Driver complaint"],
+  safety_support: ["Запрос поддержки", "Көмек сұрауы", "Support request"],
+  nanny_pin_locked: ["Код временно заблокирован", "Код уақытша бұғатталды", "Code temporarily locked"],
+  nanny_pin_pickup: ["Посадка подтверждена", "Отырғызу расталды", "Pickup confirmed"],
+  nanny_pin_handoff: ["Передача подтверждена", "Тапсыру расталды", "Handoff confirmed"],
   nanny_approve: ["Допуск к автоняне выдан", "Бала тасымалына рұқсат берілді", "Child ride access granted"],
   nanny_revoke: ["Допуск к автоняне отозван", "Бала тасымалына рұқсат қайтарылды", "Child ride access revoked"],
   benefit_request: ["Заявка на льготу", "Жеңілдікке өтініш", "Benefit requested"],

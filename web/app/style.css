@@ -3099,3 +3099,8 @@ dialog { overscroll-behavior: contain; scroll-padding-block: 72px 16px; }
 .ride-chat form {display:flex;gap:8px;margin:8px 0}
 .ride-chat input {min-width:0;flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px;font-size:16px}
 .ride-chat form button {background:var(--pink);color:var(--on-pink);width:46px;border-radius:15px}
+
+.nanny-code { padding: 12px; margin-block: 10px; border-radius: 16px; background: var(--pale); }
+.nanny-code output { display: block; font-size: 24px; font-weight: 700; letter-spacing: .18em; text-align: center; }
+.nanny-code input { font-size: 18px; letter-spacing: .16em; }
+.nanny-code .primary { width: 100%; }

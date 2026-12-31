@@ -148,7 +148,7 @@ export default function Driver({ t, user }) {
   const serial = useRef(0),
     reading = useRef(false),
     saving = useRef(false);
-  async function update(row, state) {
+  async function update(row, state, pin) {
     if (saving.current || (!row && reading.current)) return;
     if (!row) reading.current = true;
     const seq = ++serial.current;
@@ -159,12 +159,13 @@ export default function Driver({ t, user }) {
     try {
       const next = !row ? await api("driver")
         : state === "shift" ? await api("driver/shift", row, "PUT")
-        : await api("driver/" + row.id + "/" + state, {});
+        : await api("driver/" + row.id + "/" + state, pin ? { pin } : {});
       if (seq === serial.current) {
         set(next);
         E(false);
       }
     } catch (err) {
+      if (pin && [409, 429].includes(err.status)) return err.status;
       if (seq === serial.current) {
         E(true);
         if ((row && state !== "shift") || [401, 403].includes(err.status)) set(null);
@@ -384,6 +385,9 @@ export default function Driver({ t, user }) {
                     )}
                   </small>
                 )}
+                {r.nanny && ["arrived", "riding"].includes(r.state) ?
+                  <ConfirmRide key={r.state} t={t} busy={busy} pickup={r.state === "arrived"}
+                    label={actions[r.state][1]} submit={pin => update(r, actions[r.state][0], pin)} /> :
                 <button
                   className="primary"
                   disabled={busy}
@@ -391,7 +395,7 @@ export default function Driver({ t, user }) {
                 >
                   {actions[r.state][1]}
                   <ArrowRight size={18} />
-                </button>
+                </button>}
               </article>
             ))}
             <small>
@@ -446,4 +450,26 @@ export default function Driver({ t, user }) {
       )}
     </section>
   );
+}
+
+function ConfirmRide({ t, pickup, submit, busy, label }) {
+  const [pin, input] = useState("");
+  const [error, warn] = useState(null);
+  async function confirm(e) {
+    e.preventDefault();
+    if (busy || pin.length !== 6) return;
+    warn(await submit(pin));
+    input("");
+  }
+  return <form className="nanny-code ride-safety" onSubmit={confirm}>
+    <label>{pickup ? t("Код посадки от взрослого", "Ересектен отырғызу коды", "Pickup code from adult")
+      : t("Код от встречающего взрослого", "Қарсы алушының коды", "Receiving adult’s code")}
+      <input type="password" inputMode="numeric" autoComplete="off" maxLength={6}
+        value={pin} onChange={e => input(e.target.value.replace(/[^0-9]/g, ""))} />
+    </label>
+    {error && <small role="alert">{error === 429
+      ? t("Слишком много попыток. Подождите 5 минут.", "5 минут күтіңіз.", "Too many attempts. Wait 5 minutes.")
+      : t("Проверьте код и этап поездки", "Код пен сапар кезеңін тексеріңіз", "Check the code and ride stage")}</small>}
+    <button className="primary" disabled={busy || pin.length !== 6}>{label}</button>
+  </form>;
 }

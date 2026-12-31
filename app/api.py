@@ -869,6 +869,18 @@ def set_vehicle(body: safety.Vehicle, db: DB, identity: Identity):
     return safety.save_vehicle(db, user.id, body)
 
 
+@app.post("/api/bookings/{booking_id}/pin")
+def ride_pin(booking_id: int, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return JSONResponse(safety.reveal_pin(db, user.id, booking_id), headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/bookings/{booking_id}/report")
+def ride_report(booking_id: int, body: safety.Report, db: DB, identity: Identity):
+    user, _ = require_role(identity, "PASSENGER")
+    return safety.report(db, user.id, booking_id, body.reason)
+
+
 @app.post("/api/bookings/{booking_id}/share")
 def share_ride(booking_id: int, db: DB, identity: Identity):
     user, _ = require_role(identity, "PASSENGER")
@@ -948,6 +960,6 @@ def driver_location(booking_id: int, body: driver.Fix, db: DB, identity: Identit
 
 
 @app.post("/api/driver/{booking_id}/{state}")
-def driver_action(booking_id: int, state: str, db: DB, identity: Identity):
+def driver_action(booking_id: int, state: str, db: DB, identity: Identity, body: driver.Confirmation | None = None):
     user, _ = require_role(identity, "DRIVER")
-    return driver.advance(db, user.id, booking_id, state)
+    return driver.advance(db, user.id, booking_id, state, body.pin if body else None)

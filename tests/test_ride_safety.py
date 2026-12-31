@@ -23,17 +23,22 @@ def test_safety_lifecycle(client, search_db):
     def move(state,body=None):
         assert client.post(f"/api/driver/{ride}/{state}",headers=d,json=body).is_success
     move("accepted")
+    def board():
+        return client.post(f"/api/bookings/{ride}/report", headers=p, json={"reason": "boarded"})
+    assert board().status_code == 409
     assert client.put("/api/driver/vehicle",headers=d,json=vehicle).status_code==409
     assert client.get("/api/bookings",headers=p).json()[0]["taxi_tracking"]["vehicle"]==vehicle
     move("location",dict(lon=57.217321,lat=50.2817486,accuracy=8))
     assert view(token).json()["position"] is None
     move("arrived")
+    assert board().is_success
     move("riding")
     move("location",dict(lon=57.217321,lat=50.2817486,accuracy=8))
     response=view(token)
     assert response.headers["cache-control"]=="no-store"
     assert response.json()=={"state":"riding","position":[57.217,50.282]}
     move("completed")
+    assert board().status_code == 409
     assert view(token).json()=={"state":"completed","position":None}
     assert client.post(link,headers=p).status_code==404
     assert client.delete(link,headers=p).is_success
