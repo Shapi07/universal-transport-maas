@@ -32,6 +32,7 @@ export function useBoard(stop, geo, directory) {
         lines.map((l) => ({
           ...l,
           times: times.get(l.number)?.[l.index]?.times,
+          lastRuns: times.get(l.number)?.[l.index]?.last_runs,
         })),
       );
       timer = setTimeout(load, 60000);

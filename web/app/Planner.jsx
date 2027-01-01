@@ -571,7 +571,7 @@ export default function Planner({
   const prefs = {
     fastest: t("Быстрее", "Жылдам", "Fastest"),
     cheapest: t("Дешевле", "Арзан", "Cheapest"),
-    comfortable: t("Удобнее", "Ыңғайлы", "Easiest"),
+    comfortable: t("Удобнее · +5 мин", "Ыңғайлы · +5 мин", "Easiest · +5 min"),
   };
   useEffect(() => {
     const controller = new AbortController();
@@ -717,7 +717,7 @@ export default function Planner({
         );
         if (!trip) return;
         const schedule = await get("city/timetable", {
-          ...requestFor(trip),
+          ...requestFor(trip, priority),
           fare_tier: fareTier,
         });
         return { trip, options: schedule.options, near: response.starts };
@@ -861,7 +861,7 @@ export default function Planner({
               heavy_luggage: bag,
               reduced_mobility: slow,
             }
-          : { ...requestFor(trip), departures: option.legs.map((l) => l.run) });
+          : { ...requestFor(trip, priority), departures: option.legs.map((l) => l.run) });
       if (taxi) {
         body.nanny = nanny;
         body.preferences = preferences;
@@ -2057,6 +2057,7 @@ export default function Planner({
               const times = option.legs[i].times;
               const Icon = icons[iconFor(leg)];
               const walk = trip.walks?.[i - 1];
+              const change = option.transfers?.[i - 1];
               const previous = option.legs[i - 1]?.times.at(-1);
               const gap = previous && journeyTiming({
                 legs: [{ times: [previous] }], arrival: times[0],
@@ -2080,6 +2081,16 @@ export default function Planner({
                     <li className="change-step">
                       <strong>{t("Пересадка", "Ауысу", "Transfer")} · {translate(leg.stops[0])}</strong>
                       {gap > 0 && <p>{t("Между рейсами", "Рейстер аралығы", "Between rides")} · {format(gap)}</p>}
+                      {change && <>
+                        <p>{t("Минимум на переход", "Ауысуға қажет уақыт", "Minimum transfer time")} · {format(change.required_minutes)}</p>
+                        <strong>{change.gap_minutes === change.required_minutes
+                          ? t("Без дополнительного запаса", "Қосымша уақыт жоқ", "No spare time")
+                          : t("Запас сверх минимума", "Қосымша уақыт", "Extra time") + " · " + format(change.gap_minutes - change.required_minutes)}</strong>
+                        <p>{change.next_departure
+                          ? t("Следующий автобус", "Келесі автобус", "Next bus") + " № " + leg.number + " · " +
+                            (change.next_departure.slice(0, 10) === times[0].slice(0, 10) ? change.next_departure.slice(-5) : change.next_departure)
+                          : t("Последний рейс на сегодня", "Бүгінгі соңғы рейс", "Last service today")}</p>
+                      </>}
                       {walk?.meters > 0 && (
                         <WalkLeg walk={walk.path?.length ? walk : null} meters={walk.meters}
                           title={t("Пешком", "Жаяу", "Walk")} t={t} />

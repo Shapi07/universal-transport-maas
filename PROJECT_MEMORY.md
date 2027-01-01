@@ -287,3 +287,6 @@ Run web/tests/safety.py and web/tests/nanny.py on disposable SQLite only. Keep O
 
 ### Sprint 3.7.1
 Passenger support is under Passes, admin queue is the fifth staff tab. Safety reports now create tickets. Support refund and ticket decision commit together. Keep preview and confirm separate type=button controls: mobile browsers can submit reused buttons after a React render. web/tests/support.py checks pre-confirmation state with a disposable SQLite API seeded with testadmin only for the test. 130 pytest, 34 frontend and both emulated mobile profiles passed.
+
+### Sprint 3.7.2
+City bus estimates use service-day last run flags and Aktobe timestamps. Pass priority through requestFor for both timetable and purchase; comfortable adds 5 minutes per transfer. Next departure is informational only. 132 pytest and 36 frontend tests passed; timetable.py and rose.py browser checks passed on both phone profiles. No live bus telemetry.

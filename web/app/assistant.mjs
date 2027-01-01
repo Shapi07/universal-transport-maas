@@ -1,6 +1,14 @@
 const minute = 60000;
 const instant = (stamp) => Date.parse(stamp.replace(" ", "T") + "+05:00");
 
+export function upcoming(rows, now) {
+  return rows.map(row => {
+    const times = (row.times ?? []).filter(time => instant(time) > now);
+    const eta = times.length ? Math.ceil((instant(times[0]) - now) / minute) : null;
+    return { ...row, times, eta };
+  }).sort((a, b) => (a.eta ?? Infinity) - (b.eta ?? Infinity));
+}
+
 export function reachable(rows, now, walk) {
   const ready = now + (walk + 2) * minute;
   return rows

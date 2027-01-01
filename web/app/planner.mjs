@@ -1,5 +1,6 @@
-export function requestFor(trip) {
+export function requestFor(trip, priority) {
   return {
+    ...(priority === "comfortable" ? { extra_transfer_minutes: 5 } : {}),
     rides: trip.legs.map((l) => ({
       number: l.number,
       start_index: l.start_index,

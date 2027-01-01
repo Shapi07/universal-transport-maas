@@ -4,19 +4,7 @@ import { api, local } from "./planner.mjs";
 import { guide, reachable, suggestion } from "./assistant.mjs";
 import { useBoard } from "./useBoard";
 
-function useClock() {
-  const [now, set] = useState(Date.now);
-  useEffect(() => {
-    const tick = () => set(Date.now());
-    const id = setInterval(tick, 10000);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
-  return now;
-}
+import { useClock } from "./useClock";
 
 export function NearbyBoard({ stop, geo, directory, approach, t }) {
   const rows = useBoard(stop, geo, directory);

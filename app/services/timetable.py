@@ -1,4 +1,5 @@
 """Estimated daily service, with UTC persistence and Aktobe civil-time display."""
+from bisect import bisect_left, bisect_right
 from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
 from math import ceil
@@ -45,6 +46,7 @@ class Request(BaseModel):
     fare_tier: FareTier = "standard"
     rides: list[Ride] = Field(min_length=1, max_length=3)
     approach_minutes: int = Field(ge=0, le=55, default=0)
+    extra_transfer_minutes: int = Field(ge=0, le=5, default=0)
     exit_minutes: int = Field(ge=0, le=55, default=0)
 
 
@@ -97,8 +99,8 @@ def resolve(routes, rides):
     return legs
 
 
-def buffer(walk):
-    return max(settings.default_connection_buffer_minutes,
+def buffer(walk, extra=0):
+    return extra + max(settings.default_connection_buffer_minutes,
                walk["minutes"] if walk["minutes"] is not None else 5)
 
 
@@ -113,19 +115,32 @@ def preview(routes, body, now):
         starts = {leg["number"]: departures(leg["number"], date) for leg in legs}
         for first in starts[legs[0]["number"]]:
             earliest = ready
-            items = []
+            items, transfers = [], []
             for i, leg in enumerate(legs):
                 n, a = leg["number"], leg["start_index"]
                 offset = timedelta(minutes=leg["offsets"][a])
-                run = first if not i else next((s for s in starts[n] if s+offset >= earliest), None)
-                if run is None or run + offset < earliest:
-                    break
+                if i:
+                    index = bisect_left(starts[n], earliest - offset)
+                    if index == len(starts[n]):
+                        break
+                    run = starts[n][index]
+                    following = starts[n][index + 1:index + 2]
+                    transfers.append(dict(
+                        gap_minutes=int((run + offset - times[-1]).total_seconds() // 60),
+                        required_minutes=required,
+                        next_departure=local_time(following[0] + offset) if following else None,
+                    ))
+                else:
+                    run = first
+                    if run + offset < earliest:
+                        break
                 times = [run + timedelta(minutes=leg["offsets"][a+j]) for j in range(len(leg["stops"]))]
                 items.append(dict(number=n, run=local_time(run), times=[local_time(t) for t in times]))
                 if i < len(walks):
-                    earliest = times[-1] + timedelta(minutes=buffer(walks[i]))
+                    required = buffer(walks[i], body.extra_transfer_minutes)
+                    earliest = times[-1] + timedelta(minutes=required)
             if len(items) == len(legs):
-                options.append(dict(legs=items, arrival=local_time(times[-1]+timedelta(minutes=body.exit_minutes)),
+                options.append(dict(legs=items, transfers=transfers, arrival=local_time(times[-1]+timedelta(minutes=body.exit_minutes)),
                                     total=sum(bus_price(l["fare"], body.fare_tier) for l in legs)))
                 if len(options) == 3:
                     return options
@@ -182,7 +197,7 @@ def purchase(db, user_id, body):
                 raise ValueError("Invalid service time.")
             a = leg["start_index"]
             pickup = run + timedelta(minutes=leg["offsets"][a])
-            if i and (local.date() != service_day or pickup < arrival + timedelta(minutes=buffer(walks[i-1]))):
+            if i and (local.date() != service_day or pickup < arrival + timedelta(minutes=buffer(walks[i-1], body.extra_transfer_minutes))):
                 raise ValueError("Invalid transfer.")
             service_day = local.date()
             arrival = run + timedelta(minutes=leg["offsets"][a+len(leg["stops"])-1])
@@ -197,10 +212,14 @@ def purchase(db, user_id, body):
 def arrivals(route, now):
     number = route["number"]
     day = now.replace(tzinfo=timezone.utc).astimezone(AKTOBE_TZ).date()
-    runs = [run for delta in (-1, 0, 1) for run in departures(number, day+timedelta(days=delta))]
+    days = [departures(number, day + timedelta(days=delta)) for delta in (-1, 0, 1)]
+    runs = [run for service in days for run in service]
+    last = {service[-1] for service in days}
     rows = []
     for stop, minutes in zip(PATTERNS[number].get("labels", route["stops"]), offsets(number, len(route["stops"]))):
         offset = timedelta(minutes=minutes)
-        upcoming = [run+offset for run in runs if run+offset > now][:3]
-        rows.append(dict(name=stop, times=[local_time(t) for t in upcoming]))
+        start = bisect_right(runs, now - offset)
+        upcoming = runs[start:start + 3]
+        rows.append(dict(name=stop, times=[local_time(run + offset) for run in upcoming],
+                         last_runs=[local_time(run + offset) for run in upcoming if run in last]))
     return dict(service=rules()[number], stops=rows, estimated=True, timezone="Asia/Aqtobe")

@@ -122,3 +122,36 @@ def test_long_walk_limit(client):
         response = client.post("/api/city/timetable", json=dict(
             rides=rides, approach_minutes=minutes, exit_minutes=minutes))
         assert response.status_code == status, response.text
+
+
+def test_comfort_and_backup(client):
+    data = preview(client)
+    body = {"rides": data["rides"], "extra_transfer_minutes": 5}
+    options = client.post("/api/city/timetable", json=body).json()["options"]
+    for option in options:
+        first, second = option["legs"]
+        change, = option["transfers"]
+        gap = datetime.fromisoformat(second["times"][0]) - datetime.fromisoformat(first["times"][-1])
+        assert gap.total_seconds() / 60 == change["gap_minutes"]
+        assert change["gap_minutes"] >= change["required_minutes"] >= 15
+        if change["next_departure"]:
+            assert change["next_departure"] > second["times"][0]
+    selected = options[0]
+    purchase = dict(body, departures=[leg["run"] for leg in selected["legs"]],
+                    checkout_id=str(uuid4()), expected_total=selected["total"])
+    result = client.post("/api/city/bookings", headers=login(client, "passenger"), json=purchase)
+    assert result.status_code == 201, result.text
+    assert len(result.json()["legs"]) == 2 and result.json()["qr_code_payload"]
+    body["extra_transfer_minutes"] = -1
+    assert client.post("/api/city/timetable", json=body).status_code == 422
+
+
+def test_last_service_and_next_day():
+    from app.services.timetable import arrivals
+    today = datetime.now(AKTOBE_TZ).date()
+    last = departures("51", today)[-1]
+    route = {"number": "51", "stops": ["A", "B"]}
+    board = arrivals(route, last - timedelta(seconds=30))["stops"][0]
+    assert board["last_runs"] == [local_time(last)]
+    assert board["times"][1] == local_time(departures("51", today + timedelta(days=1))[0])
+    assert local_time(last) not in arrivals(route, last)["stops"][0]["times"]

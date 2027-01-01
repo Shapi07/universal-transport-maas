@@ -1,10 +1,14 @@
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { BusFront, CarFront, Pause, Play, X } from "lucide-react";
+import { upcoming } from "./assistant.mjs";
+import { useClock } from "./useClock";
 import { useBoard } from "./useBoard";
 import { trackHeading, trackPosition } from "./traffic.mjs";
 
 function StopCard({ stop, geo, directory, t, close, onStop }) {
-  const rows = useBoard(stop,geo,directory);
+  const board = useBoard(stop, geo, directory);
+  const now = useClock();
+  const rows = board && upcoming(board, now);
   return (
     <section
       className="stop-card"
@@ -41,21 +45,17 @@ function StopCard({ stop, geo, directory, t, close, onStop }) {
               )
             : rows.map((r) => (
                 <div key={r.number + "/" + r.index}>
-                  <b>
-                    № {r.number} → {r.next}
-                  </b>
+                  <div className="row justify-between">
+                    <b>№ {r.number} → {r.next}</b>
+                    {r.eta != null && r.eta <= 90 && <strong className="bus-eta">
+                      ≈ {r.eta} {t("мин", "мин", "min")}
+                    </strong>}
+                  </div>
                   <div>
-                    {r.times?.length
-                      ? r.times
-                          .map(
-                            (time) =>
-                              time.slice(8, 10) +
-                              "." +
-                              time.slice(5, 7) +
-                              " " +
-                              time.slice(-5),
-                          )
-                          .join(" · ")
+                    {r.times.length
+                      ? r.times.map(time => time.slice(8, 10) + "." + time.slice(5, 7) + " " +
+                          time.slice(-5) + (r.lastRuns?.includes(time)
+                            ? t(" (последний)", " (соңғы)", " (last)") : "")).join(" · ")
                       : t("Нет данных", "Дерек жоқ", "Unavailable")}
                   </div>
                 </div>

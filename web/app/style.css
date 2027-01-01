@@ -3104,3 +3104,5 @@ dialog { overscroll-behavior: contain; scroll-padding-block: 72px 16px; }
 .nanny-code output { display: block; font-size: 24px; font-weight: 700; letter-spacing: .18em; text-align: center; }
 .nanny-code input { font-size: 18px; letter-spacing: .16em; }
 .nanny-code .primary { width: 100%; }
+
+.stop-times .bus-eta { white-space: nowrap; padding: 3px 8px; border-radius: 100px; background: var(--pale); color: var(--ink); }
